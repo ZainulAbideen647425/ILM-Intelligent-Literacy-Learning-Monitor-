@@ -10,6 +10,8 @@ import 'package:ilm_mobile/core/session/app_session.dart';
 import 'package:ilm_mobile/data/auth_repository.dart';
 import 'package:ilm_mobile/data/screening_repository.dart';
 import 'package:ilm_mobile/features/child_session/child_session_screen.dart';
+import 'package:ilm_mobile/features/child_session/prompts.dart';
+import 'package:ilm_mobile/features/child_session/widgets/prompt_card.dart';
 import 'package:ilm_mobile/features/register/class_register_screen.dart';
 import 'package:ilm_mobile/features/result/result_screen.dart';
 import 'package:ilm_mobile/shared/widgets/child_tile.dart';
@@ -39,6 +41,9 @@ void main() {
     );
   });
 
+  ScreeningPrompt currentPrompt(WidgetTester tester) =>
+      tester.widget<PromptCard>(find.byType(PromptCard)).prompt;
+
   String? readingStatus(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('reading-status'))).data;
 
@@ -56,19 +61,28 @@ void main() {
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byKey(const Key('start-recording')));
-    await tester.pumpAndSettle();
-    expect(readingStatus(tester), 'Listening…');
-    expect(
-      find.byKey(const Key('stop-recording')).hitTestable(),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const Key('stop-recording')));
-    await tester.pumpAndSettle();
-    expect(readingStatus(tester), 'Recorded. Tap Done.');
-    await tester.tap(find.byKey(const Key('done')));
-    await tester.pumpAndSettle();
+    // Two passages: Urdu, then English.
+    for (final script in [Script.urdu, Script.latin]) {
+      expect(currentPrompt(tester).kind, PromptKind.reading);
+      expect(currentPrompt(tester).script, script);
+      await tester.tap(find.byKey(const Key('start-recording')));
+      await tester.pumpAndSettle();
+      expect(readingStatus(tester), 'Listening…');
+      expect(
+        find.byKey(const Key('stop-recording')).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('stop-recording')));
+      await tester.pumpAndSettle();
+      expect(readingStatus(tester), 'Recorded. Tap Done.');
+      await tester.tap(find.byKey(const Key('done')));
+      await tester.pumpAndSettle();
+    }
   }
+
+  /// Plans the register would make for a child (first screening).
+  List<String> planIds(String childId, {Set<String> avoid = const {}}) =>
+      const PromptPlanner().planFor(childId, avoid: avoid).map((p) => p.id).toList();
 
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
@@ -270,15 +284,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('begin')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('prompt-w-ur-be')), findsOneWidget);
+    // Noor (c05) gets her own plan; the first prompt is its first letter.
+    final plan = planIds('c05');
+    expect(currentPrompt(tester).id, plan[0]);
     expect(find.text('Write this'), findsOneWidget);
     await tester.tap(find.byKey(const Key('done')));
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const Key('prompt-w-ur-be')),
-      findsOneWidget,
-      reason: 'no ink, no advance',
-    );
+    expect(currentPrompt(tester).id, plan[0], reason: 'no ink, no advance');
 
     await tester.drag(
       find.byKey(const Key('writing-canvas')),
@@ -300,7 +312,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('done')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('prompt-w-ur-pe')), findsOneWidget);
+    expect(currentPrompt(tester).id, plan[1]);
   });
 
   testWidgets('F3-TC-11 a too-quiet reading must be read again', (
@@ -408,5 +420,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ResultScreen), findsNothing);
     expect(find.byType(ChildSessionScreen), findsNothing);
+  });
+
+  testWidgets('F3-TC-20 the next child on the same phone gets different letters and passages', (
+    tester,
+  ) async {
+    await toRegister(tester);
+    await tester.tap(find.byKey(const Key('start-next')));
+    await tester.pumpAndSettle();
+    final noorPlan = planIds('c05');
+    await completeSession(tester);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Taha (c08) is next; his plan avoids everything Noor just used.
+    expect(find.text('Start with Taha'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('start-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('begin')));
+    await tester.pumpAndSettle();
+    final tahaPlan = planIds('c08', avoid: noorPlan.toSet());
+    expect(currentPrompt(tester).id, tahaPlan[0]);
+    expect(tahaPlan.toSet().intersection(noorPlan.toSet()), isEmpty);
   });
 }
