@@ -142,6 +142,35 @@ class AppStrings {
       'mascotPeek': 'Jugnu peeking up to say hello',
       'mascotBigEyes': 'Jugnu looking at you with big eyes',
       'mascotWelcomeBack': 'Jugnu waving welcome back',
+      'greetTeacher': 'Salaam, {name}!',
+      'welcomeBackName': 'Welcome back, {name}!',
+      'notYou': 'Not you?',
+      'teacherWithYou': '{name} is right here with you.',
+      'pinNotLooking': "I'm not looking!",
+      'pinHmm': "Hmm? Let's try again.",
+      'pinNap': 'Jugnu is taking a short nap. Try again soon.',
+      'tipStartWith': '{name}, {count} children left. Start with {child}?',
+      'classDoneTitle': 'Great work, {name}!',
+      'offlineTitle': '{count} sessions safe on this phone',
+      'offlineBody': 'Jugnu is guarding them. They will go to your school when the app is connected.',
+      'practiceBadge': 'Practice · not saved',
+      'practiceTitle': 'Draw a circle with me!',
+      'practiceHint': 'Follow the dots with your finger.',
+      'practiceReady': "I'm ready!",
+      'halfwayCheer': "You're doing great!",
+      'quietTitle': 'Story time! Shhh…',
+      'quietBody': 'Find a quiet corner. Hold the phone close and read out loud.',
+      'quietReady': "I'm in a quiet place",
+      'mascotCover': 'Jugnu covering its eyes so it cannot see your PIN',
+      'mascotHmm': 'Jugnu tilting its head',
+      'mascotNap': 'Jugnu taking a short nap',
+      'mascotEar': 'Jugnu cupping its ear',
+      'mascotThumbs': 'Jugnu giving a thumbs-up',
+      'mascotQuiet': 'Jugnu with a finger on its lips',
+      'mascotPoint': 'Jugnu pointing at the practice area',
+      'mascotBook': 'Jugnu popping out of an open book',
+      'mascotGlow': 'Jugnu, glowing brighter as the class is screened',
+      'mascotTap': 'Jugnu. Tap to say hi',
     },
     'ur': {
       'appName': 'علم',
@@ -251,6 +280,35 @@ class AppStrings {
       'mascotPeek': 'جگنو جھانک کر سلام کر رہا ہے',
       'mascotBigEyes': 'جگنو بڑی آنکھوں سے آپ کو دیکھ رہا ہے',
       'mascotWelcomeBack': 'جگنو ہاتھ ہلا کر خوش آمدید کہہ رہا ہے',
+      'greetTeacher': 'السلام علیکم، {name}!',
+      'welcomeBackName': 'دوبارہ خوش آمدید، {name}!',
+      'notYou': 'آپ نہیں؟',
+      'teacherWithYou': '{name} آپ کے ساتھ ہیں۔',
+      'pinNotLooking': 'میں نہیں دیکھ رہا!',
+      'pinHmm': 'ہمم؟ دوبارہ کوشش کریں۔',
+      'pinNap': 'جگنو تھوڑی دیر آرام کر رہا ہے۔ کچھ دیر بعد کوشش کریں۔',
+      'tipStartWith': '{name}، ابھی {count} بچے باقی ہیں۔ {child} سے شروع کریں؟',
+      'classDoneTitle': 'زبردست، {name}!',
+      'offlineTitle': '{count} جانچیں اس فون پر محفوظ ہیں',
+      'offlineBody': 'جگنو ان کی حفاظت کر رہا ہے۔ ایپ کے جڑنے پر یہ اسکول کو بھیج دی جائیں گی۔',
+      'practiceBadge': 'مشق · محفوظ نہیں',
+      'practiceTitle': 'میرے ساتھ دائرہ بنائیں!',
+      'practiceHint': 'انگلی سے نقطوں پر چلیں۔',
+      'practiceReady': 'میں تیار ہوں!',
+      'halfwayCheer': 'آپ بہت اچھا کر رہے ہیں!',
+      'quietTitle': 'کہانی کا وقت! شش…',
+      'quietBody': 'خاموش جگہ ڈھونڈیں۔ فون قریب رکھیں اور اونچی آواز میں پڑھیں۔',
+      'quietReady': 'میں خاموش جگہ پر ہوں',
+      'mascotCover': 'جگنو نے آنکھیں ڈھانپ لیں تاکہ آپ کا پن نہ دیکھے',
+      'mascotHmm': 'جگنو سر جھکا کر سوچ رہا ہے',
+      'mascotNap': 'جگنو تھوڑا سا آرام کر رہا ہے',
+      'mascotEar': 'جگنو کان پر ہاتھ رکھ کر سن رہا ہے',
+      'mascotThumbs': 'جگنو شاباش دے رہا ہے',
+      'mascotQuiet': 'جگنو ہونٹوں پر انگلی رکھے ہوئے',
+      'mascotPoint': 'جگنو مشق کی جگہ کی طرف اشارہ کر رہا ہے',
+      'mascotBook': 'جگنو کھلی کتاب سے نکل رہا ہے',
+      'mascotGlow': 'جگنو، کلاس کی جانچ کے ساتھ اور چمکتا ہوا',
+      'mascotTap': 'جگنو۔ سلام کے لیے دبائیں',
     },
   };
 
@@ -367,6 +425,40 @@ class AppStrings {
   String get mascotPeek => text('mascotPeek');
   String get mascotBigEyes => text('mascotBigEyes');
   String get mascotWelcomeBack => text('mascotWelcomeBack');
+  String get notYou => text('notYou');
+  String get pinNotLooking => text('pinNotLooking');
+  String get pinHmm => text('pinHmm');
+  String get pinNap => text('pinNap');
+  String get offlineBody => text('offlineBody');
+  String get practiceBadge => text('practiceBadge');
+  String get practiceTitle => text('practiceTitle');
+  String get practiceHint => text('practiceHint');
+  String get practiceReady => text('practiceReady');
+  String get halfwayCheer => text('halfwayCheer');
+  String get quietTitle => text('quietTitle');
+  String get quietBody => text('quietBody');
+  String get quietReady => text('quietReady');
+  String get mascotCover => text('mascotCover');
+  String get mascotHmm => text('mascotHmm');
+  String get mascotNap => text('mascotNap');
+  String get mascotEar => text('mascotEar');
+  String get mascotThumbs => text('mascotThumbs');
+  String get mascotQuiet => text('mascotQuiet');
+  String get mascotPoint => text('mascotPoint');
+  String get mascotBook => text('mascotBook');
+  String get mascotGlow => text('mascotGlow');
+  String get mascotTap => text('mascotTap');
+  String greetTeacher(String name) => text('greetTeacher', {'name': name});
+  String welcomeBackName(String name) =>
+      text('welcomeBackName', {'name': name});
+  String teacherWithYou(String name) =>
+      text('teacherWithYou', {'name': name});
+  String tipStartWith(String name, int count, String child) => text(
+    'tipStartWith',
+    {'name': name, 'count': '$count', 'child': child},
+  );
+  String classDoneTitle(String name) => text('classDoneTitle', {'name': name});
+  String offlineTitle(int count) => text('offlineTitle', {'count': '$count'});
 
   String stepOf(int current, int total) =>
       text('stepOf', {'current': current, 'total': total});
