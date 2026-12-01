@@ -109,6 +109,38 @@ jobs:
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
 
+  web:
+    name: Web dashboard · lint, test, E2E + axe
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      ILM_DEBUG: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint and format
+        run: ruff check . && ruff format --check .
+      - name: Django deploy checks (production settings)
+        env:
+          ILM_DEBUG: "0"
+          ILM_ALLOWED_HOSTS: ilm.example.org
+        run: ILM_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" python manage.py check --deploy --fail-level ERROR
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+      - name: Unit and integration tests
+        run: pytest
+      - name: Install browsers
+        run: python -m playwright install --with-deps chromium firefox
+      - name: End-to-end + WCAG 2.2 AA (axe-core), Chromium and Firefox
+        run: pytest e2e --browser chromium --browser firefox
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest
