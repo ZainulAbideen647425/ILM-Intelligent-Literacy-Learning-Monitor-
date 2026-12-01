@@ -81,7 +81,9 @@ void main() {
       await tester.pumpWidget(IlmApp(session: newSession(), showSplash: true));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      final before = tester.getTopLeft(find.byKey(const Key('splash-jugnu'))).dy;
+      final before = tester
+          .getTopLeft(find.byKey(const Key('splash-jugnu')))
+          .dy;
       await tester.pump(const Duration(milliseconds: 900));
       final after = tester.getTopLeft(find.byKey(const Key('splash-jugnu'))).dy;
       expect(after, lessThan(before), reason: 'Jugnu moves up out of the book');
