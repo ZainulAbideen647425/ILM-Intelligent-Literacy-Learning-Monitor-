@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
+
+## [1.0.0-ui] — 2-week frontend sprint (unreleased, pending supervisor sign-off)
+
+### Added
+- **F1** Design tokens from Rangeen Direction B (single JSON source → Dart + CSS), Urdu/English with RTL and bundled fonts, Direction B component library, CI (format, analyze, tests, secret scan). Migrated to the standalone `material_ui` package (Flutter 3.47+).
+- **F2** Teacher sign-in, 4-digit PIN (salted hash in secure storage, lockout), class register (screen 1), locked child mode, Android project (minSdk 23, backups off), debug APK in CI.
+- **F3** Child writing canvas with per-point capture (x, y, time, optional pressure) and reading-aloud recorder (16 kHz mono WAV, too-quiet check) (screen 2); session payload per the API contract.
+- **F4** Teacher-only result screen (screen 3) with referral, rescreen and note actions.
+- **F5** Django 6.1 school dashboard: tiles, grade bars, next-step cards, referrals, classes, teachers, referral PDF; RBAC; Playwright + axe-core WCAG 2.2 AA tests in Chromium and Firefox.
+- **F6** Nightly regression run, usability kit (ISO 9241-11, SUS), acceptance checklist, test completion report (ISO/IEC/IEEE 29119-3, ISO/IEC 25010:2023 evidence).
+
+### Changed
+- Small "Watch" text uses `marigoldText` (#8A5A00, 5.4:1) because the design's marigold is 2.1:1 on cream (WCAG AA fix).
+
+### Known gaps
+- Prompt audio not recorded yet; offline upload queue not yet persisted; dashboard on sample data. See `docs/testing/test-completion-report.md` §6.
