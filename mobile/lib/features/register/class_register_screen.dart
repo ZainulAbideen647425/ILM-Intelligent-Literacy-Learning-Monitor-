@@ -12,6 +12,7 @@ import '../../shared/widgets/progress_ring.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/sign_in_screen.dart';
 import '../child_session/child_session_screen.dart';
+import '../result/result_screen.dart';
 import 'register_controller.dart';
 
 /// Screen 1 of the Direction B design: the class register.
@@ -56,6 +57,28 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     );
   }
 
+  Future<void> _openResult(Child child) async {
+    final session = SessionScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final waiting = AppStrings.of(context).awaitingResult;
+    final result = await session.screening.getResult(child.id);
+    if (!mounted) return;
+    if (result == null) {
+      messenger.showSnackBar(SnackBar(content: Text(waiting)));
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ResultScreen(
+          student: child,
+          classRoom: _controller!.classRoom!,
+          result: result,
+          controller: _controller!,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller!;
@@ -75,7 +98,7 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
               children: [
                 _Header(room: room, onToggleLanguage: widget.onToggleLanguage),
                 Expanded(
-                  child: _Body(controller: controller, onStart: _start),
+                  child: _Body(controller: controller, onStart: _start, onOpenResult: _openResult),
                 ),
               ],
             ),
@@ -179,10 +202,11 @@ class _Header extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.controller, required this.onStart});
+  const _Body({required this.controller, required this.onStart, required this.onOpenResult});
 
   final RegisterController controller;
   final ValueChanged<Child> onStart;
+  final ValueChanged<Child> onOpenResult;
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +267,11 @@ class _Body extends StatelessWidget {
                     ChildTile(
                       key: ValueKey('tile-${child.id}'),
                       student: child,
-                      onTap: child.canStart ? () => onStart(child) : null,
+                      onTap: child.canStart
+                          ? () => onStart(child)
+                          : child.hasConsent && child.signal != Signal.notYet
+                          ? () => onOpenResult(child)
+                          : null,
                     ),
                 ],
               ),
