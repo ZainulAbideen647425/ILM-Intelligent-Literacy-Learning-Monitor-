@@ -8,6 +8,7 @@ import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/child_tile.dart';
 import '../../shared/widgets/filter_bar.dart';
 import '../../shared/widgets/ilm_button.dart';
+import '../../shared/widgets/jugnu.dart';
 import '../../shared/widgets/progress_ring.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/sign_in_screen.dart';
@@ -156,13 +157,24 @@ class _Header extends StatelessWidget {
                   ),
                   const SizedBox(width: IlmSpace.sm),
                   Expanded(
-                    child: Text(
-                      '${room.savedOfflineCount} ${s.savedOffline}',
-                      key: const Key('saved-offline'),
-                      textAlign: TextAlign.end,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: white,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        key: const Key('saved-offline-button'),
+                        onPressed: () => _showOffline(context, room),
+                        style: TextButton.styleFrom(
+                          foregroundColor: IlmColors.white,
+                          minimumSize: const Size(48, 48),
+                        ),
+                        child: Text(
+                          '${room.savedOfflineCount} ${s.savedOffline}',
+                          key: const Key('saved-offline'),
+                          textAlign: TextAlign.end,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: white,
+                        ),
+                      ),
                     ),
                   ),
                   LanguageButton(onPressed: onToggleLanguage),
@@ -182,6 +194,15 @@ class _Header extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (SessionScope.of(context).teacher
+                            case final teacher?)
+                          Text(
+                            s.greetTeacher(teacher.firstName),
+                            key: const Key('register-greeting'),
+                            style: theme.textTheme.titleMedium!.copyWith(
+                              color: IlmColors.marigold,
+                            ),
+                          ),
                         Text(
                           room.name,
                           textDirection: TextDirection.ltr,
@@ -202,6 +223,16 @@ class _Header extends StatelessWidget {
                       ],
                     ),
                   ),
+                  BouncyJugnu(
+                    key: const Key('register-jugnu'),
+                    size: 64,
+                    glow: room.total == 0
+                        ? 0
+                        : room.screenedCount / room.total,
+                    accessory: JugnuAccessory.forDate(DateTime.now()),
+                    semanticLabel: s.mascotGlow,
+                  ),
+                  const SizedBox(width: IlmSpace.sm),
                   ProgressRing(done: room.screenedCount, total: room.total),
                 ],
               ),
@@ -212,6 +243,54 @@ class _Header extends StatelessWidget {
       ],
     );
   }
+}
+
+void _showOffline(BuildContext context, ClassRoom room) {
+  final s = AppStrings.of(context);
+  final theme = Theme.of(context);
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: IlmColors.aubergine,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Padding(
+        key: const Key('offline-sheet'),
+        padding: const EdgeInsets.fromLTRB(
+          IlmSpace.xl,
+          0,
+          IlmSpace.xl,
+          IlmSpace.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Jugnu(
+              pose: JugnuPose.sleep,
+              size: 140,
+              glow: 0.3,
+              semanticLabel: s.mascotNap,
+            ),
+            const SizedBox(height: IlmSpace.md),
+            Text(
+              s.offlineTitle(room.savedOfflineCount),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall!.copyWith(
+                color: IlmColors.glow,
+              ),
+            ),
+            const SizedBox(height: IlmSpace.sm),
+            Text(
+              s.offlineBody,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: IlmColors.cream,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Body extends StatelessWidget {
@@ -230,8 +309,28 @@ class _Body extends StatelessWidget {
     final s = AppStrings.of(context);
     final room = controller.classRoom!;
     final children = controller.visibleChildren;
+    final teacher = SessionScope.of(context).teacher;
+    final next = room.nextChild;
     return CustomScrollView(
       slivers: [
+        if (teacher != null && next != null)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              IlmSpace.lg,
+              IlmSpace.lg,
+              IlmSpace.lg,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _JugnuTip(
+                text: s.tipStartWith(
+                  teacher.firstName,
+                  room.total - room.screenedCount,
+                  next.firstName,
+                ),
+              ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             IlmSpace.lg,
@@ -318,10 +417,11 @@ class _StartBar extends StatelessWidget {
           IlmSpace.lg,
         ),
         child: next == null
-            ? Text(
-                s.allScreened,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+            ? _ClassDone(
+                title: s.classDoneTitle(
+                  SessionScope.of(context).teacher?.firstName ?? '',
+                ),
+                body: s.allScreened,
               )
             : IlmButton(
                 key: const Key('start-next'),
@@ -332,6 +432,80 @@ class _StartBar extends StatelessWidget {
                 onPressed: () => onStart(next),
               ),
       ),
+    );
+  }
+}
+
+/// Jugnu's tip bubble at the top of the register.
+class _JugnuTip extends StatelessWidget {
+  const _JugnuTip({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('jugnu-tip'),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        IlmSpace.sm,
+        IlmSpace.sm,
+        IlmSpace.lg,
+        IlmSpace.sm,
+      ),
+      decoration: BoxDecoration(
+        color: IlmColors.white,
+        borderRadius: BorderRadius.circular(IlmRadius.lg),
+      ),
+      child: Row(
+        children: [
+          const Jugnu(pose: JugnuPose.point, size: 56, glow: 0.7),
+          const SizedBox(width: IlmSpace.sm),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown instead of "Start with …" once the whole class is screened.
+class _ClassDone extends StatelessWidget {
+  const _ClassDone({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = AppStrings.of(context);
+    return Row(
+      key: const Key('class-done'),
+      children: [
+        Jugnu(
+          pose: JugnuPose.cheer,
+          size: 72,
+          glow: 1,
+          semanticLabel: s.mascotCheer,
+        ),
+        const SizedBox(width: IlmSpace.md),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: theme.textTheme.titleMedium),
+              Text(
+                body,
+                style: theme.textTheme.bodySmall!.copyWith(
+                  color: IlmColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

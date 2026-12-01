@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
@@ -41,8 +43,18 @@ class ChildSessionScreen extends StatefulWidget {
   State<ChildSessionScreen> createState() => _ChildSessionScreenState();
 }
 
-class _ChildSessionScreenState extends State<ChildSessionScreen> {
+class _ChildSessionScreenState extends State<ChildSessionScreen>
+    with SingleTickerProviderStateMixin {
   final _writing = WritingController();
+
+  /// Practice canvas before the real tasks. Never saved.
+  final _practice = WritingController();
+
+  /// Jugnu's one-second "You're doing great!" peek halfway through.
+  late final AnimationController _cheer = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
   final _samples = <WritingSample>[];
   final _canvasKey = GlobalKey();
 
@@ -51,6 +63,8 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
   late final DateTime _startedAt = DateTime.now();
 
   bool _begun = false;
+  bool _practising = false;
+  bool _quietReminder = false;
   bool _celebrating = false;
   int _step = 0;
 
@@ -61,6 +75,8 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
 
   @override
   void dispose() {
+    _cheer.dispose();
+    _practice.dispose();
     _writing.dispose();
     for (final reader in _readers.values) {
       reader.dispose();
@@ -68,8 +84,21 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
     super.dispose();
   }
 
-  void _begin() {
-    setState(() => _begun = true);
+  /// Start → practice step ("Draw a circle with me!").
+  void _begin() => setState(() {
+    _begun = true;
+    _practising = true;
+  });
+
+  /// Practice done → the first real task.
+  void _endPractice() {
+    setState(() => _practising = false);
+    _enterStep();
+  }
+
+  /// Before the first reading step: "Story time! Shhh…".
+  void _endQuietReminder() {
+    setState(() => _quietReminder = false);
     _enterStep();
   }
 
@@ -95,7 +124,13 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
 
   void _advance() {
     if (_step < widget.prompts.length - 1) {
+      final wasWriting = _prompt.kind == PromptKind.writing;
       setState(() => _step++);
+      if (wasWriting && _prompt.kind == PromptKind.reading) {
+        setState(() => _quietReminder = true);
+        return;
+      }
+      if (_step == widget.prompts.length ~/ 2) _cheer.forward(from: 0);
       _enterStep();
       return;
     }
@@ -153,7 +188,18 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
               body: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(IlmSpace.lg),
-                  child: _begun ? _stepView(context) : _handOver(context),
+                  child: !_begun
+                      ? _handOver(context)
+                      : _practising
+                      ? _practiceView(context)
+                      : _quietReminder
+                      ? _quietView(context)
+                      : Stack(
+                          children: [
+                            _stepView(context),
+                            _HalfwayCheer(animation: _cheer),
+                          ],
+                        ),
                 ),
               ),
             ),
@@ -201,6 +247,17 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
+        if (SessionScope.of(context).teacher case final teacher?) ...[
+          const SizedBox(height: IlmSpace.sm),
+          Text(
+            s.teacherWithYou(teacher.firstName),
+            key: const Key('teacher-with-you'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+              color: IlmColors.inkMuted,
+            ),
+          ),
+        ],
         const SizedBox(height: IlmSpace.xl),
         const TruckArtBand(),
         const Spacer(),
@@ -209,6 +266,145 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
           label: s.begin,
           icon: Icons.play_arrow_rounded,
           onPressed: _begin,
+        ),
+      ],
+    );
+  }
+
+  Widget _practiceView(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      key: const Key('practice'),
+      children: [
+        _topBar(context, beads: false),
+        Row(
+          children: [
+            Jugnu(
+              pose: JugnuPose.point,
+              size: 84,
+              glow: 0.8,
+              semanticLabel: s.mascotPoint,
+            ),
+            const SizedBox(width: IlmSpace.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: IlmSpace.sm,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: IlmColors.lavender,
+                      borderRadius: BorderRadius.circular(IlmRadius.pill),
+                    ),
+                    child: Text(s.practiceBadge, style: theme.textTheme.labelMedium),
+                  ),
+                  const SizedBox(height: IlmSpace.xs),
+                  Text(s.practiceTitle, style: theme.textTheme.headlineSmall),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: IlmSpace.md),
+        Expanded(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: IlmColors.lavenderDeep, width: 3),
+              borderRadius: BorderRadius.circular(IlmRadius.lg),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: WritingCanvas(
+                      key: const Key('practice-canvas'),
+                      controller: _practice,
+                    ),
+                  ),
+                  const Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(painter: _DottedCirclePainter()),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: IlmSpace.sm),
+        Text(
+          s.practiceHint,
+          style: theme.textTheme.bodyMedium!.copyWith(
+            color: IlmColors.inkMuted,
+          ),
+        ),
+        const SizedBox(height: IlmSpace.md),
+        Row(
+          children: [
+            Expanded(
+              child: IlmButton(
+                key: const Key('practice-again'),
+                label: s.again,
+                variant: IlmButtonVariant.secondary,
+                onPressed: _practice.clear,
+              ),
+            ),
+            const SizedBox(width: IlmSpace.md),
+            Expanded(
+              child: IlmButton(
+                key: const Key('practice-done'),
+                label: s.practiceReady,
+                onPressed: _endPractice,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _quietView(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      key: const Key('quiet-reminder'),
+      children: [
+        _topBar(context),
+        const Spacer(),
+        Flexible(
+          flex: 4,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Jugnu(
+              pose: JugnuPose.quiet,
+              size: 200,
+              glow: 0.5,
+              semanticLabel: s.mascotQuiet,
+            ),
+          ),
+        ),
+        const SizedBox(height: IlmSpace.lg),
+        Text(
+          s.quietTitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineMedium,
+        ),
+        const SizedBox(height: IlmSpace.sm),
+        Text(
+          s.quietBody,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge,
+        ),
+        const Spacer(),
+        IlmButton(
+          key: const Key('quiet-ready'),
+          label: s.quietReady,
+          onPressed: _endQuietReminder,
         ),
       ],
     );
@@ -331,4 +527,86 @@ class _TeacherExitDialogState extends State<_TeacherExitDialog> {
       ),
     );
   }
+}
+
+/// Jugnu slides in from the edge with a thumbs-up, holds, and slides away.
+/// Never blocks taps and never covers the canvas for long.
+class _HalfwayCheer extends StatelessWidget {
+  const _HalfwayCheer({required this.animation});
+
+  final Animation<double> animation;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        final t = animation.value;
+        if (t == 0 || t == 1) return const SizedBox.shrink();
+        // In for the first 20 %, hold, out for the last 20 %.
+        final shown = t < 0.2 ? t / 0.2 : (t > 0.8 ? (1 - t) / 0.2 : 1.0);
+        final slide = Curves.easeOutBack.transform(shown.clamp(0.0, 1.0));
+        return PositionedDirectional(
+          end: -20 + (1 - slide) * -180,
+          top: 120,
+          child: IgnorePointer(
+            child: Semantics(
+              liveRegion: true,
+              label: s.halfwayCheer,
+              child: Row(
+                key: const Key('halfway-cheer'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: IlmSpace.md,
+                      vertical: IlmSpace.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: IlmColors.white,
+                      borderRadius: BorderRadius.circular(IlmRadius.lg),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x22000000), blurRadius: 12),
+                      ],
+                    ),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        s.halfwayCheer,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ),
+                  const Jugnu(pose: JugnuPose.thumbs, size: 110, glow: 1),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Faint dotted circle to trace on the practice canvas.
+class _DottedCirclePainter extends CustomPainter {
+  const _DottedCirclePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    final radius = size.shortestSide * 0.32;
+    final dot = Paint()..color = IlmColors.lavenderDeep.withValues(alpha: 0.5);
+    for (var i = 0; i < 28; i++) {
+      final a = i * 2 * math.pi / 28;
+      canvas.drawCircle(
+        centre + Offset(math.cos(a), math.sin(a)) * radius,
+        5,
+        dot,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DottedCirclePainter oldDelegate) => false;
 }
