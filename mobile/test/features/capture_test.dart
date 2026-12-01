@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilm_mobile/core/models/session_capture.dart';
-import 'package:ilm_mobile/features/child_session/prompts.dart';
 import 'package:ilm_mobile/features/child_session/reading_controller.dart';
 import 'package:ilm_mobile/features/child_session/writing_controller.dart';
 
