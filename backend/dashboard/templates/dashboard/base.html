@@ -1,0 +1,39 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Overview{% endblock %} · ILM school dashboard</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">
+        <span class="brand__mark">ILM</span>
+        <span class="brand__school">{{ school.name }}</span>
+      </div>
+      {% if sample_data %}<span class="badge badge--sample">Sample data</span>{% endif %}
+      <form method="post" action="{% url 'logout' %}" class="signout">
+        {% csrf_token %}
+        <button type="submit" class="link-button">Sign out</button>
+      </form>
+    </div>
+    <nav class="tabs" aria-label="Dashboard sections">
+      <a href="{% url 'dashboard:overview' %}" {% if active == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'dashboard:referrals' %}" {% if active == 'referrals' %}aria-current="page"{% endif %}>Referrals</a>
+      <a href="{% url 'dashboard:classes' %}" {% if active == 'classes' %}aria-current="page"{% endif %}>Classes</a>
+      <a href="{% url 'dashboard:teachers' %}" {% if active == 'teachers' %}aria-current="page"{% endif %}>Teachers</a>
+    </nav>
+    <div class="truck-band" aria-hidden="true"></div>
+  </header>
+  <main id="main" class="page" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>ILM is a screening tool, not a diagnosis. Children flagged here should be seen by a qualified specialist.</p>
+  </footer>
+</body>
+</html>

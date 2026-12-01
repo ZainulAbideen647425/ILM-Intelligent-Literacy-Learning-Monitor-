@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1 class="page-title">Overview</h1>
+
+<section aria-labelledby="kpi-heading">
+  <h2 id="kpi-heading" class="visually-hidden">Key numbers</h2>
+  <ul class="kpis">
+    <li class="kpi kpi--rose" data-testid="kpi-follow-up">
+      <span class="kpi__value">{{ follow_up }}</span>
+      <span class="kpi__label"><span class="shape shape--follow_up" aria-hidden="true"></span>Follow up</span>
+    </li>
+    <li class="kpi kpi--peacock" data-testid="kpi-screened">
+      <span class="kpi__value">{{ screened }}<span class="kpi__of"> of {{ total }}</span></span>
+      <span class="kpi__label">Screened</span>
+    </li>
+    <li class="kpi kpi--marigold" data-testid="kpi-help">
+      <span class="kpi__value">{{ getting_help }}</span>
+      <span class="kpi__label">Getting specialist help</span>
+      <span class="kpi__sub">{{ referred }} referred · {{ waiting }} waiting</span>
+    </li>
+  </ul>
+</section>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="grades-heading">
+    <h2 id="grades-heading">Each grade at a glance</h2>
+    <ul class="legend" aria-label="Legend">
+      {% for key, label in signal_labels.items %}
+        <li><span class="swatch swatch--{{ key }}" aria-hidden="true"></span>{{ label }}</li>
+      {% endfor %}
+    </ul>
+    <ul class="bars">
+      {% for bar in grade_bars %}
+      <li class="bar-row" data-testid="grade-{{ bar.grade }}">
+        <span class="bar-row__label">Grade {{ bar.grade }}</span>
+        <div class="bar" role="img"
+             aria-label="Grade {{ bar.grade }}: {% for seg in bar.segments %}{{ seg.count }} {{ seg.label|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+          {% for seg in bar.segments %}{% if seg.count %}<span class="bar__seg bar__seg--{{ seg.signal }}" style="width: {{ seg.pct }}%"><span class="bar__num">{{ seg.count }}</span></span>{% endif %}{% endfor %}
+        </div>
+        <span class="bar-row__total">{{ bar.total }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="next-heading">
+    <div class="card__head">
+      <h2 id="next-heading">Who needs a next step</h2>
+      <a class="button button--primary" href="{% url 'dashboard:referral_pdf' %}" data-testid="pdf-link">Referral list (PDF)</a>
+    </div>
+    {% if next_steps %}
+    <ul class="next-steps">
+      {% for row in next_steps %}
+      <li class="next-step" data-testid="next-step">
+        <div>
+          <p class="next-step__name">{{ row.child.name }}</p>
+          <p class="next-step__meta">{{ row.class.name }} · {{ row.age }}</p>
+        </div>
+        <span class="pill pill--{{ row.status }}">{{ row.status_label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <a class="more" href="{% url 'dashboard:referrals' %}">See all referrals</a>
+    {% else %}
+    <p>No child needs a next step right now.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

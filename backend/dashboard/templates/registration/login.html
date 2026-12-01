@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · ILM school dashboard</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body class="login-page">
+  <main id="main" class="login">
+    <header class="login__head">
+      <p class="brand__mark">ILM</p>
+      <p class="login__tagline">Intelligent Literacy &amp; Learning Monitor · School dashboard</p>
+    </header>
+    <div class="truck-band" aria-hidden="true"></div>
+    <form method="post" class="login__form">
+      {% csrf_token %}
+      <h1>Sign in</h1>
+      {% if form.errors %}<p class="error" role="alert">Your email or password was not right. Try again.</p>{% endif %}
+      <label for="id_username">School email</label>
+      <input type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+      <label for="id_password">Password</label>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+      <button type="submit" class="button button--primary">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>
