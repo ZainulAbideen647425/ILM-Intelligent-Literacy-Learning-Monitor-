@@ -92,10 +92,7 @@ void main() {
       );
     });
     test('bad email still caught', () async {
-      expect(
-        await auth.signUp('Saima', 'nope', 'longenough'),
-        'invalidEmail',
-      );
+      expect(await auth.signUp('Saima', 'nope', 'longenough'), 'invalidEmail');
     });
     test('valid sign-up leads to PIN set-up', () async {
       final session = newSession();
@@ -108,8 +105,10 @@ void main() {
     });
     test('failed sign-up stays signed out', () async {
       final session = newSession();
-      expect(await session.signUp('', 'saima@school.pk', 'longenough'),
-          'nameRequired');
+      expect(
+        await session.signUp('', 'saima@school.pk', 'longenough'),
+        'nameRequired',
+      );
       expect(session.stage, SessionStage.signedOut);
     });
   });

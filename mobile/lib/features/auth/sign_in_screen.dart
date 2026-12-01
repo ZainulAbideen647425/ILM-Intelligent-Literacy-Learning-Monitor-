@@ -129,9 +129,7 @@ class _SignInScreenState extends State<SignInScreen> {
               children: [
                 Text(
                   s.welcomeBack,
-                  style: theme.textTheme.headlineMedium!.copyWith(
-                    fontSize: 32,
-                  ),
+                  style: theme.textTheme.headlineMedium!.copyWith(fontSize: 32),
                 ),
                 const SizedBox(height: IlmSpace.xs),
                 Text(

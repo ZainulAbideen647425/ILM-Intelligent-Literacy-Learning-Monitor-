@@ -62,9 +62,7 @@ class AuthWelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 72),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: IlmSpace.xxl,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: IlmSpace.xxl),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

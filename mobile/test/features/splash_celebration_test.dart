@@ -20,7 +20,9 @@ void main() {
   );
 
   group('splash', () {
-    testWidgets('SPLASH-01 plays, then opens the welcome screen', (tester) async {
+    testWidgets('SPLASH-01 plays, then opens the welcome screen', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(IlmApp(session: newSession(), showSplash: true));
       await tester.pump(const Duration(milliseconds: 600));

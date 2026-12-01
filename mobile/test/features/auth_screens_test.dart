@@ -47,7 +47,10 @@ void main() {
     await pumpApp(tester);
     expect(find.byType(AuthWelcomeScreen), findsOneWidget);
     expect(find.text("Let's light up some reading!"), findsOneWidget);
-    expect(find.bySemanticsLabel('Jugnu peeking up to say hello'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Jugnu peeking up to say hello'),
+      findsOneWidget,
+    );
     expect(find.text('Sign up'), findsOneWidget);
     expect(find.text('Log in'), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -94,9 +97,7 @@ void main() {
     expect(find.text('Create a 4-digit PIN'), findsOneWidget);
   });
 
-  testWidgets('AUTH-04 log-in success closes the auth screens', (
-    tester,
-  ) async {
+  testWidgets('AUTH-04 log-in success closes the auth screens', (tester) async {
     await pumpApp(tester);
     await tapKey(tester, 'go-log-in');
     await tester.enterText(
