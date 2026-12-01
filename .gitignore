@@ -33,3 +33,8 @@ data/raw/
 data/private/
 *.wav
 !**/fixtures/**/*.wav
+
+# Django local files
+backend/staticfiles/
+backend/db.sqlite3
+.ruff_cache/
