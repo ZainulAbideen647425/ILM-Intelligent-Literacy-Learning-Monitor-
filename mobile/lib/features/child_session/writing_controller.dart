@@ -53,18 +53,21 @@ class WritingController extends ChangeNotifier {
     notifyListeners();
   }
 
-  WritingSample toSample(String promptId, {required double width, required double height}) =>
-      WritingSample(
-        promptId: promptId,
-        strokes: [for (final s in _strokes) List.of(s)],
-        canvasWidth: width,
-        canvasHeight: height,
-      );
+  WritingSample toSample(
+    String promptId, {
+    required double width,
+    required double height,
+  }) => WritingSample(
+    promptId: promptId,
+    strokes: [for (final s in _strokes) List.of(s)],
+    canvasWidth: width,
+    canvasHeight: height,
+  );
 
   StrokePoint _point(PointerEvent e) => StrokePoint(
-        x: e.localPosition.dx,
-        y: e.localPosition.dy,
-        t: _clock.elapsedMilliseconds,
-        p: e.pressureMax > e.pressureMin ? e.pressure : null,
-      );
+    x: e.localPosition.dx,
+    y: e.localPosition.dy,
+    t: _clock.elapsedMilliseconds,
+    p: e.pressureMax > e.pressureMin ? e.pressure : null,
+  );
 }

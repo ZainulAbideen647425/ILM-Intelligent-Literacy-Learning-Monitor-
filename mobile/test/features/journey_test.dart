@@ -39,7 +39,10 @@ void main() {
     await tester.tap(find.byKey(const Key('begin')));
     await tester.pumpAndSettle();
     for (var i = 0; i < 5; i++) {
-      await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(60, 40));
+      await tester.drag(
+        find.byKey(const Key('writing-canvas')),
+        const Offset(60, 40),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
@@ -244,7 +247,9 @@ void main() {
     expect(Directionality.of(context), TextDirection.rtl);
   });
 
-  testWidgets('F3-TC-10 Done stays disabled until the child writes', (tester) async {
+  testWidgets('F3-TC-10 Done stays disabled until the child writes', (
+    tester,
+  ) async {
     await toRegister(tester);
     await tester.tap(find.byKey(const Key('start-next')));
     await tester.pumpAndSettle();
@@ -254,27 +259,44 @@ void main() {
     expect(find.text('Write this'), findsOneWidget);
     await tester.tap(find.byKey(const Key('done')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('prompt-w-ur-be')), findsOneWidget, reason: 'no ink, no advance');
+    expect(
+      find.byKey(const Key('prompt-w-ur-be')),
+      findsOneWidget,
+      reason: 'no ink, no advance',
+    );
 
-    await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(40, 0));
+    await tester.drag(
+      find.byKey(const Key('writing-canvas')),
+      const Offset(40, 0),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('again')));
     await tester.pumpAndSettle();
-    expect(find.text('Use your finger'), findsOneWidget, reason: 'Again clears the canvas');
+    expect(
+      find.text('Use your finger'),
+      findsOneWidget,
+      reason: 'Again clears the canvas',
+    );
 
-    await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(40, 0));
+    await tester.drag(
+      find.byKey(const Key('writing-canvas')),
+      const Offset(40, 0),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('done')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('prompt-w-ur-pe')), findsOneWidget);
   });
 
-  testWidgets('F3-TC-11 a too-quiet reading must be read again', (tester) async {
+  testWidgets('F3-TC-11 a too-quiet reading must be read again', (
+    tester,
+  ) async {
     session = AppSession(
       auth: const MockAuthRepository(),
       pins: PinService(InMemoryPinStore()),
       screening: session.screening,
-      audioCaptureFactory: () => FakeAudioCapture(levelsToEmit: const [-58, -52]),
+      audioCaptureFactory: () =>
+          FakeAudioCapture(levelsToEmit: const [-58, -52]),
     );
     await toRegister(tester);
     await tester.tap(find.byKey(const Key('start-next')));
@@ -282,7 +304,10 @@ void main() {
     await tester.tap(find.byKey(const Key('begin')));
     await tester.pumpAndSettle();
     for (var i = 0; i < 5; i++) {
-      await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(60, 40));
+      await tester.drag(
+        find.byKey(const Key('writing-canvas')),
+        const Offset(60, 40),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
@@ -293,29 +318,42 @@ void main() {
     expect(find.text('Listening…'), findsOneWidget);
     await tester.tap(find.byKey(const Key('stop-recording')));
     await tester.pumpAndSettle();
-    expect(find.text('We could not hear well. Move closer and read again.'), findsOneWidget);
+    expect(
+      find.text('We could not hear well. Move closer and read again.'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('done')));
     await tester.pumpAndSettle();
-    expect(find.byType(ChildSessionScreen), findsOneWidget, reason: 'cannot finish without a usable recording');
+    expect(
+      find.byType(ChildSessionScreen),
+      findsOneWidget,
+      reason: 'cannot finish without a usable recording',
+    );
   });
 
-  testWidgets('F3-TC-12 writing and reading steps meet tap-target and label guidelines', (tester) async {
-    final handle = tester.ensureSemantics();
-    await toRegister(tester);
-    await tester.tap(find.byKey(const Key('start-next')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('begin')));
-    await tester.pumpAndSettle();
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    for (var i = 0; i < 5; i++) {
-      await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(60, 40));
+  testWidgets(
+    'F3-TC-12 writing and reading steps meet tap-target and label guidelines',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('start-next')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('done')));
+      await tester.tap(find.byKey(const Key('begin')));
       await tester.pumpAndSettle();
-    }
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    handle.dispose();
-  });
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      for (var i = 0; i < 5; i++) {
+        await tester.drag(
+          find.byKey(const Key('writing-canvas')),
+          const Offset(60, 40),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('done')));
+        await tester.pumpAndSettle();
+      }
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    },
+  );
 }

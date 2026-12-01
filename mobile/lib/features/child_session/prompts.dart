@@ -30,15 +30,41 @@ abstract final class ScreeningPrompts {
   /// (ب / پ / ت) are a known confusion point for early readers; English
   /// b / d tests reversal.
   static const List<ScreeningPrompt> standard = [
-    ScreeningPrompt(id: 'w-ur-be', kind: PromptKind.writing, text: 'ب', script: Script.urdu),
-    ScreeningPrompt(id: 'w-ur-pe', kind: PromptKind.writing, text: 'پ', script: Script.urdu),
-    ScreeningPrompt(id: 'w-ur-te', kind: PromptKind.writing, text: 'ت', script: Script.urdu),
-    ScreeningPrompt(id: 'w-en-b', kind: PromptKind.writing, text: 'b', script: Script.latin),
-    ScreeningPrompt(id: 'w-en-d', kind: PromptKind.writing, text: 'd', script: Script.latin),
+    ScreeningPrompt(
+      id: 'w-ur-be',
+      kind: PromptKind.writing,
+      text: 'ب',
+      script: Script.urdu,
+    ),
+    ScreeningPrompt(
+      id: 'w-ur-pe',
+      kind: PromptKind.writing,
+      text: 'پ',
+      script: Script.urdu,
+    ),
+    ScreeningPrompt(
+      id: 'w-ur-te',
+      kind: PromptKind.writing,
+      text: 'ت',
+      script: Script.urdu,
+    ),
+    ScreeningPrompt(
+      id: 'w-en-b',
+      kind: PromptKind.writing,
+      text: 'b',
+      script: Script.latin,
+    ),
+    ScreeningPrompt(
+      id: 'w-en-d',
+      kind: PromptKind.writing,
+      text: 'd',
+      script: Script.latin,
+    ),
     ScreeningPrompt(
       id: 'r-ur-1',
       kind: PromptKind.reading,
-      text: 'میرا نام علی ہے۔ میں روز اسکول جاتا ہوں۔ مجھے کتابیں پڑھنا اچھا لگتا ہے۔',
+      text:
+          'میرا نام علی ہے۔ میں روز اسکول جاتا ہوں۔ مجھے کتابیں پڑھنا اچھا لگتا ہے۔',
       script: Script.urdu,
     ),
   ];

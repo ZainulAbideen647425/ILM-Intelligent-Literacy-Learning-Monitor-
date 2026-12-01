@@ -37,7 +37,9 @@ class PromptCard extends StatelessWidget {
         children: [
           Text(
             isWriting ? s.writeThis : s.readThisAloud,
-            style: Theme.of(context).textTheme.titleMedium!.copyWith(color: IlmColors.inkMuted),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium!.copyWith(color: IlmColors.inkMuted),
           ),
           const SizedBox(height: IlmSpace.sm),
           Center(
@@ -45,7 +47,9 @@ class PromptCard extends StatelessWidget {
               prompt.text,
               key: Key('prompt-${prompt.id}'),
               textAlign: TextAlign.center,
-              textDirection: prompt.isUrdu ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: prompt.isUrdu
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
               style: style,
             ),
           ),
@@ -57,7 +61,12 @@ class PromptCard extends StatelessWidget {
 
 /// Recorder controls and level meter for the reading step.
 class ReadingPanel extends StatelessWidget {
-  const ReadingPanel({super.key, required this.controller, required this.onRecord, required this.onStop});
+  const ReadingPanel({
+    super.key,
+    required this.controller,
+    required this.onRecord,
+    required this.onStop,
+  });
 
   final ReadingController controller;
   final VoidCallback onRecord;
@@ -106,7 +115,9 @@ class ReadingPanel extends StatelessWidget {
                       child: Icon(
                         recording ? Icons.stop_rounded : Icons.mic_rounded,
                         size: 44,
-                        color: recording ? IlmColors.white : IlmColors.aubergine,
+                        color: recording
+                            ? IlmColors.white
+                            : IlmColors.aubergine,
                       ),
                     ),
                   ),

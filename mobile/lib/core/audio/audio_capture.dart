@@ -22,7 +22,8 @@ abstract interface class AudioCapture {
 }
 
 class RecordAudioCapture implements AudioCapture {
-  RecordAudioCapture([AudioRecorder? recorder]) : _recorder = recorder ?? AudioRecorder();
+  RecordAudioCapture([AudioRecorder? recorder])
+    : _recorder = recorder ?? AudioRecorder();
 
   final AudioRecorder _recorder;
 
@@ -32,7 +33,11 @@ class RecordAudioCapture implements AudioCapture {
   @override
   Future<void> start(String fileName) async {
     await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
+      const RecordConfig(
+        encoder: AudioEncoder.wav,
+        sampleRate: 16000,
+        numChannels: 1,
+      ),
       path: tempFilePath(fileName),
     );
   }

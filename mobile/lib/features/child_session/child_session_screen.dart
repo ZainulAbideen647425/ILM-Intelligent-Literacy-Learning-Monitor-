@@ -64,13 +64,17 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
     if (_prompt.kind == PromptKind.writing) {
       _writing.clear();
     } else {
-      _reading ??= ReadingController(SessionScope.read(context).audioCaptureFactory());
+      _reading ??= ReadingController(
+        SessionScope.read(context).audioCaptureFactory(),
+      );
     }
   }
 
   void _doneWriting() {
     final size = _canvasKey.currentContext?.size ?? Size.zero;
-    _samples.add(_writing.toSample(_prompt.id, width: size.width, height: size.height));
+    _samples.add(
+      _writing.toSample(_prompt.id, width: size.width, height: size.height),
+    );
     _advance();
   }
 
@@ -80,7 +84,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
       _enterStep();
       return;
     }
-    final readingPrompt = widget.prompts.where((p) => p.kind == PromptKind.reading);
+    final readingPrompt = widget.prompts.where(
+      (p) => p.kind == PromptKind.reading,
+    );
     Navigator.of(context).pop(
       SessionCapture(
         childId: widget.student.id,
@@ -152,7 +158,12 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
         const SizedBox(height: IlmSpace.xl),
         const TruckArtBand(),
         const Spacer(),
-        IlmButton(key: const Key('begin'), label: s.begin, icon: Icons.play_arrow_rounded, onPressed: _begin),
+        IlmButton(
+          key: const Key('begin'),
+          label: s.begin,
+          icon: Icons.play_arrow_rounded,
+          onPressed: _begin,
+        ),
       ],
     );
   }
@@ -168,12 +179,16 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
         const SizedBox(height: IlmSpace.md),
         Expanded(
           child: isWriting
-              ? TruckArtFrame(child: WritingCanvas(key: _canvasKey, controller: _writing))
+              ? TruckArtFrame(
+                  child: WritingCanvas(key: _canvasKey, controller: _writing),
+                )
               : Center(
                   child: SingleChildScrollView(
                     child: ReadingPanel(
                       controller: _reading!,
-                      onRecord: () => _reading!.startRecording('ilm_${widget.student.id}_${_prompt.id}.wav'),
+                      onRecord: () => _reading!.startRecording(
+                        'ilm_${widget.student.id}_${_prompt.id}.wav',
+                      ),
                       onStop: _reading!.stopRecording,
                     ),
                   ),
@@ -183,7 +198,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
         ListenableBuilder(
           listenable: isWriting ? _writing : _reading!,
           builder: (context, _) {
-            final canFinish = isWriting ? _writing.hasInk : _reading!.hasUsableRecording;
+            final canFinish = isWriting
+                ? _writing.hasInk
+                : _reading!.hasUsableRecording;
             return Row(
               children: [
                 Expanded(
@@ -200,7 +217,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
                     key: const Key('done'),
                     label: s.done,
                     icon: Icons.check,
-                    onPressed: canFinish ? (isWriting ? _doneWriting : _advance) : null,
+                    onPressed: canFinish
+                        ? (isWriting ? _doneWriting : _advance)
+                        : null,
                   ),
                 ),
               ],
@@ -248,7 +267,13 @@ class _TeacherExitDialogState extends State<_TeacherExitDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PinEntry(padKey: _pad, title: s.exitChildMode, message: _message, messageIsError: true, onCompleted: _check),
+            PinEntry(
+              padKey: _pad,
+              title: s.exitChildMode,
+              message: _message,
+              messageIsError: true,
+              onCompleted: _check,
+            ),
             const SizedBox(height: IlmSpace.md),
             TextButton(
               key: const Key('cancel-exit'),

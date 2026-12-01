@@ -33,7 +33,8 @@ class ReadingController extends ChangeNotifier {
   String? _audioPath;
   String? get audioPath => _audioPath;
 
-  bool get hasUsableRecording => _state == ReadingState.recorded && _audioPath != null;
+  bool get hasUsableRecording =>
+      _state == ReadingState.recorded && _audioPath != null;
 
   StreamSubscription<double>? _levels;
   bool _disposed = false;

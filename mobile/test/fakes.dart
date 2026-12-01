@@ -4,7 +4,10 @@ import 'package:ilm_mobile/core/audio/audio_capture.dart';
 
 /// Scripted microphone for tests: no plugin, no real audio.
 class FakeAudioCapture implements AudioCapture {
-  FakeAudioCapture({this.permission = true, this.levelsToEmit = const [-20, -12, -18]});
+  FakeAudioCapture({
+    this.permission = true,
+    this.levelsToEmit = const [-20, -12, -18],
+  });
 
   final bool permission;
 

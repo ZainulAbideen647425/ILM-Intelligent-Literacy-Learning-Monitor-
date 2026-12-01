@@ -3,7 +3,12 @@
 library;
 
 class StrokePoint {
-  const StrokePoint({required this.x, required this.y, required this.t, this.p});
+  const StrokePoint({
+    required this.x,
+    required this.y,
+    required this.t,
+    this.p,
+  });
 
   /// Position in logical pixels from the canvas's top-left corner.
   final double x;
@@ -17,11 +22,11 @@ class StrokePoint {
   final double? p;
 
   Map<String, Object?> toJson() => {
-        'x': double.parse(x.toStringAsFixed(1)),
-        'y': double.parse(y.toStringAsFixed(1)),
-        't': t,
-        'p': p == null ? null : double.parse(p!.toStringAsFixed(3)),
-      };
+    'x': double.parse(x.toStringAsFixed(1)),
+    'y': double.parse(y.toStringAsFixed(1)),
+    't': t,
+    'p': p == null ? null : double.parse(p!.toStringAsFixed(3)),
+  };
 }
 
 /// Handwriting for one prompt: a list of strokes (finger down to finger up).
@@ -41,13 +46,14 @@ class WritingSample {
   int get pointCount => strokes.fold(0, (sum, s) => sum + s.length);
 
   Map<String, Object?> toJson() => {
-        'prompt_id': promptId,
-        'canvas_width': canvasWidth,
-        'canvas_height': canvasHeight,
-        'strokes': [
-          for (final stroke in strokes) [for (final point in stroke) point.toJson()],
-        ],
-      };
+    'prompt_id': promptId,
+    'canvas_width': canvasWidth,
+    'canvas_height': canvasHeight,
+    'strokes': [
+      for (final stroke in strokes)
+        [for (final point in stroke) point.toJson()],
+    ],
+  };
 }
 
 class SessionCapture {
@@ -68,10 +74,10 @@ class SessionCapture {
   final String? readingAudioPath;
 
   Map<String, Object?> toJson() => {
-        'child_id': childId,
-        'started_at': startedAt.toUtc().toIso8601String(),
-        'writing': [for (final w in writing) w.toJson()],
-        'reading_prompt_id': readingPromptId,
-        'reading_audio_path': readingAudioPath,
-      };
+    'child_id': childId,
+    'started_at': startedAt.toUtc().toIso8601String(),
+    'writing': [for (final w in writing) w.toJson()],
+    'reading_prompt_id': readingPromptId,
+    'reading_audio_path': readingAudioPath,
+  };
 }

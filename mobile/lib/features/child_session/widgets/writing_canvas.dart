@@ -38,9 +38,7 @@ class WritingCanvas extends StatelessWidget {
                         padding: const EdgeInsets.all(IlmSpace.md),
                         child: Text(
                           s.useYourFinger,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall!
+                          style: Theme.of(context).textTheme.bodySmall!
                               .copyWith(color: IlmColors.inkMuted),
                         ),
                       ),
@@ -65,7 +63,11 @@ class _InkPainter extends CustomPainter {
     final guide = Paint()
       ..color = IlmColors.sand
       ..strokeWidth = 2;
-    canvas.drawLine(Offset(IlmSpace.lg, baselineY), Offset(size.width - IlmSpace.lg, baselineY), guide);
+    canvas.drawLine(
+      Offset(IlmSpace.lg, baselineY),
+      Offset(size.width - IlmSpace.lg, baselineY),
+      guide,
+    );
 
     final ink = Paint()
       ..color = IlmColors.aubergine
@@ -76,7 +78,11 @@ class _InkPainter extends CustomPainter {
     for (final stroke in controller.strokes) {
       if (stroke.isEmpty) continue;
       if (stroke.length == 1) {
-        canvas.drawCircle(_o(stroke.first), 3.5, Paint()..color = IlmColors.aubergine);
+        canvas.drawCircle(
+          _o(stroke.first),
+          3.5,
+          Paint()..color = IlmColors.aubergine,
+        );
         continue;
       }
       final path = Path()..moveTo(stroke.first.x, stroke.first.y);
