@@ -72,8 +72,7 @@ class InMemoryScreeningRepository implements ScreeningRepository {
   final Map<String, ScreeningResult> _results;
 
   @override
-  Future<ScreeningResult?> getResult(String childId) async =>
-      _results[childId];
+  Future<ScreeningResult?> getResult(String childId) async => _results[childId];
 
   @override
   Future<ClassRoom> getClass(String classId) async {
