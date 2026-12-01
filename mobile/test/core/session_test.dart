@@ -82,4 +82,35 @@ void main() {
     expect(session.teacherEmail, isNull);
     expect(notifications, 4);
   });
+
+  group('AUTH-09 sign-up validation and session', () {
+    const auth = MockAuthRepository();
+    test('blank name', () async {
+      expect(
+        await auth.signUp('  ', 'teacher@school.pk', 'longenough'),
+        'nameRequired',
+      );
+    });
+    test('bad email still caught', () async {
+      expect(
+        await auth.signUp('Saima', 'nope', 'longenough'),
+        'invalidEmail',
+      );
+    });
+    test('valid sign-up leads to PIN set-up', () async {
+      final session = newSession();
+      expect(
+        await session.signUp('Saima', ' saima@school.pk ', 'longenough'),
+        isNull,
+      );
+      expect(session.stage, SessionStage.createPin);
+      expect(session.teacherEmail, 'saima@school.pk');
+    });
+    test('failed sign-up stays signed out', () async {
+      final session = newSession();
+      expect(await session.signUp('', 'saima@school.pk', 'longenough'),
+          'nameRequired');
+      expect(session.stage, SessionStage.signedOut);
+    });
+  });
 }

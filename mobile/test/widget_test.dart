@@ -7,7 +7,7 @@ import 'package:ilm_mobile/core/security/pin_service.dart';
 import 'package:ilm_mobile/core/session/app_session.dart';
 import 'package:ilm_mobile/data/auth_repository.dart';
 import 'package:ilm_mobile/data/screening_repository.dart';
-import 'package:ilm_mobile/features/auth/sign_in_screen.dart';
+import 'package:ilm_mobile/features/auth/auth_welcome_screen.dart';
 import 'package:ilm_mobile/features/gallery/component_gallery_screen.dart';
 
 import 'helpers.dart';
@@ -19,13 +19,13 @@ void main() {
     screening: MockScreeningRepository(),
   );
 
-  testWidgets('F1-TC-23 app starts on sign-in in English (LTR)', (
+  testWidgets('F1-TC-23 app starts on the Jugnu welcome in English (LTR)', (
     tester,
   ) async {
     await tester.pumpWidget(IlmApp(session: newSession()));
     await tester.pumpAndSettle();
-    expect(find.byType(SignInScreen), findsOneWidget);
-    final context = tester.element(find.byType(SignInScreen));
+    expect(find.byType(AuthWelcomeScreen), findsOneWidget);
+    final context = tester.element(find.byType(AuthWelcomeScreen));
     expect(Directionality.of(context), TextDirection.ltr);
   });
 
@@ -36,13 +36,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('toggle-language')));
     await tester.pumpAndSettle();
-    expect(find.text('سائن ان'), findsWidgets);
-    final context = tester.element(find.byType(SignInScreen));
+    expect(find.text('لاگ ان'), findsWidgets);
+    final context = tester.element(find.byType(AuthWelcomeScreen));
     expect(Directionality.of(context), TextDirection.rtl);
     expect(Theme.of(context).textTheme.bodyMedium!.fontFamily, 'Gulzar');
   });
 
-  testWidgets('sign-in screen meets tap-target and label guidelines', (
+  testWidgets('welcome screen meets tap-target and label guidelines', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();

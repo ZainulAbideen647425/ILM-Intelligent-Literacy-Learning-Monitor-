@@ -289,3 +289,41 @@ class JugnuPainter extends CustomPainter {
   bool shouldRepaint(JugnuPainter oldDelegate) =>
       oldDelegate.pose != pose || oldDelegate.glow != glow;
 }
+
+/// Jugnu's head and face only, cut off below the mouth, for "peeking"
+/// layouts (welcome, sign-up). [width] is the visible width.
+class JugnuPeek extends StatelessWidget {
+  const JugnuPeek({
+    super.key,
+    required this.width,
+    this.glow = 0.6,
+    this.semanticLabel,
+  });
+
+  final double width;
+  final double glow;
+  final String? semanticLabel;
+
+  /// Visible window in Jugnu's 240-unit design space: x 28–212, y 0–150.
+  static const double _windowWidth = 184;
+  static const double _windowHeight = 150;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = 240 * width / _windowWidth;
+    return SizedBox(
+      width: width,
+      height: _windowHeight * width / _windowWidth,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          minWidth: full,
+          maxWidth: full,
+          minHeight: full,
+          maxHeight: full,
+          child: Jugnu(size: full, glow: glow, semanticLabel: semanticLabel),
+        ),
+      ),
+    );
+  }
+}

@@ -116,6 +116,11 @@ void main() {
     String email = 'teacher@school.pk',
     String password = 'classroom1',
   }) async {
+    // Signed-out teachers start on the Jugnu welcome screen.
+    if (find.byKey(const Key('go-log-in')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const Key('go-log-in')));
+      await tester.pumpAndSettle();
+    }
     await tester.enterText(find.byKey(const Key('email-field')), email);
     await tester.enterText(find.byKey(const Key('password-field')), password);
     await tester.tap(find.byKey(const Key('sign-in-button')));
@@ -263,7 +268,7 @@ void main() {
       await toRegister(tester);
       await tester.tap(find.byKey(const Key('sign-out')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sign-in-button')), findsOneWidget);
+      expect(find.byKey(const Key('go-log-in')), findsOneWidget);
 
       await signIn(tester);
       expect(find.text('Enter your PIN'), findsOneWidget);

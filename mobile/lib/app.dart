@@ -11,7 +11,7 @@ import 'core/theme/app_theme.dart';
 import 'data/auth_repository.dart';
 import 'data/screening_repository.dart';
 import 'features/auth/pin_screen.dart';
-import 'features/auth/sign_in_screen.dart';
+import 'features/auth/auth_welcome_screen.dart';
 import 'features/register/class_register_screen.dart';
 import 'features/splash/splash_screen.dart';
 
@@ -94,7 +94,7 @@ class _Home extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = SessionScope.of(context);
     return switch (session.stage) {
-      SessionStage.signedOut => SignInScreen(
+      SessionStage.signedOut => AuthWelcomeScreen(
         onToggleLanguage: onToggleLanguage,
       ),
       SessionStage.createPin => const PinScreen(

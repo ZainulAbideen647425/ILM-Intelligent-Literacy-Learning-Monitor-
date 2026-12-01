@@ -37,8 +37,15 @@ class AppSession extends ChangeNotifier {
   String? get teacherEmail => _teacherEmail;
 
   /// Returns null on success or an AppStrings error key.
-  Future<String?> signIn(String email, String password) async {
-    final error = await auth.signIn(email, password);
+  Future<String?> signIn(String email, String password) =>
+      _enter(email, () => auth.signIn(email, password));
+
+  /// Creates the account, then continues like [signIn] (PIN set-up next).
+  Future<String?> signUp(String name, String email, String password) =>
+      _enter(email, () => auth.signUp(name, email, password));
+
+  Future<String?> _enter(String email, Future<String?> Function() call) async {
+    final error = await call();
     if (error != null) return error;
     _teacherEmail = email.trim();
     _stage = await pins.hasPin() ? SessionStage.locked : SessionStage.createPin;

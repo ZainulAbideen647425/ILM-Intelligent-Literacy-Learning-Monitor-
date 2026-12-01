@@ -121,6 +121,27 @@ class AppStrings {
       'celebrateTitle': 'Shabash! All done!',
       'celebrateBody': 'You finished every task. Jugnu is proud of you!',
       'celebrateContinue': 'Continue',
+      'authWelcomeTitle': "Let's light up some reading!",
+      'authWelcomeBody': "Hi, I'm Jugnu. Welcome to ILM.",
+      'signUp': 'Sign up',
+      'logIn': 'Log in',
+      'welcomeBack': 'Welcome back!',
+      'welcomeBackBody': 'Jugnu kept your classes safe.',
+      'forgotPassword': 'Forgot password?',
+      'forgotPasswordHelp': 'Ask your school admin to reset it.',
+      'newHere': 'New here?',
+      'haveAccount': 'Already have an account?',
+      'signUpTitle': 'Ready to read together?',
+      'yourName': 'Your name',
+      'nameRequired': 'Enter your name.',
+      'schoolLogin': 'School login',
+      'smsCode': 'SMS code',
+      'comingSoon': 'Coming soon. Use your email for now.',
+      'signUpGo': "Let's go, Jugnu!",
+      'back': 'Back',
+      'mascotPeek': 'Jugnu peeking up to say hello',
+      'mascotBigEyes': 'Jugnu looking at you with big eyes',
+      'mascotWelcomeBack': 'Jugnu waving welcome back',
     },
     'ur': {
       'appName': 'علم',
@@ -209,6 +230,27 @@ class AppStrings {
       'celebrateTitle': 'شاباش! سب مکمل!',
       'celebrateBody': 'آپ نے سب کام مکمل کر لیے۔ جگنو کو آپ پر فخر ہے!',
       'celebrateContinue': 'آگے چلیں',
+      'authWelcomeTitle': 'آئیے پڑھائی کو روشن کریں!',
+      'authWelcomeBody': 'میں جگنو ہوں۔ علم میں خوش آمدید!',
+      'signUp': 'سائن اپ',
+      'logIn': 'لاگ ان',
+      'welcomeBack': 'دوبارہ خوش آمدید!',
+      'welcomeBackBody': 'جگنو نے آپ کی کلاسیں محفوظ رکھیں۔',
+      'forgotPassword': 'پاس ورڈ بھول گئے؟',
+      'forgotPasswordHelp': 'اپنے اسکول ایڈمن سے ری سیٹ کروائیں۔',
+      'newHere': 'نئے ہیں؟',
+      'haveAccount': 'پہلے سے اکاؤنٹ ہے؟',
+      'signUpTitle': 'مل کر پڑھنے کو تیار؟',
+      'yourName': 'آپ کا نام',
+      'nameRequired': 'اپنا نام لکھیں۔',
+      'schoolLogin': 'اسکول لاگ ان',
+      'smsCode': 'ایس ایم ایس کوڈ',
+      'comingSoon': 'جلد آ رہا ہے۔ ابھی ای میل استعمال کریں۔',
+      'signUpGo': 'چلو جگنو!',
+      'back': 'واپس',
+      'mascotPeek': 'جگنو جھانک کر سلام کر رہا ہے',
+      'mascotBigEyes': 'جگنو بڑی آنکھوں سے آپ کو دیکھ رہا ہے',
+      'mascotWelcomeBack': 'جگنو ہاتھ ہلا کر خوش آمدید کہہ رہا ہے',
     },
   };
 
@@ -304,6 +346,27 @@ class AppStrings {
   String get celebrateTitle => text('celebrateTitle');
   String get celebrateBody => text('celebrateBody');
   String get celebrateContinue => text('celebrateContinue');
+  String get authWelcomeTitle => text('authWelcomeTitle');
+  String get authWelcomeBody => text('authWelcomeBody');
+  String get signUp => text('signUp');
+  String get logIn => text('logIn');
+  String get welcomeBack => text('welcomeBack');
+  String get welcomeBackBody => text('welcomeBackBody');
+  String get forgotPassword => text('forgotPassword');
+  String get forgotPasswordHelp => text('forgotPasswordHelp');
+  String get newHere => text('newHere');
+  String get haveAccount => text('haveAccount');
+  String get signUpTitle => text('signUpTitle');
+  String get yourName => text('yourName');
+  String get nameRequired => text('nameRequired');
+  String get schoolLogin => text('schoolLogin');
+  String get smsCode => text('smsCode');
+  String get comingSoon => text('comingSoon');
+  String get signUpGo => text('signUpGo');
+  String get back => text('back');
+  String get mascotPeek => text('mascotPeek');
+  String get mascotBigEyes => text('mascotBigEyes');
+  String get mascotWelcomeBack => text('mascotWelcomeBack');
 
   String stepOf(int current, int total) =>
       text('stepOf', {'current': current, 'total': total});
