@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Native launch background: plain aubergine. The animated splash with Jugnu is drawn by Flutter (lib/features/splash). -->
+<!-- Native launch background: plain cream. The animated splash with Jugnu is drawn by Flutter (lib/features/splash). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/ilm_splash" />
 </layer-list>
