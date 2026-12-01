@@ -97,11 +97,7 @@ class _SplashScreenState extends State<SplashScreen>
                   children: [
                     Transform.scale(
                       scale: pop,
-                      child: Jugnu(
-                        pose: JugnuPose.wave,
-                        size: 180,
-                        glow: glow,
-                      ),
+                      child: Jugnu(pose: JugnuPose.wave, size: 180, glow: glow),
                     ),
                     const SizedBox(height: IlmSpace.lg),
                     Opacity(
@@ -131,10 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ],
                 ),
-                Positioned(
-                  bottom: 56,
-                  child: _LoadingDots(t: still ? 0 : t),
-                ),
+                Positioned(bottom: 56, child: _LoadingDots(t: still ? 0 : t)),
               ],
             );
           },

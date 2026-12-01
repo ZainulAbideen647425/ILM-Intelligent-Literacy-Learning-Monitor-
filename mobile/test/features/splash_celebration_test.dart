@@ -106,7 +106,9 @@ void main() {
       await pumpCelebration(tester, onContinue: () {});
       for (final word in ['score', 'perfect', '%', '/10', 'rank']) {
         expect(
-          find.textContaining(RegExp(RegExp.escape(word), caseSensitive: false)),
+          find.textContaining(
+            RegExp(RegExp.escape(word), caseSensitive: false),
+          ),
           findsNothing,
           reason: '"$word" must not appear',
         );

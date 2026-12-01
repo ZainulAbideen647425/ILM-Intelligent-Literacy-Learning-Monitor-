@@ -58,7 +58,9 @@ class _CelebrationViewState extends State<CelebrationView>
           final words = _phase(t, 0.3, 0.55, Curves.easeOutCubic);
           final button = _phase(t, 0.45, 0.7, Curves.easeOutCubic);
           final bob = still ? 0.0 : -8 * math.sin(t * 3 * math.pi).abs();
-          final glow = still ? 0.8 : 0.5 + 0.5 * math.sin(t * 5 * math.pi).abs();
+          final glow = still
+              ? 0.8
+              : 0.5 + 0.5 * math.sin(t * 5 * math.pi).abs();
 
           return Stack(
             children: [
@@ -212,7 +214,8 @@ class _CelebrationPainter extends CustomPainter {
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(fall * 6 * math.pi);
-      final paint = Paint()..color = _confettiColors[i % _confettiColors.length];
+      final paint = Paint()
+        ..color = _confettiColors[i % _confettiColors.length];
       if (i.isEven) {
         canvas.drawRect(
           Rect.fromCenter(center: Offset.zero, width: side, height: side),
