@@ -60,6 +60,34 @@ void main() {
       expect(find.byType(AuthWelcomeScreen), findsOneWidget);
     });
 
+    testWidgets('SPLASH-05 stays on screen even with animations turned off', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(IlmApp(session: newSession(), showSplash: true));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.byType(SplashScreen), findsOneWidget);
+      expect(find.byKey(const Key('splash-jugnu')), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthWelcomeScreen), findsOneWidget);
+    });
+
+    testWidgets('SPLASH-06 Jugnu rises out of the book', (tester) async {
+      await tester.pumpWidget(IlmApp(session: newSession(), showSplash: true));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final before = tester.getTopLeft(find.byKey(const Key('splash-jugnu'))).dy;
+      await tester.pump(const Duration(milliseconds: 900));
+      final after = tester.getTopLeft(find.byKey(const Key('splash-jugnu'))).dy;
+      expect(after, lessThan(before), reason: 'Jugnu moves up out of the book');
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('SPLASH-04 Urdu splash shows the Urdu name', (tester) async {
       await tester.pumpWidget(
         IlmApp(

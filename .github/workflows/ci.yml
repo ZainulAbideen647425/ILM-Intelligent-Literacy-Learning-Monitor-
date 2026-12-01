@@ -90,7 +90,7 @@ jobs:
           if-no-files-found: ignore
 
   android:
-    name: Android · debug APK
+    name: Android · APKs (debug + release)
     needs: mobile
     runs-on: ubuntu-latest
     defaults:
@@ -112,6 +112,14 @@ jobs:
         with:
           name: ilm-debug-apk
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+      # Release build: much smoother animations (AOT) and a smaller file.
+      # Signed with the debug key until the project has its own key.
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ilm-release-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
 
   web:

@@ -29,9 +29,14 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
+  // `preserve`: when the phone has animations turned down or off, Flutter
+  // would otherwise shrink this to ~5 % of its length and the splash would
+  // vanish in a blink. The motion itself still honours reduce-motion (see
+  // `still` below); only the time on screen is kept.
   late final AnimationController _t = AnimationController(
     vsync: this,
     duration: widget.duration,
+    animationBehavior: AnimationBehavior.preserve,
   );
 
   @override
