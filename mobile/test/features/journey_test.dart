@@ -537,6 +537,8 @@ void main() {
         await tester.tap(find.byKey(const Key('done')));
         if (i < 2) await tester.pumpAndSettle();
       }
+      // First frame starts the animation; then move to the "hold" part.
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.text("You're doing great!"), findsOneWidget);
       await tester.pumpAndSettle();
