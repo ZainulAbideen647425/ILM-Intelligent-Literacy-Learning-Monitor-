@@ -98,7 +98,11 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
               children: [
                 _Header(room: room, onToggleLanguage: widget.onToggleLanguage),
                 Expanded(
-                  child: _Body(controller: controller, onStart: _start, onOpenResult: _openResult),
+                  child: _Body(
+                    controller: controller,
+                    onStart: _start,
+                    onOpenResult: _openResult,
+                  ),
                 ),
               ],
             ),
@@ -202,7 +206,11 @@ class _Header extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.controller, required this.onStart, required this.onOpenResult});
+  const _Body({
+    required this.controller,
+    required this.onStart,
+    required this.onOpenResult,
+  });
 
   final RegisterController controller;
   final ValueChanged<Child> onStart;

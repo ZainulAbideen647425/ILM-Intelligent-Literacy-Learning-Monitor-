@@ -160,13 +160,17 @@ extension on String {
 
 /// One plain-language observation, in both languages.
 class Observation {
-  const Observation({required this.textEn, required this.textUr, required this.signal});
+  const Observation({
+    required this.textEn,
+    required this.textUr,
+    required this.signal,
+  });
 
   factory Observation.fromJson(Map<String, Object?> json) => Observation(
-        textEn: json['text_en']! as String,
-        textUr: json['text_ur']! as String,
-        signal: Signal.fromWire(json['signal']! as String),
-      );
+    textEn: json['text_en']! as String,
+    textUr: json['text_ur']! as String,
+    signal: Signal.fromWire(json['signal']! as String),
+  );
 
   final String textEn;
   final String textUr;
@@ -186,7 +190,8 @@ class ScreeningResult {
     required this.observations,
   });
 
-  factory ScreeningResult.fromJson(Map<String, Object?> json) => ScreeningResult(
+  factory ScreeningResult.fromJson(Map<String, Object?> json) =>
+      ScreeningResult(
         childId: json['child_id']! as String,
         signal: Signal.fromWire(json['signal']! as String),
         writingLevel: Level.fromWire(json['writing_level']! as String),

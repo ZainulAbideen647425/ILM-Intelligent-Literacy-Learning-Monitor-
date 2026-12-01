@@ -372,23 +372,31 @@ void main() {
     },
   );
 
-  testWidgets('F4-TC-06 teacher opens a result from the register and adds a referral', (tester) async {
-    await toRegister(tester);
-    await tester.tap(find.byKey(const ValueKey('tile-c01')));
-    await tester.pumpAndSettle();
-    expect(find.byType(ResultScreen), findsOneWidget);
-    expect(find.text('Teacher only'), findsOneWidget);
-    expect(find.byKey(const Key('result-signal')), findsOneWidget);
-    await tester.scrollUntilVisible(find.byKey(const Key('add-referral')), 200);
-    await tester.tap(find.byKey(const Key('add-referral')));
-    await tester.pumpAndSettle();
-    expect(find.text('On the referral list'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('result-back')));
-    await tester.pumpAndSettle();
-    expect(find.byType(ClassRegisterScreen), findsOneWidget);
-  });
+  testWidgets(
+    'F4-TC-06 teacher opens a result from the register and adds a referral',
+    (tester) async {
+      await toRegister(tester);
+      await tester.tap(find.byKey(const ValueKey('tile-c01')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ResultScreen), findsOneWidget);
+      expect(find.text('Teacher only'), findsOneWidget);
+      expect(find.byKey(const Key('result-signal')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('add-referral')),
+        200,
+      );
+      await tester.tap(find.byKey(const Key('add-referral')));
+      await tester.pumpAndSettle();
+      expect(find.text('On the referral list'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('result-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ClassRegisterScreen), findsOneWidget);
+    },
+  );
 
-  testWidgets('F4-TC-07 children not yet scored have no result to open', (tester) async {
+  testWidgets('F4-TC-07 children not yet scored have no result to open', (
+    tester,
+  ) async {
     await toRegister(tester);
     await tester.tap(find.byKey(const Key('start-next')));
     await tester.pumpAndSettle();

@@ -38,9 +38,12 @@ class MockScreeningRepository implements ScreeningRepository {
 
   /// Parses a list of results in the API-contract shape, keyed by child.
   static Map<String, ScreeningResult> parseResults(String source) => {
-        for (final r in (jsonDecode(source) as List<Object?>).cast<Map<String, Object?>>().map(ScreeningResult.fromJson))
-          r.childId: r,
-      };
+    for (final r
+        in (jsonDecode(source) as List<Object?>)
+            .cast<Map<String, Object?>>()
+            .map(ScreeningResult.fromJson))
+      r.childId: r,
+  };
 
   @override
   Future<ClassRoom> getClass(String classId) async {

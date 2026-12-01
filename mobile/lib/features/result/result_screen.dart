@@ -41,7 +41,10 @@ class ResultScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.teacherOnly),
-        leading: BackButton(key: const Key('result-back'), color: IlmColors.white),
+        leading: BackButton(
+          key: const Key('result-back'),
+          color: IlmColors.white,
+        ),
       ),
       body: ListenableBuilder(
         listenable: controller,
@@ -65,11 +68,15 @@ class ResultScreen extends StatelessWidget {
                           Text(
                             result.signal.label(s),
                             key: const Key('result-signal'),
-                            style: theme.textTheme.headlineMedium!.copyWith(color: IlmColors.white),
+                            style: theme.textTheme.headlineMedium!.copyWith(
+                              color: IlmColors.white,
+                            ),
                           ),
                           Text(
                             '${student.displayName} · ${s.isUrdu ? classRoom.nameUr : classRoom.name}',
-                            style: theme.textTheme.bodyMedium!.copyWith(color: IlmColors.white),
+                            style: theme.textTheme.bodyMedium!.copyWith(
+                              color: IlmColors.white,
+                            ),
                           ),
                         ],
                       ),
@@ -89,16 +96,29 @@ class ResultScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: IlmColors.white,
                         borderRadius: BorderRadius.circular(IlmRadius.md),
-                        border: Border.all(color: result.signal.color, width: 2),
+                        border: Border.all(
+                          color: result.signal.color,
+                          width: 2,
+                        ),
                       ),
-                      child: Text(note, key: const Key('result-note'), style: theme.textTheme.bodyLarge),
+                      child: Text(
+                        note,
+                        key: const Key('result-note'),
+                        style: theme.textTheme.bodyLarge,
+                      ),
                     ),
                     const SizedBox(height: IlmSpace.xl),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        LevelGauge(level: result.writingLevel, caption: s.writing),
-                        LevelGauge(level: result.readingLevel, caption: s.reading),
+                        LevelGauge(
+                          level: result.writingLevel,
+                          caption: s.writing,
+                        ),
+                        LevelGauge(
+                          level: result.readingLevel,
+                          caption: s.reading,
+                        ),
                       ],
                     ),
                     const SizedBox(height: IlmSpace.xl),
@@ -107,11 +127,19 @@ class ResultScreen extends StatelessWidget {
                     if (result.observations.isEmpty)
                       Text(s.nothingNoticed, style: theme.textTheme.bodyMedium)
                     else
-                      for (final o in result.observations) ObservationRow(text: o.text(urdu: s.isUrdu), signal: o.signal),
+                      for (final o in result.observations)
+                        ObservationRow(
+                          text: o.text(urdu: s.isUrdu),
+                          signal: o.signal,
+                        ),
                     if (teacherNote != null) ...[
                       const SizedBox(height: IlmSpace.lg),
                       Text(s.teacherNote, style: theme.textTheme.titleMedium),
-                      Text(teacherNote, key: const Key('teacher-note'), style: theme.textTheme.bodyMedium),
+                      Text(
+                        teacherNote,
+                        key: const Key('teacher-note'),
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ],
                     const SizedBox(height: IlmSpace.xl),
                     Text(s.nextSteps, style: theme.textTheme.titleLarge),
@@ -120,13 +148,17 @@ class ResultScreen extends StatelessWidget {
                       key: const Key('add-referral'),
                       label: onList ? s.onReferralList : s.addToReferralList,
                       icon: onList ? Icons.check : Icons.playlist_add,
-                      onPressed: onList ? null : () => controller.addToReferralList(student.id),
+                      onPressed: onList
+                          ? null
+                          : () => controller.addToReferralList(student.id),
                     ),
                     const SizedBox(height: IlmSpace.md),
                     IlmButton(
                       key: const Key('rescreen'),
                       label: rescreen ? s.rescreenPlanned : s.rescreenLater,
-                      icon: rescreen ? Icons.event_available : Icons.event_repeat,
+                      icon: rescreen
+                          ? Icons.event_available
+                          : Icons.event_repeat,
                       variant: IlmButtonVariant.secondary,
                       onPressed: () => controller.toggleRescreen(student.id),
                     ),
@@ -188,10 +220,17 @@ class _NoteDialogState extends State<_NoteDialog> {
         autofocus: true,
         maxLines: 4,
         maxLength: 500,
-        decoration: InputDecoration(hintText: s.noteHint, filled: true, fillColor: IlmColors.white),
+        decoration: InputDecoration(
+          hintText: s.noteHint,
+          filled: true,
+          fillColor: IlmColors.white,
+        ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(s.cancel)),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(s.cancel),
+        ),
         TextButton(
           key: const Key('save-note'),
           onPressed: () => Navigator.of(context).pop(_text.text),

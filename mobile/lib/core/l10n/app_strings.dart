@@ -101,8 +101,10 @@ class AppStrings {
       'record': 'Record',
       'stop': 'Stop',
       'writingArea': 'Writing area',
-      'watchNote': 'Keep an eye on this and screen again later. A screening, not a diagnosis.',
-      'allClearNote': 'Nothing that needs follow-up right now. A screening, not a diagnosis.',
+      'watchNote':
+          'Keep an eye on this and screen again later. A screening, not a diagnosis.',
+      'allClearNote':
+          'Nothing that needs follow-up right now. A screening, not a diagnosis.',
       'whatWeNoticed': 'What we noticed',
       'nothingNoticed': 'Nothing stood out in this session.',
       'onReferralList': 'On the referral list',
@@ -179,8 +181,10 @@ class AppStrings {
       'record': 'ریکارڈ',
       'stop': 'روکیں',
       'writingArea': 'لکھنے کی جگہ',
-      'watchNote': 'اس پر نظر رکھیں اور بعد میں دوبارہ جانچ کریں۔ یہ اسکریننگ ہے، تشخیص نہیں۔',
-      'allClearNote': 'ابھی مزید جانچ کی ضرورت نہیں۔ یہ اسکریننگ ہے، تشخیص نہیں۔',
+      'watchNote':
+          'اس پر نظر رکھیں اور بعد میں دوبارہ جانچ کریں۔ یہ اسکریننگ ہے، تشخیص نہیں۔',
+      'allClearNote':
+          'ابھی مزید جانچ کی ضرورت نہیں۔ یہ اسکریننگ ہے، تشخیص نہیں۔',
       'whatWeNoticed': 'ہم نے کیا دیکھا',
       'nothingNoticed': 'اس جانچ میں کوئی خاص بات سامنے نہیں آئی۔',
       'onReferralList': 'ریفرل فہرست میں شامل',
