@@ -53,7 +53,10 @@ void main() {
     await tester.tap(find.byKey(const Key('start-recording')));
     await tester.pumpAndSettle();
     expect(readingStatus(tester), 'Listening…');
-    expect(find.byKey(const Key('stop-recording')).hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const Key('stop-recording')).hitTestable(),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('stop-recording')));
     await tester.pumpAndSettle();
     expect(readingStatus(tester), 'Recorded. Tap Done.');
