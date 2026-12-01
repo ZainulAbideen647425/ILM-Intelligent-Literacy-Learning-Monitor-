@@ -48,8 +48,11 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('reading-status'))).data;
 
   /// Completes one full child session: hand-over, five writing prompts
-  /// (a stroke on the canvas each), then the reading recording.
-  Future<void> completeSession(WidgetTester tester) async {
+  /// (a stroke on the canvas each), both readings, then the celebration.
+  Future<void> completeSession(
+    WidgetTester tester, {
+    bool tapContinue = true,
+  }) async {
     await tester.tap(find.byKey(const Key('begin')));
     await tester.pumpAndSettle();
     for (var i = 0; i < 5; i++) {
@@ -78,6 +81,11 @@ void main() {
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
     }
+    // The "all done" celebration plays once; Continue saves the session.
+    expect(find.byKey(const Key('celebrate-title')), findsOneWidget);
+    if (!tapContinue) return;
+    await tester.tap(find.byKey(const Key('celebrate-continue')));
+    await tester.pumpAndSettle();
   }
 
   /// Plans the register would make for a child (first screening).
@@ -225,6 +233,25 @@ void main() {
       expect(find.text('Start with Taha'), findsOneWidget);
 
       // Let the snackbar finish so no timers are left pending.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'CELEB-05 back on the celebration saves, like Continue (no PIN asked)',
+    (tester) async {
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('start-next')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('handover-jugnu')), findsOneWidget);
+      await completeSession(tester, tapContinue: false);
+      await tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ClassRegisterScreen), findsOneWidget);
+      expect(find.text('8 saved offline'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     },
