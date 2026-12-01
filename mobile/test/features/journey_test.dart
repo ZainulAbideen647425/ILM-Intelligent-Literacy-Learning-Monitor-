@@ -560,8 +560,10 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.text('Story time! Shhh…'), findsOneWidget);
-      expect(find.bySemanticsLabel('Jugnu with a finger on its lips'),
-          findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Jugnu with a finger on its lips'),
+        findsOneWidget,
+      );
       await passQuietReminder(tester);
       expect(currentPrompt(tester).kind, PromptKind.reading);
     });

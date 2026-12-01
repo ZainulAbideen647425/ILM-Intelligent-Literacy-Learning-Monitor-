@@ -226,9 +226,7 @@ class _Header extends StatelessWidget {
                   BouncyJugnu(
                     key: const Key('register-jugnu'),
                     size: 64,
-                    glow: room.total == 0
-                        ? 0
-                        : room.screenedCount / room.total,
+                    glow: room.total == 0 ? 0 : room.screenedCount / room.total,
                     accessory: JugnuAccessory.forDate(DateTime.now()),
                     semanticLabel: s.mascotGlow,
                   ),

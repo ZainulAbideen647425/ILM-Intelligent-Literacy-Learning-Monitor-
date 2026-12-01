@@ -253,9 +253,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
             s.teacherWithYou(teacher.firstName),
             key: const Key('teacher-with-you'),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: IlmColors.inkMuted,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge!.copyWith(color: IlmColors.inkMuted),
           ),
         ],
         const SizedBox(height: IlmSpace.xl),
@@ -300,7 +300,10 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
                       color: IlmColors.lavender,
                       borderRadius: BorderRadius.circular(IlmRadius.pill),
                     ),
-                    child: Text(s.practiceBadge, style: theme.textTheme.labelMedium),
+                    child: Text(
+                      s.practiceBadge,
+                      style: theme.textTheme.labelMedium,
+                    ),
                   ),
                   const SizedBox(height: IlmSpace.xs),
                   Text(s.practiceTitle, style: theme.textTheme.headlineSmall),

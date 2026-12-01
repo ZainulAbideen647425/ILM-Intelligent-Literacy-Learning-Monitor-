@@ -298,7 +298,11 @@ class JugnuPainter extends CustomPainter {
         break;
       case JugnuPose.ear:
         canvas.drawOval(
-          Rect.fromCenter(center: const Offset(120, 137), width: 10, height: 12),
+          Rect.fromCenter(
+            center: const Offset(120, 137),
+            width: 10,
+            height: 12,
+          ),
           Paint()..color = IlmColors.rose,
         );
       case JugnuPose.idle ||
@@ -358,7 +362,11 @@ class JugnuPainter extends CustomPainter {
     canvas.drawCircle(centre, 13, Paint()..color = IlmColors.white);
     final green = Paint()..color = const Color(0xFF01411C);
     canvas.drawCircle(const Offset(167, 170), 8, green);
-    canvas.drawCircle(const Offset(171, 167), 7, Paint()..color = IlmColors.white);
+    canvas.drawCircle(
+      const Offset(171, 167),
+      7,
+      Paint()..color = IlmColors.white,
+    );
     canvas.drawCircle(const Offset(172, 166), 2, green);
   }
 
@@ -471,21 +479,21 @@ class _BouncyJugnuState extends State<BouncyJugnu>
         child: GestureDetector(
           onTap: _tap,
           child: AnimatedBuilder(
-        animation: _bounce,
-        builder: (context, _) {
-          final t = _bounce.value;
-          final lift = -14 * math.sin(t * math.pi);
-          final flash = t == 0 ? 0.0 : 1 - (2 * t - 1).abs();
-          return Transform.translate(
-            offset: Offset(0, lift),
-            child: Jugnu(
-              pose: _bounce.isAnimating ? JugnuPose.cheer : widget.pose,
-              size: widget.size,
-              glow: (widget.glow + flash).clamp(0.0, 1.0),
-              accessory: widget.accessory,
-            ),
-          );
-        },
+            animation: _bounce,
+            builder: (context, _) {
+              final t = _bounce.value;
+              final lift = -14 * math.sin(t * math.pi);
+              final flash = t == 0 ? 0.0 : 1 - (2 * t - 1).abs();
+              return Transform.translate(
+                offset: Offset(0, lift),
+                child: Jugnu(
+                  pose: _bounce.isAnimating ? JugnuPose.cheer : widget.pose,
+                  size: widget.size,
+                  glow: (widget.glow + flash).clamp(0.0, 1.0),
+                  accessory: widget.accessory,
+                ),
+              );
+            },
           ),
         ),
       ),

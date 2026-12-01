@@ -12,8 +12,10 @@ import 'package:ilm_mobile/shared/widgets/jugnu.dart';
 void main() {
   group('teacher profile', () {
     test('PROFILE-01 readable name from an email', () {
-      expect(TeacherProfile.nameFromEmail('saima.rehman@school.pk'),
-          'Saima Rehman');
+      expect(
+        TeacherProfile.nameFromEmail('saima.rehman@school.pk'),
+        'Saima Rehman',
+      );
       expect(TeacherProfile.nameFromEmail('teacher@school.pk'), 'Teacher');
       expect(TeacherProfile.nameFromEmail('ali_raza92@x.pk'), 'Ali Raza');
       expect(TeacherProfile.nameFromEmail('123@x.pk'), 'Teacher');
@@ -123,7 +125,9 @@ void main() {
       expect(find.text('Salaam, Saima!'), findsOneWidget);
       expect(find.text("I'm not looking!"), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Jugnu covering its eyes so it cannot see your PIN'),
+        find.bySemanticsLabel(
+          'Jugnu covering its eyes so it cannot see your PIN',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('pin-key-1')).last);

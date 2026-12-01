@@ -76,7 +76,9 @@ class _PinScreenState extends State<PinScreen> {
                 key: const Key('pin-jugnu'),
                 pose: pose,
                 size: 140,
-                glow: _status == PinStatus.locked ? 0.1 : 0.15 + 0.85 * _typed / 4,
+                glow: _status == PinStatus.locked
+                    ? 0.1
+                    : 0.15 + 0.85 * _typed / 4,
                 semanticLabel: label,
               ),
               const SizedBox(height: IlmSpace.sm),
@@ -280,9 +282,9 @@ class _TeacherChip extends StatelessWidget {
           Flexible(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                color: IlmColors.aubergine,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium!.copyWith(color: IlmColors.aubergine),
             ),
           ),
         ],

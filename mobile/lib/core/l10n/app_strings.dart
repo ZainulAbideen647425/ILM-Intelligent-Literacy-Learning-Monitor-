@@ -152,14 +152,16 @@ class AppStrings {
       'tipStartWith': '{name}, {count} children left. Start with {child}?',
       'classDoneTitle': 'Great work, {name}!',
       'offlineTitle': '{count} sessions safe on this phone',
-      'offlineBody': 'Jugnu is guarding them. They will go to your school when the app is connected.',
+      'offlineBody':
+          'Jugnu is guarding them. They will go to your school when the app is connected.',
       'practiceBadge': 'Practice · not saved',
       'practiceTitle': 'Draw a circle with me!',
       'practiceHint': 'Follow the dots with your finger.',
       'practiceReady': "I'm ready!",
       'halfwayCheer': "You're doing great!",
       'quietTitle': 'Story time! Shhh…',
-      'quietBody': 'Find a quiet corner. Hold the phone close and read out loud.',
+      'quietBody':
+          'Find a quiet corner. Hold the phone close and read out loud.',
       'quietReady': "I'm in a quiet place",
       'mascotCover': 'Jugnu covering its eyes so it cannot see your PIN',
       'mascotHmm': 'Jugnu tilting its head',
@@ -287,17 +289,20 @@ class AppStrings {
       'pinNotLooking': 'میں نہیں دیکھ رہا!',
       'pinHmm': 'ہمم؟ دوبارہ کوشش کریں۔',
       'pinNap': 'جگنو تھوڑی دیر آرام کر رہا ہے۔ کچھ دیر بعد کوشش کریں۔',
-      'tipStartWith': '{name}، ابھی {count} بچے باقی ہیں۔ {child} سے شروع کریں؟',
+      'tipStartWith':
+          '{name}، ابھی {count} بچے باقی ہیں۔ {child} سے شروع کریں؟',
       'classDoneTitle': 'زبردست، {name}!',
       'offlineTitle': '{count} جانچیں اس فون پر محفوظ ہیں',
-      'offlineBody': 'جگنو ان کی حفاظت کر رہا ہے۔ ایپ کے جڑنے پر یہ اسکول کو بھیج دی جائیں گی۔',
+      'offlineBody':
+          'جگنو ان کی حفاظت کر رہا ہے۔ ایپ کے جڑنے پر یہ اسکول کو بھیج دی جائیں گی۔',
       'practiceBadge': 'مشق · محفوظ نہیں',
       'practiceTitle': 'میرے ساتھ دائرہ بنائیں!',
       'practiceHint': 'انگلی سے نقطوں پر چلیں۔',
       'practiceReady': 'میں تیار ہوں!',
       'halfwayCheer': 'آپ بہت اچھا کر رہے ہیں!',
       'quietTitle': 'کہانی کا وقت! شش…',
-      'quietBody': 'خاموش جگہ ڈھونڈیں۔ فون قریب رکھیں اور اونچی آواز میں پڑھیں۔',
+      'quietBody':
+          'خاموش جگہ ڈھونڈیں۔ فون قریب رکھیں اور اونچی آواز میں پڑھیں۔',
       'quietReady': 'میں خاموش جگہ پر ہوں',
       'mascotCover': 'جگنو نے آنکھیں ڈھانپ لیں تاکہ آپ کا پن نہ دیکھے',
       'mascotHmm': 'جگنو سر جھکا کر سوچ رہا ہے',
@@ -451,12 +456,9 @@ class AppStrings {
   String greetTeacher(String name) => text('greetTeacher', {'name': name});
   String welcomeBackName(String name) =>
       text('welcomeBackName', {'name': name});
-  String teacherWithYou(String name) =>
-      text('teacherWithYou', {'name': name});
-  String tipStartWith(String name, int count, String child) => text(
-    'tipStartWith',
-    {'name': name, 'count': '$count', 'child': child},
-  );
+  String teacherWithYou(String name) => text('teacherWithYou', {'name': name});
+  String tipStartWith(String name, int count, String child) =>
+      text('tipStartWith', {'name': name, 'count': '$count', 'child': child});
   String classDoneTitle(String name) => text('classDoneTitle', {'name': name});
   String offlineTitle(int count) => text('offlineTitle', {'count': '$count'});
 
