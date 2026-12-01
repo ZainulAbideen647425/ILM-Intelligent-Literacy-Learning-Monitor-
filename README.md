@@ -127,7 +127,7 @@ The frontend is built in a 2-week sprint of six phases. Each phase is merged thr
 |-------|-------|--------|
 | F1 · Days 1–2 | Project setup, design tokens, component library, CI | ✅ Gate passed ([report](docs/testing/F1-gate-report.md)) |
 | F2 · Days 3–4 | Teacher login, PIN, class register | ✅ Gate passed ([report](docs/testing/F2-gate-report.md)) |
-| F3 · Days 5–7 | Child writing and reading screens | ⏳ Planned |
+| F3 · Days 5–7 | Child writing and reading screens | ✅ Gate passed ([report](docs/testing/F3-gate-report.md)) |
 | F4 · Days 8–9 | Result screen, referral actions, full Urdu/English | ⏳ Planned |
 | F5 · Days 10–12 | Admin web dashboard | ⏳ Planned |
 | F6 · Days 13–14 | Regression, usability, acceptance | ⏳ Planned |
