@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../data/auth_repository.dart';
+import '../audio/audio_capture.dart';
 import '../../data/screening_repository.dart';
 import '../security/pin_service.dart';
 
@@ -17,12 +18,16 @@ class AppSession extends ChangeNotifier {
     required this.auth,
     required this.pins,
     required this.screening,
+    this.audioCaptureFactory = RecordAudioCapture.new,
     this.classId = 'class-3b',
   });
 
   final AuthRepository auth;
   final PinService pins;
   final ScreeningRepository screening;
+
+  /// Creates a microphone recorder for the reading step (faked in tests).
+  final AudioCapture Function() audioCaptureFactory;
   final String classId;
 
   SessionStage _stage = SessionStage.signedOut;
