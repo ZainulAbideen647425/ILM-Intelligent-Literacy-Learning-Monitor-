@@ -13,6 +13,7 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 - **F6** Nightly regression run, usability kit (ISO 9241-11, SUS), acceptance checklist, test completion report (ISO/IEC/IEEE 29119-3, ISO/IEC 25010:2023 evidence).
 
 ### Changed
+- **Per-child screening content:** a prompt bank (10 Urdu and 5 English letter groups, 8 Urdu and 8 English passages). Each child gets 3 Urdu + 2 English letters and **one Urdu and one English passage**, different from classmates, from their previous screening, and from the child before them on the same phone. Payload now carries `readings[]`; `Child.sessions_count` added to the contract. Content listed for review in `docs/content/prompt-bank.md`.
 - Small "Watch" text uses `marigoldText` (#8A5A00, 5.4:1) because the design's marigold is 2.1:1 on cream (WCAG AA fix).
 
 ### Known gaps
