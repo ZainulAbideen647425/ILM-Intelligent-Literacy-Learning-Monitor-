@@ -7,6 +7,7 @@ import 'package:ilm_mobile/core/models/models.dart';
 import 'package:ilm_mobile/data/screening_repository.dart';
 import 'package:ilm_mobile/features/register/register_controller.dart';
 import 'package:ilm_mobile/features/result/result_screen.dart';
+import 'package:ilm_mobile/shared/widgets/result_widgets.dart';
 
 import '../helpers.dart';
 
@@ -88,13 +89,14 @@ void main() {
           expected.$1,
         );
         expect(find.text(expected.$2), findsOneWidget);
+        // Word-only gauges (no numbers); their screen-reader labels are
+        // covered by F1-TC-22.
         expect(
-          find.bySemanticsLabel(RegExp(r'^Writing: (Many|Some|Few)$')),
-          findsOneWidget,
-        );
-        expect(
-          find.bySemanticsLabel(RegExp(r'^Reading: (Many|Some|Few)$')),
-          findsOneWidget,
+          find.descendant(
+            of: find.byType(LevelGauge),
+            matching: find.textContaining(RegExp(r'^(Many|Some|Few)$')),
+          ),
+          findsNWidgets(2),
         );
       });
     });
