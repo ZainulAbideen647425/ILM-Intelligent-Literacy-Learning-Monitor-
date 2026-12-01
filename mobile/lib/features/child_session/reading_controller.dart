@@ -59,8 +59,11 @@ class ReadingController extends ChangeNotifier {
 
   Future<void> stopRecording() async {
     if (_state != ReadingState.recording) return;
-    await _levels?.cancel();
+    // Stop listening first. Not awaited: nothing depends on the cancel
+    // finishing, and awaiting it can stall under a fake clock.
+    final levels = _levels;
     _levels = null;
+    if (levels != null) unawaited(levels.cancel());
     final path = await _capture.stop();
     if (_peak >= quietThresholdDb && path != null) {
       _audioPath = path;
@@ -85,8 +88,9 @@ class ReadingController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _levels?.cancel();
-    _capture.dispose();
+    final levels = _levels;
+    if (levels != null) unawaited(levels.cancel());
+    unawaited(_capture.dispose());
     super.dispose();
   }
 }
