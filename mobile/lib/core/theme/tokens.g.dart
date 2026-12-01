@@ -22,6 +22,12 @@ abstract final class IlmColors {
   static const Color sand = Color(0xFFF1E3C6);
   /// Secondary text on cream/white
   static const Color inkMuted = Color(0xFF5C4B66);
+  /// Jugnu mascot backdrop circles and soft panels (decor only, never text)
+  static const Color lavender = Color(0xFFD9CCF0);
+  /// Jugnu mascot body shade (decor only, never text)
+  static const Color lavenderDeep = Color(0xFF9A80D8);
+  /// Jugnu antenna glow (decor only)
+  static const Color glow = Color(0xFFFFD27A);
 }
 
 /// Font family tokens.
