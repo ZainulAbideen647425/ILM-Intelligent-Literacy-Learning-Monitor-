@@ -11,6 +11,7 @@ import 'package:ilm_mobile/data/auth_repository.dart';
 import 'package:ilm_mobile/data/screening_repository.dart';
 import 'package:ilm_mobile/features/child_session/child_session_screen.dart';
 import 'package:ilm_mobile/features/register/class_register_screen.dart';
+import 'package:ilm_mobile/features/result/result_screen.dart';
 import 'package:ilm_mobile/shared/widgets/child_tile.dart';
 
 import '../fakes.dart';
@@ -24,11 +25,16 @@ void main() {
       pins: PinService(InMemoryPinStore()),
       // Same sample data as the app, read once from disk (see
       // InMemoryScreeningRepository for why assets are not used here).
-      screening: InMemoryScreeningRepository([
-        MockScreeningRepository.parseClass(
-          File('assets/mock/class_3b.json').readAsStringSync(),
+      screening: InMemoryScreeningRepository(
+        [
+          MockScreeningRepository.parseClass(
+            File('assets/mock/class_3b.json').readAsStringSync(),
+          ),
+        ],
+        results: MockScreeningRepository.parseResults(
+          File('assets/mock/results_class_3b.json').readAsStringSync(),
         ),
-      ]),
+      ),
       audioCaptureFactory: FakeAudioCapture.new,
     );
   });
@@ -365,4 +371,34 @@ void main() {
       handle.dispose();
     },
   );
+
+  testWidgets('F4-TC-06 teacher opens a result from the register and adds a referral', (tester) async {
+    await toRegister(tester);
+    await tester.tap(find.byKey(const ValueKey('tile-c01')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(find.text('Teacher only'), findsOneWidget);
+    expect(find.byKey(const Key('result-signal')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('add-referral')), 200);
+    await tester.tap(find.byKey(const Key('add-referral')));
+    await tester.pumpAndSettle();
+    expect(find.text('On the referral list'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('result-back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ClassRegisterScreen), findsOneWidget);
+  });
+
+  testWidgets('F4-TC-07 children not yet scored have no result to open', (tester) async {
+    await toRegister(tester);
+    await tester.tap(find.byKey(const Key('start-next')));
+    await tester.pumpAndSettle();
+    await completeSession(tester);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Waiting for result'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tile-c05')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultScreen), findsNothing);
+    expect(find.byType(ChildSessionScreen), findsNothing);
+  });
 }
