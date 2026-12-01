@@ -84,11 +84,8 @@ void main() {
       testWidgets(id, (tester) async {
         await pumpResult(tester, id);
         expect(
-          find.descendant(
-            of: find.byKey(const Key('result-signal')),
-            matching: find.text(expected.$1),
-          ),
-          findsOneWidget,
+          tester.widget<Text>(find.byKey(const Key('result-signal'))).data,
+          expected.$1,
         );
         expect(find.text(expected.$2), findsOneWidget);
         expect(
