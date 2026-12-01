@@ -41,8 +41,8 @@ class ResultScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.teacherOnly),
-        leading: BackButton(
-          key: const Key('result-back'),
+        leading: const BackButton(
+          key: Key('result-back'),
           color: IlmColors.white,
         ),
       ),

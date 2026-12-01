@@ -62,10 +62,18 @@ class MockScreeningRepository implements ScreeningRepository {
 /// Serves a class already held in memory. Used by widget tests (asset loading
 /// is cached across tests and can hang inside the test clock) and demos.
 class InMemoryScreeningRepository implements ScreeningRepository {
-  InMemoryScreeningRepository(List<ClassRoom> classes)
-    : _classes = {for (final c in classes) c.id: c};
+  InMemoryScreeningRepository(
+    List<ClassRoom> classes, {
+    Map<String, ScreeningResult> results = const {},
+  }) : _classes = {for (final c in classes) c.id: c},
+       _results = results;
 
   final Map<String, ClassRoom> _classes;
+  final Map<String, ScreeningResult> _results;
+
+  @override
+  Future<ScreeningResult?> getResult(String childId) async =>
+      _results[childId];
 
   @override
   Future<ClassRoom> getClass(String classId) async {
