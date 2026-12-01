@@ -82,7 +82,10 @@ void main() {
 
   /// Plans the register would make for a child (first screening).
   List<String> planIds(String childId, {Set<String> avoid = const {}}) =>
-      const PromptPlanner().planFor(childId, avoid: avoid).map((p) => p.id).toList();
+      const PromptPlanner()
+          .planFor(childId, avoid: avoid)
+          .map((p) => p.id)
+          .toList();
 
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
@@ -422,25 +425,26 @@ void main() {
     expect(find.byType(ChildSessionScreen), findsNothing);
   });
 
-  testWidgets('F3-TC-20 the next child on the same phone gets different letters and passages', (
-    tester,
-  ) async {
-    await toRegister(tester);
-    await tester.tap(find.byKey(const Key('start-next')));
-    await tester.pumpAndSettle();
-    final noorPlan = planIds('c05');
-    await completeSession(tester);
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'F3-TC-20 the next child on the same phone gets different letters and passages',
+    (tester) async {
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('start-next')));
+      await tester.pumpAndSettle();
+      final noorPlan = planIds('c05');
+      await completeSession(tester);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
-    // Taha (c08) is next; his plan avoids everything Noor just used.
-    expect(find.text('Start with Taha'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('start-next')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('begin')));
-    await tester.pumpAndSettle();
-    final tahaPlan = planIds('c08', avoid: noorPlan.toSet());
-    expect(currentPrompt(tester).id, tahaPlan[0]);
-    expect(tahaPlan.toSet().intersection(noorPlan.toSet()), isEmpty);
-  });
+      // Taha (c08) is next; his plan avoids everything Noor just used.
+      expect(find.text('Start with Taha'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('start-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('begin')));
+      await tester.pumpAndSettle();
+      final tahaPlan = planIds('c08', avoid: noorPlan.toSet());
+      expect(currentPrompt(tester).id, tahaPlan[0]);
+      expect(tahaPlan.toSet().intersection(noorPlan.toSet()), isEmpty);
+    },
+  );
 }

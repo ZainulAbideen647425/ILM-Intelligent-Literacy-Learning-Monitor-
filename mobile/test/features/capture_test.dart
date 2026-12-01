@@ -179,12 +179,7 @@ void main() {
         jsonDecode(jsonEncode(capture.toJson())) as Map<String, Object?>;
     expect(
       json.keys,
-      containsAll([
-        'child_id',
-        'started_at',
-        'writing',
-        'readings',
-      ]),
+      containsAll(['child_id', 'started_at', 'writing', 'readings']),
     );
     expect(json['readings'], [
       {'prompt_id': 'r-ur-3', 'audio_path': '/tmp/ur.wav'},

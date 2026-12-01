@@ -65,7 +65,10 @@ class ReadingSample {
   /// Local path (or blob URL on web) of the 16 kHz mono WAV recording.
   final String audioPath;
 
-  Map<String, Object?> toJson() => {'prompt_id': promptId, 'audio_path': audioPath};
+  Map<String, Object?> toJson() => {
+    'prompt_id': promptId,
+    'audio_path': audioPath,
+  };
 }
 
 class SessionCapture {
@@ -85,14 +88,14 @@ class SessionCapture {
 
   /// Every prompt this session used (for "don't repeat for the next child").
   Set<String> get promptIds => {
-        for (final w in writing) w.promptId,
-        for (final r in readings) r.promptId,
-      };
+    for (final w in writing) w.promptId,
+    for (final r in readings) r.promptId,
+  };
 
   Map<String, Object?> toJson() => {
-        'child_id': childId,
-        'started_at': startedAt.toUtc().toIso8601String(),
-        'writing': [for (final w in writing) w.toJson()],
-        'readings': [for (final r in readings) r.toJson()],
-      };
+    'child_id': childId,
+    'started_at': startedAt.toUtc().toIso8601String(),
+    'writing': [for (final w in writing) w.toJson()],
+    'readings': [for (final r in readings) r.toJson()],
+  };
 }

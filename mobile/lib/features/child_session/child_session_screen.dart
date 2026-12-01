@@ -42,6 +42,7 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
   final _writing = WritingController();
   final _samples = <WritingSample>[];
   final _canvasKey = GlobalKey();
+
   /// One recorder per reading passage, so each passage keeps its own audio.
   final _readers = <String, ReadingController>{};
   late final DateTime _startedAt = DateTime.now();
@@ -74,7 +75,8 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
     } else {
       _readers.putIfAbsent(
         _prompt.id,
-        () => ReadingController(SessionScope.read(context).audioCaptureFactory()),
+        () =>
+            ReadingController(SessionScope.read(context).audioCaptureFactory()),
       );
     }
   }
@@ -99,7 +101,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
         startedAt: _startedAt,
         writing: List.of(_samples),
         readings: [
-          for (final prompt in widget.prompts.where((p) => p.kind == PromptKind.reading))
+          for (final prompt in widget.prompts.where(
+            (p) => p.kind == PromptKind.reading,
+          ))
             if (_readers[prompt.id]?.audioPath case final path?)
               ReadingSample(promptId: prompt.id, audioPath: path),
         ],

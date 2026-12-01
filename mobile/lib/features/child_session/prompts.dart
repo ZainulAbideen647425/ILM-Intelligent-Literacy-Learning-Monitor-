@@ -44,25 +44,61 @@ class LetterGroup {
   final List<ScreeningPrompt> letters;
 }
 
-ScreeningPrompt _ur(String id, String letter) =>
-    ScreeningPrompt(id: 'w-ur-$id', kind: PromptKind.writing, text: letter, script: Script.urdu);
+ScreeningPrompt _ur(String id, String letter) => ScreeningPrompt(
+  id: 'w-ur-$id',
+  kind: PromptKind.writing,
+  text: letter,
+  script: Script.urdu,
+);
 
-ScreeningPrompt _en(String letter) =>
-    ScreeningPrompt(id: 'w-en-$letter', kind: PromptKind.writing, text: letter, script: Script.latin);
+ScreeningPrompt _en(String letter) => ScreeningPrompt(
+  id: 'w-en-$letter',
+  kind: PromptKind.writing,
+  text: letter,
+  script: Script.latin,
+);
 
-ScreeningPrompt _readUr(int n, String text) =>
-    ScreeningPrompt(id: 'r-ur-$n', kind: PromptKind.reading, text: text, script: Script.urdu);
+ScreeningPrompt _readUr(int n, String text) => ScreeningPrompt(
+  id: 'r-ur-$n',
+  kind: PromptKind.reading,
+  text: text,
+  script: Script.urdu,
+);
 
-ScreeningPrompt _readEn(int n, String text) =>
-    ScreeningPrompt(id: 'r-en-$n', kind: PromptKind.reading, text: text, script: Script.latin);
+ScreeningPrompt _readEn(int n, String text) => ScreeningPrompt(
+  id: 'r-en-$n',
+  kind: PromptKind.reading,
+  text: text,
+  script: Script.latin,
+);
 
 abstract final class PromptBank {
   /// Urdu letters grouped by shape: same body, different dots or marks.
   static final List<LetterGroup> urduLetters = [
-    LetterGroup('be-family', [_ur('be', 'ب'), _ur('pe', 'پ'), _ur('te', 'ت'), _ur('tte', 'ٹ'), _ur('se', 'ث')]),
-    LetterGroup('jeem-family', [_ur('jeem', 'ج'), _ur('che', 'چ'), _ur('hay', 'ح'), _ur('khay', 'خ')]),
-    LetterGroup('daal-family', [_ur('daal', 'د'), _ur('ddaal', 'ڈ'), _ur('zaal', 'ذ')]),
-    LetterGroup('ray-family', [_ur('ray', 'ر'), _ur('rray', 'ڑ'), _ur('zay', 'ز'), _ur('zhay', 'ژ')]),
+    LetterGroup('be-family', [
+      _ur('be', 'ب'),
+      _ur('pe', 'پ'),
+      _ur('te', 'ت'),
+      _ur('tte', 'ٹ'),
+      _ur('se', 'ث'),
+    ]),
+    LetterGroup('jeem-family', [
+      _ur('jeem', 'ج'),
+      _ur('che', 'چ'),
+      _ur('hay', 'ح'),
+      _ur('khay', 'خ'),
+    ]),
+    LetterGroup('daal-family', [
+      _ur('daal', 'د'),
+      _ur('ddaal', 'ڈ'),
+      _ur('zaal', 'ذ'),
+    ]),
+    LetterGroup('ray-family', [
+      _ur('ray', 'ر'),
+      _ur('rray', 'ڑ'),
+      _ur('zay', 'ز'),
+      _ur('zhay', 'ژ'),
+    ]),
     LetterGroup('seen-family', [_ur('seen', 'س'), _ur('sheen', 'ش')]),
     LetterGroup('suad-family', [_ur('suad', 'ص'), _ur('zuad', 'ض')]),
     LetterGroup('toay-family', [_ur('toay', 'ط'), _ur('zoay', 'ظ')]),
@@ -82,34 +118,67 @@ abstract final class PromptBank {
 
   /// Short, everyday passages for early primary readers (2–3 sentences).
   static final List<ScreeningPrompt> urduPassages = [
-    _readUr(1, 'میرا نام علی ہے۔ میں روز اسکول جاتا ہوں۔ مجھے کتابیں پڑھنا اچھا لگتا ہے۔'),
-    _readUr(2, 'ہمارے گھر میں ایک سفید بلی ہے۔ وہ دودھ پیتی ہے اور دھوپ میں سوتی ہے۔'),
+    _readUr(
+      1,
+      'میرا نام علی ہے۔ میں روز اسکول جاتا ہوں۔ مجھے کتابیں پڑھنا اچھا لگتا ہے۔',
+    ),
+    _readUr(
+      2,
+      'ہمارے گھر میں ایک سفید بلی ہے۔ وہ دودھ پیتی ہے اور دھوپ میں سوتی ہے۔',
+    ),
     _readUr(3, 'آج بارش ہو رہی ہے۔ بچے چھتری لے کر صحن میں کھیل رہے ہیں۔'),
-    _readUr(4, 'میری امی باغ میں پھول لگاتی ہیں۔ سرخ اور پیلے پھول بہت خوبصورت ہیں۔'),
-    _readUr(5, 'سارہ کے پاس ایک نیلی سائیکل ہے۔ وہ شام کو پارک میں سائیکل چلاتی ہے۔'),
-    _readUr(6, 'ہم نے چڑیا گھر میں شیر اور ہاتھی دیکھے۔ ہاتھی کی سونڈ بہت لمبی تھی۔'),
+    _readUr(
+      4,
+      'میری امی باغ میں پھول لگاتی ہیں۔ سرخ اور پیلے پھول بہت خوبصورت ہیں۔',
+    ),
+    _readUr(
+      5,
+      'سارہ کے پاس ایک نیلی سائیکل ہے۔ وہ شام کو پارک میں سائیکل چلاتی ہے۔',
+    ),
+    _readUr(
+      6,
+      'ہم نے چڑیا گھر میں شیر اور ہاتھی دیکھے۔ ہاتھی کی سونڈ بہت لمبی تھی۔',
+    ),
     _readUr(7, 'دادا جان مجھے کہانی سناتے ہیں۔ کہانی میں ایک چالاک لومڑی تھی۔'),
-    _readUr(8, 'صبح سورج نکلتا ہے تو پرندے گاتے ہیں۔ میں جلدی اٹھ کر ناشتہ کرتا ہوں۔'),
+    _readUr(
+      8,
+      'صبح سورج نکلتا ہے تو پرندے گاتے ہیں۔ میں جلدی اٹھ کر ناشتہ کرتا ہوں۔',
+    ),
   ];
 
   static final List<ScreeningPrompt> englishPassages = [
-    _readEn(1, 'Sam has a red ball. He kicks the ball to his dog. The dog runs fast.'),
-    _readEn(2, 'It is a sunny day. We go to the park and sit under a big tree.'),
-    _readEn(3, 'My sister likes to draw. She draws a cat, a fish and a green hill.'),
-    _readEn(4, 'The bus stops near our school. Ali gets on the bus with his bag.'),
+    _readEn(
+      1,
+      'Sam has a red ball. He kicks the ball to his dog. The dog runs fast.',
+    ),
+    _readEn(
+      2,
+      'It is a sunny day. We go to the park and sit under a big tree.',
+    ),
+    _readEn(
+      3,
+      'My sister likes to draw. She draws a cat, a fish and a green hill.',
+    ),
+    _readEn(
+      4,
+      'The bus stops near our school. Ali gets on the bus with his bag.',
+    ),
     _readEn(5, 'Mum makes hot rice for lunch. I help her wash the plates.'),
-    _readEn(6, 'A little bird sits on the wall. It sings a song and flies away.'),
+    _readEn(
+      6,
+      'A little bird sits on the wall. It sings a song and flies away.',
+    ),
     _readEn(7, 'We plant a seed in a pot. We give it water and it grows tall.'),
     _readEn(8, 'Dad reads me a book at night. The book is about a brave fox.'),
   ];
 
   /// Every prompt in the bank, for integrity checks and reports.
   static List<ScreeningPrompt> get all => [
-        for (final g in urduLetters) ...g.letters,
-        for (final g in englishLetters) ...g.letters,
-        ...urduPassages,
-        ...englishPassages,
-      ];
+    for (final g in urduLetters) ...g.letters,
+    for (final g in englishLetters) ...g.letters,
+    ...urduPassages,
+    ...englishPassages,
+  ];
 }
 
 /// Picks each child's prompts from the bank.
@@ -137,13 +206,22 @@ class PromptPlanner {
     final rng = Random(_stableHash('$childId#$attempt'));
     final writing = [
       ..._pickLetters(PromptBank.urduLetters, urduLetterCount, rng, avoid),
-      ..._pickLetters(PromptBank.englishLetters, englishLetterCount, rng, avoid),
+      ..._pickLetters(
+        PromptBank.englishLetters,
+        englishLetterCount,
+        rng,
+        avoid,
+      ),
     ];
     // Passages rotate by attempt from a child-specific start, so consecutive
     // attempts always differ; the English start is offset from the Urdu one.
     final base = _stableHash(childId);
     final urdu = _pickPassage(PromptBank.urduPassages, base + attempt, avoid);
-    final english = _pickPassage(PromptBank.englishPassages, (base ~/ 7) + 3 + attempt, avoid);
+    final english = _pickPassage(
+      PromptBank.englishPassages,
+      (base ~/ 7) + 3 + attempt,
+      avoid,
+    );
     return [...writing, urdu, english];
   }
 
@@ -161,17 +239,26 @@ class PromptPlanner {
       return aFresh - bFresh;
     });
     return [
-      for (final group in order.take(count)) _pickFrom(group.letters, rng, avoid),
+      for (final group in order.take(count))
+        _pickFrom(group.letters, rng, avoid),
     ];
   }
 
-  static ScreeningPrompt _pickFrom(List<ScreeningPrompt> items, Random rng, Set<String> avoid) {
+  static ScreeningPrompt _pickFrom(
+    List<ScreeningPrompt> items,
+    Random rng,
+    Set<String> avoid,
+  ) {
     final fresh = items.where((p) => !avoid.contains(p.id)).toList();
     final pool = fresh.isEmpty ? items : fresh;
     return pool[rng.nextInt(pool.length)];
   }
 
-  static ScreeningPrompt _pickPassage(List<ScreeningPrompt> passages, int start, Set<String> avoid) {
+  static ScreeningPrompt _pickPassage(
+    List<ScreeningPrompt> passages,
+    int start,
+    Set<String> avoid,
+  ) {
     for (var i = 0; i < passages.length; i++) {
       final candidate = passages[(start + i) % passages.length];
       if (!avoid.contains(candidate.id)) return candidate;
@@ -186,7 +273,14 @@ class PromptPlanner {
     var hash = 0x811c9dc5;
     for (final unit in text.codeUnits) {
       hash = (hash ^ unit) & 0xffffffff;
-      hash = (hash + (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24)) & 0xffffffff;
+      hash =
+          (hash +
+              (hash << 1) +
+              (hash << 4) +
+              (hash << 7) +
+              (hash << 8) +
+              (hash << 24)) &
+          0xffffffff;
     }
     return hash & 0x7fffffff;
   }
