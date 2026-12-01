@@ -22,6 +22,36 @@ enum JugnuPose {
 
   /// Squashed and asleep: offline or idle.
   sleep,
+
+  /// Hands over its eyes: "I'm not looking!" while a PIN is typed.
+  cover,
+
+  /// Hand to its ear: "I can't hear you" (microphone off).
+  ear,
+
+  /// Thumbs-up: a quick "you're doing great".
+  thumbs,
+
+  /// Finger on its lips: quiet please, before reading aloud.
+  quiet,
+
+  /// Arm out to the side, pointing at something to try.
+  point,
+}
+
+/// Small seasonal extras Jugnu can wear.
+enum JugnuAccessory {
+  none,
+
+  /// Green-and-white badge for Independence Day (14 August).
+  independence;
+
+  /// The accessory for a given day (only 13–15 August for now; Eid dates
+  /// depend on the moon, so they will come from the school's calendar).
+  static JugnuAccessory forDate(DateTime day) =>
+      day.month == DateTime.august && day.day >= 13 && day.day <= 15
+      ? JugnuAccessory.independence
+      : JugnuAccessory.none;
 }
 
 /// Jugnu (جگنو, "firefly"), ILM's mascot: a soft lavender buddy with a cream
@@ -38,8 +68,10 @@ class Jugnu extends StatelessWidget {
     this.size = 160,
     this.glow = 0.6,
     this.semanticLabel,
+    this.accessory = JugnuAccessory.none,
   });
 
+  final JugnuAccessory accessory;
   final JugnuPose pose;
   final double size;
 
@@ -54,7 +86,11 @@ class Jugnu extends StatelessWidget {
     final drawing = SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: JugnuPainter(pose: pose, glow: glow.clamp(0.0, 1.0)),
+        painter: JugnuPainter(
+          pose: pose,
+          glow: glow.clamp(0.0, 1.0),
+          accessory: accessory,
+        ),
       ),
     );
     if (semanticLabel == null) return ExcludeSemantics(child: drawing);
@@ -69,10 +105,15 @@ class Jugnu extends StatelessWidget {
 
 /// Paints Jugnu in a 240 × 240 design space, scaled to the canvas.
 class JugnuPainter extends CustomPainter {
-  JugnuPainter({required this.pose, required this.glow});
+  JugnuPainter({
+    required this.pose,
+    required this.glow,
+    this.accessory = JugnuAccessory.none,
+  });
 
   final JugnuPose pose;
   final double glow;
+  final JugnuAccessory accessory;
 
   static const _bodyLight = Color(0xFFD9C9F7);
   static const _ballLight = Color(0xFFFFE7A8);
@@ -100,7 +141,14 @@ class JugnuPainter extends CustomPainter {
       case JugnuPose.sleep:
         canvas.translate(0, 60);
         canvas.scale(1, 0.72);
-      case JugnuPose.idle || JugnuPose.wave || JugnuPose.cheer:
+      case JugnuPose.idle ||
+          JugnuPose.wave ||
+          JugnuPose.cheer ||
+          JugnuPose.cover ||
+          JugnuPose.ear ||
+          JugnuPose.thumbs ||
+          JugnuPose.quiet ||
+          JugnuPose.point:
         break;
     }
 
@@ -127,6 +175,7 @@ class JugnuPainter extends CustomPainter {
     _oval(canvas, const Offset(80, 132), 9, 5, 0, cheek);
     _oval(canvas, const Offset(160, 132), 9, 5, 0, cheek);
     _arms(canvas, body);
+    if (accessory == JugnuAccessory.independence) _badge(canvas);
 
     canvas.restore();
   }
@@ -191,7 +240,10 @@ class JugnuPainter extends CustomPainter {
     const y = 112.0;
     for (final x in const [98.0, 142.0]) {
       switch (pose) {
-        case JugnuPose.wave || JugnuPose.cheer:
+        case JugnuPose.wave ||
+            JugnuPose.cheer ||
+            JugnuPose.thumbs ||
+            JugnuPose.quiet:
           canvas.drawPath(
             Path()
               ..moveTo(x - 10, y + 3)
@@ -205,8 +257,16 @@ class JugnuPainter extends CustomPainter {
               ..cubicTo(x - 6, y + 8, x + 6, y + 8, x + 10, y),
             ink,
           );
-        case JugnuPose.idle || JugnuPose.curious:
-          final look = pose == JugnuPose.curious ? 5.0 : 0.0;
+        case JugnuPose.idle ||
+            JugnuPose.curious ||
+            JugnuPose.cover ||
+            JugnuPose.ear ||
+            JugnuPose.point:
+          final look = switch (pose) {
+            JugnuPose.curious || JugnuPose.ear => 5.0,
+            JugnuPose.point => 4.0,
+            _ => 0.0,
+          };
           _oval(
             canvas,
             Offset(x + look, y),
@@ -226,7 +286,7 @@ class JugnuPainter extends CustomPainter {
 
   void _mouth(Canvas canvas) {
     switch (pose) {
-      case JugnuPose.cheer:
+      case JugnuPose.cheer || JugnuPose.thumbs:
         canvas.drawPath(
           Path()
             ..moveTo(110, 132)
@@ -234,9 +294,18 @@ class JugnuPainter extends CustomPainter {
             ..close(),
           Paint()..color = IlmColors.rose,
         );
-      case JugnuPose.sleep:
+      case JugnuPose.sleep || JugnuPose.quiet:
         break;
-      case JugnuPose.idle || JugnuPose.wave || JugnuPose.curious:
+      case JugnuPose.ear:
+        canvas.drawOval(
+          Rect.fromCenter(center: const Offset(120, 137), width: 10, height: 12),
+          Paint()..color = IlmColors.rose,
+        );
+      case JugnuPose.idle ||
+          JugnuPose.wave ||
+          JugnuPose.curious ||
+          JugnuPose.cover ||
+          JugnuPose.point:
         canvas.drawPath(
           Path()
             ..moveTo(112, 134)
@@ -261,10 +330,36 @@ class JugnuPainter extends CustomPainter {
       case JugnuPose.sleep:
         _oval(canvas, const Offset(70, 200), 24, 14, 0, body);
         _oval(canvas, const Offset(170, 200), 24, 14, 0, body);
+      case JugnuPose.cover:
+        _oval(canvas, const Offset(94, 112), 26, 18, -12, body);
+        _oval(canvas, const Offset(146, 112), 26, 18, 12, body);
+      case JugnuPose.ear:
+        _oval(canvas, const Offset(44, 150), 17, 26, 0, body);
+        _oval(canvas, const Offset(190, 100), 15, 24, -20, body);
+      case JugnuPose.thumbs:
+        _oval(canvas, const Offset(44, 150), 17, 26, 0, body);
+        _oval(canvas, const Offset(206, 112), 15, 24, 15, body);
+        _oval(canvas, const Offset(214, 84), 7, 11, 0, body);
+      case JugnuPose.quiet:
+        _oval(canvas, const Offset(44, 150), 17, 26, 0, body);
+        _oval(canvas, const Offset(120, 140), 9, 22, 0, body);
+      case JugnuPose.point:
+        _oval(canvas, const Offset(44, 150), 17, 26, 0, body);
+        _oval(canvas, const Offset(214, 140), 26, 13, 0, body);
       case JugnuPose.idle || JugnuPose.curious:
         _oval(canvas, const Offset(44, 150), 17, 26, 0, body);
         _oval(canvas, const Offset(196, 150), 17, 26, 0, body);
     }
+  }
+
+  /// Green-and-white crescent badge on the chest.
+  void _badge(Canvas canvas) {
+    const centre = Offset(168, 170);
+    canvas.drawCircle(centre, 13, Paint()..color = IlmColors.white);
+    final green = Paint()..color = const Color(0xFF01411C);
+    canvas.drawCircle(const Offset(167, 170), 8, green);
+    canvas.drawCircle(const Offset(171, 167), 7, Paint()..color = IlmColors.white);
+    canvas.drawCircle(const Offset(172, 166), 2, green);
   }
 
   static void _oval(
@@ -287,7 +382,9 @@ class JugnuPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(JugnuPainter oldDelegate) =>
-      oldDelegate.pose != pose || oldDelegate.glow != glow;
+      oldDelegate.pose != pose ||
+      oldDelegate.glow != glow ||
+      oldDelegate.accessory != accessory;
 }
 
 /// Jugnu's head and face only, cut off below the mouth, for "peeking"
@@ -322,6 +419,74 @@ class JugnuPeek extends StatelessWidget {
           minHeight: full,
           maxHeight: full,
           child: Jugnu(size: full, glow: glow, semanticLabel: semanticLabel),
+        ),
+      ),
+    );
+  }
+}
+
+/// Jugnu that does a little bounce and antenna flash when tapped. A tiny
+/// delight with no other effect.
+class BouncyJugnu extends StatefulWidget {
+  const BouncyJugnu({
+    super.key,
+    this.pose = JugnuPose.idle,
+    this.size = 64,
+    this.glow = 0.6,
+    this.accessory = JugnuAccessory.none,
+    required this.semanticLabel,
+  });
+
+  final JugnuPose pose;
+  final double size;
+  final double glow;
+  final JugnuAccessory accessory;
+  final String semanticLabel;
+
+  @override
+  State<BouncyJugnu> createState() => _BouncyJugnuState();
+}
+
+class _BouncyJugnuState extends State<BouncyJugnu>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _bounce = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+  );
+
+  @override
+  void dispose() {
+    _bounce.dispose();
+    super.dispose();
+  }
+
+  void _tap() => _bounce.forward(from: 0);
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Semantics(
+        label: widget.semanticLabel,
+        image: true,
+        child: GestureDetector(
+          onTap: _tap,
+          child: AnimatedBuilder(
+        animation: _bounce,
+        builder: (context, _) {
+          final t = _bounce.value;
+          final lift = -14 * math.sin(t * math.pi);
+          final flash = t == 0 ? 0.0 : 1 - (2 * t - 1).abs();
+          return Transform.translate(
+            offset: Offset(0, lift),
+            child: Jugnu(
+              pose: _bounce.isAnimating ? JugnuPose.cheer : widget.pose,
+              size: widget.size,
+              glow: (widget.glow + flash).clamp(0.0, 1.0),
+              accessory: widget.accessory,
+            ),
+          );
+        },
+          ),
         ),
       ),
     );

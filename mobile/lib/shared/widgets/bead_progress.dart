@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.g.dart';
 
-/// Child-facing progress: a row of beads, no numbers and no score.
-/// Finished beads cycle through the truck-art colours, the current bead is an
-/// aubergine ring, and beads still to come are sand.
+/// Child-facing progress: a row of fireflies, no numbers and no score.
+/// Finished steps light up as glowing marigold fireflies, the current step is
+/// an aubergine ring, and steps still to come are sand.
 class BeadProgress extends StatelessWidget {
   const BeadProgress({
     super.key,
@@ -18,12 +18,6 @@ class BeadProgress extends StatelessWidget {
   final int current;
   final int total;
   final double beadSize;
-
-  static const List<Color> _doneColors = [
-    IlmColors.rose,
-    IlmColors.peacock,
-    IlmColors.marigold,
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -44,12 +38,23 @@ class BeadProgress extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: i < current
-                      ? _doneColors[i % _doneColors.length]
+                      ? IlmColors.marigold
                       : i == current
                       ? IlmColors.white
                       : IlmColors.sand,
                   border: i == current
                       ? Border.all(color: IlmColors.aubergine, width: 3)
+                      : i < current
+                      ? Border.all(color: IlmColors.aubergine, width: 1.5)
+                      : null,
+                  boxShadow: i < current
+                      ? [
+                          BoxShadow(
+                            color: IlmColors.glow.withValues(alpha: 0.9),
+                            blurRadius: beadSize * 0.6,
+                            spreadRadius: beadSize * 0.1,
+                          ),
+                        ]
                       : null,
                 ),
               ),

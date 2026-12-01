@@ -11,7 +11,15 @@ import '../../core/theme/tokens.g.dart';
 /// Digits are always laid out left-to-right (0-9 keypad convention), even in
 /// Urdu, so muscle memory matches a phone dialler.
 class PinPad extends StatefulWidget {
-  const PinPad({super.key, required this.onCompleted, this.enabled = true});
+  const PinPad({
+    super.key,
+    required this.onCompleted,
+    this.enabled = true,
+    this.onChanged,
+  });
+
+  /// Called with the number of digits typed so far (Jugnu's antenna fills).
+  final ValueChanged<int>? onChanged;
 
   final ValueChanged<String> onCompleted;
   final bool enabled;
@@ -23,11 +31,15 @@ class PinPad extends StatefulWidget {
 class PinPadState extends State<PinPad> {
   String _digits = '';
 
-  void clear() => setState(() => _digits = '');
+  void clear() {
+    setState(() => _digits = '');
+    widget.onChanged?.call(0);
+  }
 
   void _press(String digit) {
     if (!widget.enabled || _digits.length >= PinService.pinLength) return;
     setState(() => _digits += digit);
+    widget.onChanged?.call(_digits.length);
     if (_digits.length == PinService.pinLength) {
       widget.onCompleted(_digits);
     }
@@ -36,6 +48,7 @@ class PinPadState extends State<PinPad> {
   void _delete() {
     if (!widget.enabled || _digits.isEmpty) return;
     setState(() => _digits = _digits.substring(0, _digits.length - 1));
+    widget.onChanged?.call(_digits.length);
   }
 
   @override
