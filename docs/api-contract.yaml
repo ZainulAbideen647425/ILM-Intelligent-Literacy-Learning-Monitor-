@@ -98,6 +98,11 @@ components:
           type: boolean
           default: false
           description: A session was recorded and is waiting to sync or be scored
+        sessions_count:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Completed screenings; a rescreen gets different prompts
     ClassRoom:
       type: object
       required: [id, name, name_ur, children]
@@ -130,20 +135,33 @@ components:
           items:
             type: array
             items: { $ref: "#/components/schemas/StrokePoint" }
+    ReadingSample:
+      type: object
+      required: [prompt_id]
+      properties:
+        prompt_id: { type: string, examples: ["r-ur-3", "r-en-5"] }
+        audio:
+          type: string
+          format: binary
+          description: 16 kHz mono WAV, sent as multipart part `reading_<prompt_id>`
     SessionUpload:
       type: object
-      required: [child_id, started_at, writing]
+      required: [child_id, started_at, writing, readings]
+      description: |
+        One session = 5 writing prompts (3 Urdu, 2 English letters) and
+        2 readings (one Urdu passage, then one English passage). Prompts
+        are chosen per child from the prompt bank (docs/content/prompt-bank.md);
+        prompt ids tell the model which item each sample belongs to.
       properties:
         child_id: { type: string }
         started_at: { type: string, format: date-time }
         writing:
           type: array
           items: { $ref: "#/components/schemas/WritingSample" }
-        reading_prompt_id: { type: [string, "null"] }
-        reading_audio:
-          type: string
-          format: binary
-          description: 16 kHz mono WAV, sent as a multipart file part
+        readings:
+          type: array
+          maxItems: 2
+          items: { $ref: "#/components/schemas/ReadingSample" }
     Observation:
       type: object
       required: [text_en, text_ur, signal]

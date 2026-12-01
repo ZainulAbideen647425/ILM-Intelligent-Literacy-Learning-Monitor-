@@ -22,6 +22,16 @@ class RegisterController extends ChangeNotifier {
 
   /// Sessions recorded on this device and not yet uploaded (sync queue).
   final List<SessionCapture> _queue = [];
+
+  /// Prompts used in the last session on this phone. The next child's plan
+  /// avoids them, so children screened one after another never get the same
+  /// letters or passages.
+  Set<String> _lastPromptIds = const {};
+  Set<String> get lastPromptIds => _lastPromptIds;
+
+  /// 0 for a child's first screening, 1 for the first rescreen, and so on.
+  int attemptFor(Child child) =>
+      child.sessionsCount + _queue.where((c) => c.childId == child.id).length;
   List<SessionCapture> get pendingUploads => List.unmodifiable(_queue);
 
   /// Teacher actions from the result screen (kept offline until sync).
@@ -89,7 +99,10 @@ class RegisterController extends ChangeNotifier {
   void completeSession(String childId, {SessionCapture? capture}) {
     final room = _classRoom;
     if (room == null) return;
-    if (capture != null) _queue.add(capture);
+    if (capture != null) {
+      _queue.add(capture);
+      _lastPromptIds = capture.promptIds;
+    }
     final updated = [
       for (final c in room.children)
         c.id == childId

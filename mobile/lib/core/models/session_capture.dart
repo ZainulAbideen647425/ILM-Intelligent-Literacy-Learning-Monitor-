@@ -56,28 +56,43 @@ class WritingSample {
   };
 }
 
+/// One reading-aloud recording.
+class ReadingSample {
+  const ReadingSample({required this.promptId, required this.audioPath});
+
+  final String promptId;
+
+  /// Local path (or blob URL on web) of the 16 kHz mono WAV recording.
+  final String audioPath;
+
+  Map<String, Object?> toJson() => {'prompt_id': promptId, 'audio_path': audioPath};
+}
+
 class SessionCapture {
   const SessionCapture({
     required this.childId,
     required this.startedAt,
     required this.writing,
-    this.readingPromptId,
-    this.readingAudioPath,
+    this.readings = const [],
   });
 
   final String childId;
   final DateTime startedAt;
   final List<WritingSample> writing;
-  final String? readingPromptId;
 
-  /// Local path (or blob URL on web) of the 16 kHz mono WAV recording.
-  final String? readingAudioPath;
+  /// One Urdu and one English passage, in the order they were read.
+  final List<ReadingSample> readings;
+
+  /// Every prompt this session used (for "don't repeat for the next child").
+  Set<String> get promptIds => {
+        for (final w in writing) w.promptId,
+        for (final r in readings) r.promptId,
+      };
 
   Map<String, Object?> toJson() => {
-    'child_id': childId,
-    'started_at': startedAt.toUtc().toIso8601String(),
-    'writing': [for (final w in writing) w.toJson()],
-    'reading_prompt_id': readingPromptId,
-    'reading_audio_path': readingAudioPath,
-  };
+        'child_id': childId,
+        'started_at': startedAt.toUtc().toIso8601String(),
+        'writing': [for (final w in writing) w.toJson()],
+        'readings': [for (final r in readings) r.toJson()],
+      };
 }

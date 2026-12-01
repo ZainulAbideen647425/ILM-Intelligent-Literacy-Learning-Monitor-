@@ -20,13 +20,15 @@ import 'writing_controller.dart';
 /// cannot leave; only the teacher can, with the PIN (lock icon).
 ///
 /// Flow: hand-over screen → one writing step per writing prompt (patterned
-/// frame, plain white canvas, Again / Done, beads, no score) → reading-aloud
-/// step → pops with a [SessionCapture].
+/// frame, plain white canvas, Again / Done, beads, no score) → one
+/// reading-aloud step per passage (Urdu, then English) → pops with a
+/// [SessionCapture]. The prompts are this child's own plan from
+/// [PromptPlanner].
 class ChildSessionScreen extends StatefulWidget {
   const ChildSessionScreen({
     super.key,
     required this.student,
-    this.prompts = ScreeningPrompts.standard,
+    required this.prompts,
   });
 
   final Child student;
@@ -40,7 +42,8 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
   final _writing = WritingController();
   final _samples = <WritingSample>[];
   final _canvasKey = GlobalKey();
-  ReadingController? _reading;
+  /// One recorder per reading passage, so each passage keeps its own audio.
+  final _readers = <String, ReadingController>{};
   late final DateTime _startedAt = DateTime.now();
 
   bool _begun = false;
@@ -48,10 +51,15 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
 
   ScreeningPrompt get _prompt => widget.prompts[_step];
 
+  /// Recorder for the current reading step (null on writing steps).
+  ReadingController? get _reading => _readers[_prompt.id];
+
   @override
   void dispose() {
     _writing.dispose();
-    _reading?.dispose();
+    for (final reader in _readers.values) {
+      reader.dispose();
+    }
     super.dispose();
   }
 
@@ -64,8 +72,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
     if (_prompt.kind == PromptKind.writing) {
       _writing.clear();
     } else {
-      _reading ??= ReadingController(
-        SessionScope.read(context).audioCaptureFactory(),
+      _readers.putIfAbsent(
+        _prompt.id,
+        () => ReadingController(SessionScope.read(context).audioCaptureFactory()),
       );
     }
   }
@@ -84,16 +93,16 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
       _enterStep();
       return;
     }
-    final readingPrompt = widget.prompts.where(
-      (p) => p.kind == PromptKind.reading,
-    );
     Navigator.of(context).pop(
       SessionCapture(
         childId: widget.student.id,
         startedAt: _startedAt,
         writing: List.of(_samples),
-        readingPromptId: readingPrompt.isEmpty ? null : readingPrompt.first.id,
-        readingAudioPath: _reading?.audioPath,
+        readings: [
+          for (final prompt in widget.prompts.where((p) => p.kind == PromptKind.reading))
+            if (_readers[prompt.id]?.audioPath case final path?)
+              ReadingSample(promptId: prompt.id, audioPath: path),
+        ],
       ),
     );
   }

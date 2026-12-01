@@ -18,8 +18,14 @@ class PromptCard extends StatelessWidget {
     final s = AppStrings.of(context);
     final isWriting = prompt.kind == PromptKind.writing;
     final style = TextStyle(
-      fontFamily: prompt.isUrdu ? IlmFonts.urdu : IlmFonts.heading,
-      fontVariations: prompt.isUrdu ? null : AppTheme.headingBold,
+      // English passages use Atkinson Hyperlegible (designed for readers who
+      // find text hard); single letters use the bold Baloo 2 headings.
+      fontFamily: prompt.isUrdu
+          ? IlmFonts.urdu
+          : isWriting
+          ? IlmFonts.heading
+          : IlmFonts.body,
+      fontVariations: prompt.isUrdu || !isWriting ? null : AppTheme.headingBold,
       fontSize: isWriting ? 64 : 24,
       height: prompt.isUrdu ? 2.0 : 1.3,
       color: IlmColors.aubergine,
