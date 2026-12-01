@@ -13,6 +13,8 @@ import 'package:ilm_mobile/features/child_session/child_session_screen.dart';
 import 'package:ilm_mobile/features/register/class_register_screen.dart';
 import 'package:ilm_mobile/shared/widgets/child_tile.dart';
 
+import '../fakes.dart';
+
 void main() {
   late AppSession session;
 
@@ -27,8 +29,28 @@ void main() {
           File('assets/mock/class_3b.json').readAsStringSync(),
         ),
       ]),
+      audioCaptureFactory: FakeAudioCapture.new,
     );
   });
+
+  /// Completes one full child session: hand-over, five writing prompts
+  /// (a stroke on the canvas each), then the reading recording.
+  Future<void> completeSession(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('begin')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(60, 40));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('done')));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byKey(const Key('start-recording')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('stop-recording')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+  }
 
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
@@ -158,10 +180,7 @@ void main() {
       await toRegister(tester);
       await tester.tap(find.byKey(const Key('start-next')));
       await tester.pumpAndSettle();
-      for (var i = 0; i < 6; i++) {
-        await tester.tap(find.byKey(const Key('done')));
-        await tester.pumpAndSettle();
-      }
+      await completeSession(tester);
       expect(find.byType(ClassRegisterScreen), findsOneWidget);
       expect(find.text('8 saved offline'), findsOneWidget);
       expect(
@@ -223,5 +242,80 @@ void main() {
     expect(find.text('شروع کریں: Noor'), findsOneWidget);
     final context = tester.element(find.byType(ClassRegisterScreen));
     expect(Directionality.of(context), TextDirection.rtl);
+  });
+
+  testWidgets('F3-TC-10 Done stays disabled until the child writes', (tester) async {
+    await toRegister(tester);
+    await tester.tap(find.byKey(const Key('start-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('begin')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('prompt-w-ur-be')), findsOneWidget);
+    expect(find.text('Write this'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('prompt-w-ur-be')), findsOneWidget, reason: 'no ink, no advance');
+
+    await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(40, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('again')));
+    await tester.pumpAndSettle();
+    expect(find.text('Use your finger'), findsOneWidget, reason: 'Again clears the canvas');
+
+    await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(40, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('prompt-w-ur-pe')), findsOneWidget);
+  });
+
+  testWidgets('F3-TC-11 a too-quiet reading must be read again', (tester) async {
+    session = AppSession(
+      auth: const MockAuthRepository(),
+      pins: PinService(InMemoryPinStore()),
+      screening: session.screening,
+      audioCaptureFactory: () => FakeAudioCapture(levelsToEmit: const [-58, -52]),
+    );
+    await toRegister(tester);
+    await tester.tap(find.byKey(const Key('start-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('begin')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(60, 40));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('done')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Read this aloud'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('start-recording')));
+    await tester.pumpAndSettle();
+    expect(find.text('Listening…'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('stop-recording')));
+    await tester.pumpAndSettle();
+    expect(find.text('We could not hear well. Move closer and read again.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChildSessionScreen), findsOneWidget, reason: 'cannot finish without a usable recording');
+  });
+
+  testWidgets('F3-TC-12 writing and reading steps meet tap-target and label guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await toRegister(tester);
+    await tester.tap(find.byKey(const Key('start-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('begin')));
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    for (var i = 0; i < 5; i++) {
+      await tester.drag(find.byKey(const Key('writing-canvas')), const Offset(60, 40));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('done')));
+      await tester.pumpAndSettle();
+    }
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
   });
 }
