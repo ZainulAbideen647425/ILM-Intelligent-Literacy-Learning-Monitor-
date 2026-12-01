@@ -14,6 +14,8 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 
 - **Jugnu mascot and splash:** ILM's own mascot (جگنو, a lavender firefly) drawn in code with five poses; animated splash after a plain aubergine Android launch window; Jugnu on sign-in and the hand-over screen; a one-shot "Shabash! All done!" celebration after the last task (no score, honours reduce-motion). New decor tokens `lavender`, `lavenderDeep`, `glow`. See ADR 0003 and `docs/content/mascot.md`.
 
+- **Jugnu sign up and log in:** signed-out teachers now start on a welcome screen (circles, "Let's light up some reading!", Sign up / Log in, Jugnu peeking from the bottom). New sign-up screen (lavender, Jugnu's big eyes, name/email/password, school login and SMS code marked "coming soon") and a redesigned log-in screen (lavender arch, Jugnu waving, forgot-password help). Both continue to PIN set-up. Demo accounts only until the Django auth API is connected.
+
 ### Changed
 - **Per-child screening content:** a prompt bank (10 Urdu and 5 English letter groups, 8 Urdu and 8 English passages). Each child gets 3 Urdu + 2 English letters and **one Urdu and one English passage**, different from classmates, from their previous screening, and from the child before them on the same phone. Payload now carries `readings[]`; `Child.sessions_count` added to the contract. Content listed for review in `docs/content/prompt-bank.md`.
 - Small "Watch" text uses `marigoldText` (#8A5A00, 5.4:1) because the design's marigold is 2.1:1 on cream (WCAG AA fix).
