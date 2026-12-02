@@ -23,11 +23,12 @@ import 'writing_controller.dart';
 /// Child mode (screen 2 of the design). The system back button and gestures
 /// cannot leave; only the teacher can, with the PIN (lock icon).
 ///
-/// Flow: hand-over screen → one writing step per writing prompt (patterned
-/// frame, plain white canvas, Again / Done, beads, no score) → one
-/// reading-aloud step per passage (Urdu, then English) → the animated
-/// "all done" celebration with Jugnu → Continue pops with a
-/// [SessionCapture]. The prompts are this child's own plan from
+/// Flow: hand-over screen → practice circle → one dictation step per
+/// writing prompt (the teacher says the word; patterned frame, plain white
+/// canvas, Again / Done, beads, no score) → "Story time" quiet reminder →
+/// one recording per spoken task (letter sounds, rapid naming, word lists,
+/// passages) → the animated "all done" celebration with Jugnu → Continue
+/// pops with a [SessionCapture]. The prompts are this child's own plan from
 /// [PromptPlanner].
 class ChildSessionScreen extends StatefulWidget {
   const ChildSessionScreen({
@@ -103,6 +104,11 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
   }
 
   void _enterStep() {
+    // Jugnu's cheer at the halfway step (after any quiet reminder, so the
+    // child sees it).
+    if (_step == widget.prompts.length ~/ 2 && _step > 0) {
+      _cheer.forward(from: 0);
+    }
     if (_prompt.kind == PromptKind.writing) {
       _writing.clear();
     } else {
@@ -130,7 +136,6 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
         setState(() => _quietReminder = true);
         return;
       }
-      if (_step == widget.prompts.length ~/ 2) _cheer.forward(from: 0);
       _enterStep();
       return;
     }
@@ -420,25 +425,33 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
       children: [
         _topBar(context),
         const SizedBox(height: IlmSpace.sm),
-        PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
-        const SizedBox(height: IlmSpace.md),
-        Expanded(
-          child: isWriting
-              ? TruckArtFrame(
-                  child: WritingCanvas(key: _canvasKey, controller: _writing),
-                )
-              : Center(
-                  child: SingleChildScrollView(
-                    child: ReadingPanel(
-                      controller: _reading!,
-                      onRecord: () => _reading!.startRecording(
-                        'ilm_${widget.student.id}_${_prompt.id}.wav',
-                      ),
-                      onStop: _reading!.stopRecording,
+        if (isWriting) ...[
+          PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
+          const SizedBox(height: IlmSpace.md),
+          Expanded(
+            child: TruckArtFrame(
+              child: WritingCanvas(key: _canvasKey, controller: _writing),
+            ),
+          ),
+        ] else
+          // Lists and passages can be tall: card and recorder scroll together.
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
+                  const SizedBox(height: IlmSpace.md),
+                  ReadingPanel(
+                    controller: _reading!,
+                    onRecord: () => _reading!.startRecording(
+                      'ilm_${widget.student.id}_${_prompt.id}.wav',
                     ),
+                    onStop: _reading!.stopRecording,
                   ),
-                ),
-        ),
+                ],
+              ),
+            ),
+          ),
         const SizedBox(height: IlmSpace.lg),
         ListenableBuilder(
           listenable: isWriting ? _writing : _reading!,

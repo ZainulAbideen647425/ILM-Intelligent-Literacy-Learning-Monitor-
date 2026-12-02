@@ -83,7 +83,8 @@ class SessionCapture {
   final DateTime startedAt;
   final List<WritingSample> writing;
 
-  /// One Urdu and one English passage, in the order they were read.
+  /// Seven recordings in task order: letter sounds (Urdu, English), rapid
+  /// naming, word lists (Urdu, English), passages (Urdu, English).
   final List<ReadingSample> readings;
 
   /// Every prompt this session used (for "don't repeat for the next child").

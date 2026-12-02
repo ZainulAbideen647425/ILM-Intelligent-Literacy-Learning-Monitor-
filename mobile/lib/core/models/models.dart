@@ -196,6 +196,7 @@ class ScreeningResult {
     required this.writingLevel,
     required this.readingLevel,
     required this.observations,
+    this.handwritingNote = false,
   });
 
   factory ScreeningResult.fromJson(Map<String, Object?> json) =>
@@ -209,6 +210,7 @@ class ScreeningResult {
             .map(Observation.fromJson)
             .take(3)
             .toList(),
+        handwritingNote: json['handwriting_note'] as bool? ?? false,
       );
 
   final String childId;
@@ -216,6 +218,11 @@ class ScreeningResult {
   final Level writingLevel;
   final Level readingLevel;
   final List<Observation> observations;
+
+  /// Handwriting was slow or hard to read while spelling was fine: a
+  /// hand-control (motor) sign, reported apart from the reading signal so a
+  /// messy writer is not flagged for reading.
+  final bool handwritingNote;
 }
 
 /// Referral workflow status (API contract `Referral.status`).

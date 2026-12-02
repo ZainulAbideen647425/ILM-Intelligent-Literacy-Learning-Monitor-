@@ -1,5 +1,6 @@
-// F3-TC-13..19: every child gets their own writing patterns and passages —
-// 3 Urdu + 2 English letters, one Urdu and one English paragraph.
+// F3-TC-13..19, BAT-01..04: every child gets their own screening battery
+// (docs/content/prompt-bank.md): 6 dictation words, letter sounds, rapid
+// naming, word lists and passages.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilm_mobile/features/child_session/prompts.dart';
 
@@ -10,29 +11,42 @@ void main() {
   ];
 
   List<ScreeningPrompt> readingsOf(List<ScreeningPrompt> plan) =>
-      plan.where((p) => p.kind == PromptKind.reading).toList();
-
-  String groupOf(ScreeningPrompt letter) => [
-    ...PromptBank.urduLetters,
-    ...PromptBank.englishLetters,
-  ].firstWhere((g) => g.letters.any((l) => l.id == letter.id)).name;
+      plan.where((p) => p.task == PromptTask.passage).toList();
 
   test(
-    'F3-TC-13 a plan is 3 Urdu letters, 2 English letters, then one Urdu and one English passage',
+    'F3-TC-13 a plan is 6 dictation words, then letter sounds, RAN, word lists and passages',
     () {
       final plan = planner.planFor('c05');
-      expect(plan, hasLength(7));
-      final writing = plan.take(5).toList();
+      expect(plan, hasLength(PromptPlanner.stepCount));
+      expect(plan, hasLength(13));
+      final writing = plan.take(6).toList();
       expect(writing.every((p) => p.kind == PromptKind.writing), isTrue);
+      expect(writing.every((p) => p.task == PromptTask.dictation), isTrue);
       expect(writing.take(3).every((p) => p.isUrdu), isTrue);
       expect(writing.skip(3).every((p) => !p.isUrdu), isTrue);
-      // Each letter from a different confusion group.
-      expect(writing.map(groupOf).toSet(), hasLength(5));
-      final readings = readingsOf(plan);
-      expect(readings.map((p) => p.script), [Script.urdu, Script.latin]);
+      // One made-up word per script, after the real ones.
+      expect(writing.map((p) => p.isMadeUp), [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+      ]);
+      final spoken = plan.skip(6).toList();
+      expect(spoken.every((p) => p.kind == PromptKind.reading), isTrue);
+      expect(spoken.map((p) => (p.task, p.script)), [
+        (PromptTask.letterSounds, Script.urdu),
+        (PromptTask.letterSounds, Script.latin),
+        (PromptTask.rapidNaming, Script.latin),
+        (PromptTask.wordList, Script.urdu),
+        (PromptTask.wordList, Script.latin),
+        (PromptTask.passage, Script.urdu),
+        (PromptTask.passage, Script.latin),
+      ]);
       expect(
         plan.map((p) => p.id).toSet(),
-        hasLength(7),
+        hasLength(13),
         reason: 'no repeats inside a session',
       );
     },
@@ -86,6 +100,18 @@ void main() {
           isNot(now.last.id),
           reason: '$id English, attempt $attempt → ${attempt + 1}',
         );
+        final lists = planner.planFor(id, attempt: attempt).skip(6).take(5);
+        final nextLists = planner
+            .planFor(id, attempt: attempt + 1)
+            .skip(6)
+            .take(5);
+        for (final (i, a) in lists.indexed) {
+          expect(
+            nextLists.elementAt(i).id,
+            isNot(a.id),
+            reason: '$id ${a.task} repeated',
+          );
+        }
       }
     }
   });
@@ -105,15 +131,14 @@ void main() {
           isEmpty,
           reason: '$id repeated a passage from the child before',
         );
-        final sharedLetters = plan
-            .take(5)
+        final sharedItems = plan
             .map((p) => p.id)
             .toSet()
             .intersection(previous);
         expect(
-          sharedLetters,
+          sharedItems,
           isEmpty,
-          reason: '$id repeated a letter from the child before',
+          reason: '$id repeated an item from the child before',
         );
         previous = ids;
       }
@@ -133,7 +158,7 @@ void main() {
         } else {
           expect(latin.hasMatch(p.text), isTrue, reason: p.id);
         }
-        if (p.kind == PromptKind.reading) {
+        if (p.task == PromptTask.passage) {
           final words = p.text.trim().split(RegExp(r'\s+')).length;
           expect(
             words,
@@ -146,6 +171,80 @@ void main() {
       expect(PromptBank.englishPassages, hasLength(8));
     },
   );
+
+  test('BAT-01 rapid-naming grids: 4 x 5, each colour 4 times, no repeats', () {
+    const colours = {'red', 'blue', 'green', 'yellow', 'black'};
+    for (final grid in PromptBank.ranGrids) {
+      expect(grid.items, hasLength(20), reason: grid.id);
+      expect(grid.items.toSet(), colours, reason: grid.id);
+      for (final c in colours) {
+        expect(grid.items.where((i) => i == c), hasLength(4), reason: grid.id);
+      }
+      for (var i = 1; i < grid.items.length; i++) {
+        expect(
+          grid.items[i],
+          isNot(grid.items[i - 1]),
+          reason: '${grid.id} item $i repeats the one before',
+        );
+      }
+    }
+  });
+
+  test('BAT-02 word lists are 5 real words then 5 made-up words', () {
+    for (final list in [
+      ...PromptBank.urduWordLists,
+      ...PromptBank.englishWordLists,
+    ]) {
+      expect(list.realItems, hasLength(5), reason: list.id);
+      expect(list.madeUpItems, hasLength(5), reason: list.id);
+    }
+    // Urdu made-up words carry diacritics so there is one right reading.
+    final diacritic = RegExp('[\u064B-\u0652]');
+    for (final list in PromptBank.urduWordLists) {
+      for (final w in list.madeUpItems) {
+        expect(diacritic.hasMatch(w), isTrue, reason: '${list.id} $w');
+      }
+    }
+    for (final w in PromptBank.urduDictationMadeUp) {
+      expect(diacritic.hasMatch(w.text), isTrue, reason: w.id);
+    }
+  });
+
+  test('BAT-03 letter sets have 6 different letters in one script', () {
+    for (final set in PromptBank.urduLetterSets) {
+      expect(set.items.toSet(), hasLength(6), reason: set.id);
+      expect(set.isUrdu, isTrue);
+    }
+    for (final set in PromptBank.englishLetterSets) {
+      expect(set.items.toSet(), hasLength(6), reason: set.id);
+      expect(set.items.every((l) => RegExp(r'^[a-z]$').hasMatch(l)), isTrue);
+    }
+  });
+
+  test('BAT-04 made-up words are not also used as real words', () {
+    final real = {
+      for (final p in [...PromptBank.urduDictation, ...PromptBank.englishDictation])
+        p.text,
+      for (final l in [
+        ...PromptBank.urduWordLists,
+        ...PromptBank.englishWordLists,
+      ])
+        ...l.realItems,
+    };
+    final madeUp = {
+      for (final p in [
+        ...PromptBank.urduDictationMadeUp,
+        ...PromptBank.englishDictationMadeUp,
+      ])
+        p.text,
+      for (final l in [
+        ...PromptBank.urduWordLists,
+        ...PromptBank.englishWordLists,
+      ])
+        ...l.madeUpItems,
+    };
+    expect(real.intersection(madeUp), isEmpty);
+  });
 
   test('F3-TC-19 bank content follows the language rules', () {
     final banned = RegExp(

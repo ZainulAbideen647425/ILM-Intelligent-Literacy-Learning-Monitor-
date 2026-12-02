@@ -15,6 +15,7 @@
     "signal": "watch",
     "writing_level": "some",
     "reading_level": "few",
+    "handwriting_note": true,
     "observations": [
       { "text_en": "Uneven spacing between letters", "text_ur": "حروف کے درمیان فاصلہ ایک جیسا نہیں", "signal": "watch" }
     ]

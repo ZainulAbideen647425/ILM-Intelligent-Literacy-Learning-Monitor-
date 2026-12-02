@@ -1,46 +1,74 @@
-# Screening Prompt Bank
+# Screening Prompt Bank (battery v2)
 
-Every child gets their own set from this bank: **5 writing prompts** (3 Urdu letters and 2 English letters, each from a different group) and **2 reading passages** (one Urdu, then one English). The app's planner (`mobile/lib/features/child_session/prompts.dart`) picks them so that:
+The battery follows the research brief "How dyslexia is identified: reading, speaking and writing patterns" (Claude Docs, Dec 2026). It measures what separates children who need follow-up: **spelling under dictation**, **letter-sound knowledge**, **rapid naming (RAN)**, **real vs made-up word reading** and **passage reading**. Copying single letters was dropped: it mainly tests hand control, which is not where reading difficulty shows.
+
+Every child gets their own set from this bank, 13 steps, about 8–10 minutes:
+
+| # | Task | Steps | What the child does | Id prefix |
+| --- | --- | --- | --- | --- |
+| 1 | Dictation | 6 | Teacher says a word twice; child writes it (2 Urdu + 1 Urdu made-up, 2 English + 1 English made-up) | `w-ur-`, `w-en-` (`x-` = made-up) |
+| 2 | Letter sounds | 2 | Says the sound of 6 letters (Urdu, then English) | `ls-` |
+| 3 | Rapid naming | 1 | Names 20 coloured circles as fast as possible | `ran-` |
+| 4 | Word reading | 2 | Reads 5 real words, then 5 made-up words (Urdu, then English) | `wl-` |
+| 5 | Passage | 2 | Reads a short paragraph (Urdu, then English) | `r-` |
+
+The planner (`mobile/lib/features/child_session/prompts.dart`) picks them so that:
 
 - classmates get different sets (the choice is seeded by the child's id);
-- a rescreen never repeats the child's previous passages;
-- the child screened next on the same phone shares no letter or passage with the child before;
+- a rescreen never repeats the child's previous lists or passages;
+- the child screened next on the same phone shares no item with the child before, where the bank allows;
 - the same child and attempt always get the same set, so a session can be audited.
 
-Every sample is saved with its prompt id (for example `w-ur-be`, `r-en-5`), so the model compares each child's writing and reading against the same item for other children.
+Every sample is saved with its prompt id, so the model compares each child against the same item for other children.
 
-> **Review needed before the pilot.** This is a first draft. A teacher and the collaborating clinician should confirm that (1) the passages suit Grades 1–5 and (2) passages in the same language are of **equal difficulty**, because children now read different passages. Edit this list in `prompts.dart`; ids must never be reused for different text.
+> **Review needed before the pilot.** This is a first draft. A teacher and the collaborating clinician should confirm that (1) all items suit Grades 1–5, (2) lists and passages in the same language are of **equal difficulty**, and (3) no made-up word is a real word, a name or rude in Urdu, Punjabi or English. Edit the lists in `prompts.dart`; ids must never be reused for different text.
 
-## Writing — Urdu letters (one letter from each of 3 groups)
+## How the teacher runs dictation
 
-Letters in a group share a body shape and differ by dots or marks, a common confusion for early readers.
+The word is hidden from the child. The teacher holds **"Hold to see the word"**, reads it, lets go, and says the word twice at normal speed. Made-up words show a "Made-up word" badge so the teacher can tell the child "this is a pretend word".
 
-| Group | Letters (id) |
+## 1. Dictation words
+
+| Set | Items (id) |
 | --- | --- |
-| be-family | ب (`w-ur-be`) · پ (`w-ur-pe`) · ت (`w-ur-te`) · ٹ (`w-ur-tte`) · ث (`w-ur-se`) |
-| jeem-family | ج (`w-ur-jeem`) · چ (`w-ur-che`) · ح (`w-ur-hay`) · خ (`w-ur-khay`) |
-| daal-family | د (`w-ur-daal`) · ڈ (`w-ur-ddaal`) · ذ (`w-ur-zaal`) |
-| ray-family | ر (`w-ur-ray`) · ڑ (`w-ur-rray`) · ز (`w-ur-zay`) · ژ (`w-ur-zhay`) |
-| seen-family | س (`w-ur-seen`) · ش (`w-ur-sheen`) |
-| suad-family | ص (`w-ur-suad`) · ض (`w-ur-zuad`) |
-| toay-family | ط (`w-ur-toay`) · ظ (`w-ur-zoay`) |
-| ain-family | ع (`w-ur-ain`) · غ (`w-ur-ghain`) |
-| fay-family | ف (`w-ur-fay`) · ق (`w-ur-qaaf`) |
-| kaaf-family | ک (`w-ur-kaaf`) · گ (`w-ur-gaaf`) |
+| Urdu words | گھر `w-ur-ghar` · کتاب `w-ur-kitab` · پانی `w-ur-pani` · قلم `w-ur-qalam` · سیب `w-ur-saib` · مچھلی `w-ur-machhli` · دودھ `w-ur-doodh` · بستہ `w-ur-basta` |
+| Urdu made-up | تَلُوپ `w-ur-x-taloop` · کَپُود `w-ur-x-kapood` · دَمُوک `w-ur-x-damook` · رَپَاٹ `w-ur-x-rapaat` · پِیلُوس `w-ur-x-peeloos` · جَبُون `w-ur-x-jaboon` |
+| English words | cat · sun · bed · fish · hand · stop · frog · milk (`w-en-<word>`) |
+| English made-up | vop · nid · tep · gub · fim · lod (`w-en-x-<word>`) |
 
-## Writing — English letters (one letter from each of 2 groups)
+## 2. Letter-sound sets
 
-Mirror or rotation images of each other (reversal, inversion).
+Each Urdu set takes letters from different shape families, so a dot mistake shows up as a wrong sound.
 
-| Group | Letters (id) |
+| Id | Letters |
 | --- | --- |
-| reversal-bd | b (`w-en-b`) · d (`w-en-d`) |
-| reversal-pq | p (`w-en-p`) · q (`w-en-q`) |
-| inversion-mw | m (`w-en-m`) · w (`w-en-w`) |
-| inversion-nu | n (`w-en-n`) · u (`w-en-u`) |
-| mirror | s (`w-en-s`) · z (`w-en-z`) · j (`w-en-j`) |
+| `ls-ur-1` | ب ت ج د س ک |
+| `ls-ur-2` | پ ٹ چ ر ش گ |
+| `ls-ur-3` | ث ح ڈ ز ف ل |
+| `ls-en-1` | b m s t a d |
+| `ls-en-2` | p n f g e q |
+| `ls-en-3` | h k l r w i |
 
-## Reading — Urdu passages (one per session)
+## 3. Rapid naming grids
+
+Five colours (red, blue, green, yellow, black), each 4 times, 4 rows of 5, never the same colour twice in a row. Children may name them in Urdu or English. Two fixed versions: `ran-1`, `ran-2`. Score is total time, pauses between items and errors.
+
+## 4. Word lists
+
+Real Urdu words are printed without diacritics (as in books); made-up words carry them, so there is one right reading.
+
+| Id | Real words | Made-up words |
+| --- | --- | --- |
+| `wl-ur-1` | ماں گھر نام پھول کتاب | مَلُوت سَنِیپ کُوبَار تِیمُو لَپَار |
+| `wl-ur-2` | آم دن رات بلی پانی | دَپُول نِیسَار گَمُوت رِیپَا سُوبَک |
+| `wl-ur-3` | سیب ہاتھ دوست چاند مکان | پَلُوم جَمِیک تُوسَار ہَپُوت بِیلَک |
+| `wl-en-1` | dog sit red cup map | dep mub tav zim yat |
+| `wl-en-2` | hat pen bus top leg | rop fid nup kep wim |
+| `wl-en-3` | van kid mud fox web | lup ved rin jod pab |
+
+The key feature is the **gap** between real-word and made-up-word accuracy and speed.
+
+## 5. Passages — Urdu (one per session)
 
 | Id | Passage | Words |
 | --- | --- | --- |
@@ -53,7 +81,7 @@ Mirror or rotation images of each other (reversal, inversion).
 | `r-ur-7` | دادا جان مجھے کہانی سناتے ہیں۔ کہانی میں ایک چالاک لومڑی تھی۔ | 12 |
 | `r-ur-8` | صبح سورج نکلتا ہے تو پرندے گاتے ہیں۔ میں جلدی اٹھ کر ناشتہ کرتا ہوں۔ | 15 |
 
-## Reading — English passages (one per session)
+## 5. Passages — English (one per session)
 
 | Id | Passage | Words |
 | --- | --- | --- |

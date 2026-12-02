@@ -14,8 +14,9 @@ import 'notify_parent_screen.dart';
 /// Screen 3 of the design: the result, for the teacher only. Reached from the
 /// class register (behind the teacher PIN); never shown in child mode.
 ///
-/// Shows a medallion with the signal, the screening disclaimer, writing and
-/// reading gauges in words, up to three observations, and next steps.
+/// Shows a medallion with the signal, the screening disclaimer, spelling and
+/// reading gauges in words, a separate handwriting note when the writing
+/// was hard to read but the spelling was fine, up to three observations, and next steps.
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
     super.key,
@@ -116,7 +117,7 @@ class ResultScreen extends StatelessWidget {
                       children: [
                         LevelGauge(
                           level: result.writingLevel,
-                          caption: s.writing,
+                          caption: s.spelling,
                         ),
                         LevelGauge(
                           level: result.readingLevel,
@@ -124,6 +125,45 @@ class ResultScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (result.handwritingNote) ...[
+                      const SizedBox(height: IlmSpace.lg),
+                      Container(
+                        key: const Key('handwriting-note'),
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(IlmSpace.md),
+                        decoration: BoxDecoration(
+                          color: IlmColors.white,
+                          borderRadius: BorderRadius.circular(IlmRadius.md),
+                          border: Border.all(color: IlmColors.lavenderDeep),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.draw_rounded,
+                              color: IlmColors.aubergine,
+                            ),
+                            const SizedBox(width: IlmSpace.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.handwritingNoteTitle,
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: IlmSpace.xs),
+                                  Text(
+                                    s.handwritingNoteBody,
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: IlmSpace.xl),
                     Text(s.whatWeNoticed, style: theme.textTheme.titleLarge),
                     const SizedBox(height: IlmSpace.sm),
