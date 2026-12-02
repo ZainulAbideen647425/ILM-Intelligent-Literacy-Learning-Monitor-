@@ -1,6 +1,7 @@
 [
   {
     "child_id": "c01",
+    "previous": { "signal": "follow_up", "writing_level": "many", "reading_level": "some", "screened_on": "2026-09-15" },
     "signal": "follow_up",
     "writing_level": "many",
     "reading_level": "some",
@@ -12,6 +13,7 @@
   },
   {
     "child_id": "c02",
+    "previous": { "signal": "follow_up", "writing_level": "many", "reading_level": "some", "screened_on": "2026-09-15" },
     "signal": "watch",
     "writing_level": "some",
     "reading_level": "few",

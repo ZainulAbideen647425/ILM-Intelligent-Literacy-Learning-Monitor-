@@ -141,7 +141,7 @@ components:
       properties:
         prompt_id:
           type: string
-          examples: ["ls-ur-2", "ran-1", "wl-en-3", "r-ur-3", "r-en-5"]
+          examples: ["pa-ur-1", "nwr-en-2", "ls-ur-2", "ran-1", "wl-en-3", "r-ur-3", "r-en-5"]
         audio:
           type: string
           format: binary
@@ -152,12 +152,13 @@ components:
       description: |
         One session (screening battery v2) = 6 dictation writing samples
         (2 Urdu words, 1 Urdu made-up word, 2 English words, 1 English
-        made-up word) and 7 recordings: letter sounds (Urdu, English), rapid
-        naming, word lists (Urdu, English), passages (Urdu, English).
+        made-up word) and 11 recordings: sound games, repeat after me and
+        letter sounds (each Urdu, then English), rapid naming, word lists
+        and passages (each Urdu, then English).
         Prompts are chosen per child from the prompt bank
         (docs/content/prompt-bank.md); the prompt id prefix names the task
-        (w- dictation, ls- letter sounds, ran- rapid naming, wl- word list,
-        r- passage).
+        (w- dictation, pa- sound games, nwr- repeat after me, ls- letter
+        sounds, ran- rapid naming, wl- word list, r- passage).
       properties:
         child_id: { type: string }
         started_at: { type: string, format: date-time }
@@ -166,8 +167,16 @@ components:
           items: { $ref: "#/components/schemas/WritingSample" }
         readings:
           type: array
-          maxItems: 7
+          maxItems: 11
           items: { $ref: "#/components/schemas/ReadingSample" }
+        teacher_checklist:
+          type: object
+          description: |
+            Teacher's answers (yes / no / unsure) about other explanations
+            for slow reading. Never changes the signal; shown as cautions.
+          additionalProperties: { type: string, enum: [yes, no, unsure] }
+          propertyNames:
+            enum: [vision, hearing, missed_school, new_language, understands_speech, family_history]
     Observation:
       type: object
       required: [text_en, text_ur, signal]
@@ -185,6 +194,15 @@ components:
           $ref: "#/components/schemas/Level"
           description: Spelling in dictation (shown to teachers as "Spelling")
         reading_level: { $ref: "#/components/schemas/Level" }
+        previous:
+          type: object
+          description: The child's last screening, for "since last time".
+          required: [signal, writing_level, reading_level, screened_on]
+          properties:
+            signal: { $ref: "#/components/schemas/Signal" }
+            writing_level: { $ref: "#/components/schemas/Level" }
+            reading_level: { $ref: "#/components/schemas/Level" }
+            screened_on: { type: string, format: date }
         handwriting_note:
           type: boolean
           default: false

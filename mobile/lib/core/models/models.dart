@@ -197,6 +197,7 @@ class ScreeningResult {
     required this.readingLevel,
     required this.observations,
     this.handwritingNote = false,
+    this.previous,
   });
 
   factory ScreeningResult.fromJson(Map<String, Object?> json) =>
@@ -211,6 +212,10 @@ class ScreeningResult {
             .take(3)
             .toList(),
         handwritingNote: json['handwriting_note'] as bool? ?? false,
+        previous: switch (json['previous']) {
+          final Map<String, Object?> p => PreviousScreening.fromJson(p),
+          _ => null,
+        },
       );
 
   final String childId;
@@ -223,6 +228,55 @@ class ScreeningResult {
   /// hand-control (motor) sign, reported apart from the reading signal so a
   /// messy writer is not flagged for reading.
   final bool handwritingNote;
+
+  /// The child's last screening, if there was one.
+  final PreviousScreening? previous;
+
+  /// How this screening compares with the last one.
+  ScreeningTrend get trend {
+    final before = previous;
+    if (before == null) return ScreeningTrend.firstTime;
+    if (before.signal == Signal.followUp && signal == Signal.followUp) {
+      return ScreeningTrend.stillShowing;
+    }
+    if (_concern(signal) < _concern(before.signal)) {
+      return ScreeningTrend.improving;
+    }
+    return ScreeningTrend.steady;
+  }
+
+  static int _concern(Signal s) => switch (s) {
+    Signal.followUp => 2,
+    Signal.watch => 1,
+    Signal.allClear || Signal.notYet => 0,
+  };
+}
+
+/// A sign that lasts after teaching, not a single screening, is the reason
+/// to refer (DSM-5-TR asks for at least six months despite help).
+enum ScreeningTrend { firstTime, stillShowing, improving, steady }
+
+/// Summary of a child's previous screening (API contract `Result.previous`).
+class PreviousScreening {
+  const PreviousScreening({
+    required this.signal,
+    required this.writingLevel,
+    required this.readingLevel,
+    required this.screenedOn,
+  });
+
+  factory PreviousScreening.fromJson(Map<String, Object?> json) =>
+      PreviousScreening(
+        signal: Signal.fromWire(json['signal']! as String),
+        writingLevel: Level.fromWire(json['writing_level']! as String),
+        readingLevel: Level.fromWire(json['reading_level']! as String),
+        screenedOn: DateTime.parse(json['screened_on']! as String),
+      );
+
+  final Signal signal;
+  final Level writingLevel;
+  final Level readingLevel;
+  final DateTime screenedOn;
 }
 
 /// Referral workflow status (API contract `Referral.status`).

@@ -178,6 +178,36 @@ class AppStrings {
       'colourYellow': 'yellow',
       'colourBlack': 'black',
       'spelling': 'Spelling',
+      'soundGames': 'Sound games',
+      'teacherAskQuestions': 'Teacher: read each question aloud. The child answers out loud.',
+      'repeatAfterMe': 'Repeat after me',
+      'teacherSayWords': 'Teacher: hold the button to see the words. Say one word, let the child repeat it, then say the next.',
+      'holdToSeeWords': 'Hold to see the words',
+      'checklistTitle': 'Before we start',
+      'checklistIntro': 'Six quick questions about {name}. Only teachers see the answers.',
+      'checkVision': 'Does {name} seem to have trouble seeing the board or a book?',
+      'checkHearing': 'Does {name} seem to have trouble hearing you?',
+      'checkMissedSchool': 'Has {name} missed a lot of school this year (a month or more)?',
+      'checkNewLanguage': 'Is Urdu or English new for {name} (not spoken at home)?',
+      'checkUnderstands': 'Does {name} understand spoken stories and instructions well?',
+      'checkFamily': 'Does anyone in the family have known reading or spelling difficulty?',
+      'answerYes': 'Yes',
+      'answerNo': 'No',
+      'answerUnsure': 'Not sure',
+      'checklistContinue': 'Continue',
+      'checklistEdit': 'Teacher checklist',
+      'checklistMissing': 'Answer the teacher checklist',
+      'keepInMind': 'Keep in mind',
+      'cautionSenses': 'Check eyesight and hearing before any referral.',
+      'cautionMissedSchool': 'Missed school can explain slow reading. Screen again after a term of teaching.',
+      'cautionNewLanguage': 'This language is new at home. Compare with the other language before deciding.',
+      'cautionBroader': 'Understanding spoken language is also hard. Mention this to the specialist.',
+      'cautionFamily': 'Reading difficulty runs in the family. Follow up closely.',
+      'sinceLast': 'Since the last screening ({date})',
+      'trendFirstTime': 'First screening. Screen again after 6 to 8 weeks of teaching: a sign that lasts is the reason to refer.',
+      'trendStill': 'Still showing after teaching. A referral is suggested.',
+      'trendImproving': 'Better than last time. Keep teaching and screen again.',
+      'trendSteady': 'About the same as last time. Screen again after more teaching.',
       'handwritingNoteTitle': 'Handwriting note',
       'handwritingNoteBody':
           'Handwriting was slow or hard to read, but spelling was fine. This points to hand control, not reading. Share it with the parents; it does not add to the reading signal.',
@@ -402,6 +432,36 @@ class AppStrings {
       'colourYellow': 'پیلا',
       'colourBlack': 'کالا',
       'spelling': 'ہجے',
+      'soundGames': 'آوازوں کے کھیل',
+      'teacherAskQuestions': 'استاد: ہر سوال بلند آواز سے پڑھیں۔ بچہ زبانی جواب دے۔',
+      'repeatAfterMe': 'میرے بعد دہرائیں',
+      'teacherSayWords': 'استاد: الفاظ دیکھنے کے لیے بٹن دبائے رکھیں۔ ایک لفظ بولیں، بچے کو دہرانے دیں، پھر اگلا بولیں۔',
+      'holdToSeeWords': 'الفاظ دیکھنے کے لیے دبائے رکھیں',
+      'checklistTitle': 'شروع کرنے سے پہلے',
+      'checklistIntro': '{name} کے بارے میں چھ مختصر سوال۔ جواب صرف اساتذہ دیکھتے ہیں۔',
+      'checkVision': 'کیا {name} کو تختہ یا کتاب دیکھنے میں مشکل لگتی ہے؟',
+      'checkHearing': 'کیا {name} کو آپ کی بات سننے میں مشکل لگتی ہے؟',
+      'checkMissedSchool': 'کیا {name} اس سال بہت دن اسکول سے غیر حاضر رہا (ایک مہینہ یا زیادہ)؟',
+      'checkNewLanguage': 'کیا اردو یا انگریزی {name} کے لیے نئی ہے (گھر میں نہیں بولی جاتی)؟',
+      'checkUnderstands': 'کیا {name} زبانی کہانیاں اور ہدایات اچھی طرح سمجھتا ہے؟',
+      'checkFamily': 'کیا خاندان میں کسی کو پڑھنے یا ہجے میں معلوم مشکل ہے؟',
+      'answerYes': 'ہاں',
+      'answerNo': 'نہیں',
+      'answerUnsure': 'معلوم نہیں',
+      'checklistContinue': 'آگے',
+      'checklistEdit': 'استاد کی چیک لسٹ',
+      'checklistMissing': 'استاد کی چیک لسٹ کے جواب دیں',
+      'keepInMind': 'دھیان میں رکھیں',
+      'cautionSenses': 'ریفرل سے پہلے نظر اور سماعت چیک کروائیں۔',
+      'cautionMissedSchool': 'اسکول سے غیر حاضری آہستہ پڑھنے کی وجہ ہو سکتی ہے۔ ایک ٹرم پڑھانے کے بعد دوبارہ اسکرین کریں۔',
+      'cautionNewLanguage': 'یہ زبان گھر میں نئی ہے۔ فیصلے سے پہلے دوسری زبان سے موازنہ کریں۔',
+      'cautionBroader': 'زبانی بات سمجھنا بھی مشکل ہے۔ ماہر کو یہ بھی بتائیں۔',
+      'cautionFamily': 'خاندان میں پڑھنے کی مشکل ہے۔ قریب سے دیکھتے رہیں۔',
+      'sinceLast': 'پچھلی اسکریننگ سے ({date})',
+      'trendFirstTime': 'پہلی اسکریننگ۔ 6 سے 8 ہفتے پڑھانے کے بعد دوبارہ اسکرین کریں: جو علامت برقرار رہے وہی ریفرل کی وجہ ہے۔',
+      'trendStill': 'پڑھانے کے بعد بھی موجود ہے۔ ریفرل تجویز کیا جاتا ہے۔',
+      'trendImproving': 'پچھلی بار سے بہتر۔ پڑھاتے رہیں اور دوبارہ اسکرین کریں۔',
+      'trendSteady': 'پچھلی بار جیسا۔ مزید پڑھانے کے بعد دوبارہ اسکرین کریں۔',
       'handwritingNoteTitle': 'لکھائی کا نوٹ',
       'handwritingNoteBody':
           'لکھائی آہستہ یا مشکل سے پڑھنے والی تھی، لیکن ہجے ٹھیک تھے۔ یہ ہاتھ کے کنٹرول کی علامت ہے، پڑھنے کی نہیں۔ والدین کو بتائیں؛ یہ پڑھنے کے سگنل میں شامل نہیں ہوتا۔',
@@ -622,6 +682,36 @@ class AppStrings {
   String get colourYellow => text('colourYellow');
   String get colourBlack => text('colourBlack');
   String get spelling => text('spelling');
+  String get soundGames => text('soundGames');
+  String get teacherAskQuestions => text('teacherAskQuestions');
+  String get repeatAfterMe => text('repeatAfterMe');
+  String get teacherSayWords => text('teacherSayWords');
+  String get holdToSeeWords => text('holdToSeeWords');
+  String get checklistTitle => text('checklistTitle');
+  String checklistIntro(String name) => text('checklistIntro', {'name': name});
+  String checkVision(String name) => text('checkVision', {'name': name});
+  String checkHearing(String name) => text('checkHearing', {'name': name});
+  String checkMissedSchool(String name) => text('checkMissedSchool', {'name': name});
+  String checkNewLanguage(String name) => text('checkNewLanguage', {'name': name});
+  String checkUnderstands(String name) => text('checkUnderstands', {'name': name});
+  String get checkFamily => text('checkFamily');
+  String get answerYes => text('answerYes');
+  String get answerNo => text('answerNo');
+  String get answerUnsure => text('answerUnsure');
+  String get checklistContinue => text('checklistContinue');
+  String get checklistEdit => text('checklistEdit');
+  String get checklistMissing => text('checklistMissing');
+  String get keepInMind => text('keepInMind');
+  String get cautionSenses => text('cautionSenses');
+  String get cautionMissedSchool => text('cautionMissedSchool');
+  String get cautionNewLanguage => text('cautionNewLanguage');
+  String get cautionBroader => text('cautionBroader');
+  String get cautionFamily => text('cautionFamily');
+  String sinceLast(String date) => text('sinceLast', {'date': date});
+  String get trendFirstTime => text('trendFirstTime');
+  String get trendStill => text('trendStill');
+  String get trendImproving => text('trendImproving');
+  String get trendSteady => text('trendSteady');
   String get handwritingNoteTitle => text('handwritingNoteTitle');
   String get handwritingNoteBody => text('handwritingNoteBody');
   String get mascotCover => text('mascotCover');

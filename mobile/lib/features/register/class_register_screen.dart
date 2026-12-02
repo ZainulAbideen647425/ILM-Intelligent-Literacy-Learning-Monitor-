@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/models/models.dart';
 import '../../core/models/session_capture.dart';
+import '../../core/models/teacher_checklist.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../data/roster.dart';
@@ -13,6 +14,7 @@ import '../../shared/widgets/jugnu.dart';
 import '../../shared/widgets/progress_ring.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/sign_in_screen.dart';
+import '../checklist/teacher_checklist_screen.dart';
 import '../child_session/child_session_screen.dart';
 import '../child_session/prompts.dart';
 import '../result/result_screen.dart';
@@ -69,6 +71,16 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
 
   Future<void> _start(Child child) async {
     final controller = _controller!;
+    // The teacher's checklist comes first, once per child (teacher only).
+    if (controller.checklistOf(child.id) == null) {
+      final answers = await Navigator.of(context).push<TeacherChecklist>(
+        MaterialPageRoute(
+          builder: (_) => TeacherChecklistScreen(student: child),
+        ),
+      );
+      if (!mounted || answers == null) return;
+      controller.setChecklist(child.id, answers);
+    }
     final prompts = const PromptPlanner().planFor(
       child.id,
       attempt: controller.attemptFor(child),

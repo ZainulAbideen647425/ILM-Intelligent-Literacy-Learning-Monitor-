@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/models/models.dart';
 import '../../core/models/session_capture.dart';
+import '../../core/models/teacher_checklist.dart';
 import '../../core/parents/parent_notice.dart';
 import '../../data/screening_repository.dart';
 
@@ -40,6 +41,15 @@ class RegisterController extends ChangeNotifier {
   final Set<String> _rescreen = {};
   final Map<String, String> _notes = {};
   final Map<String, ParentNotice> _notices = {};
+  final Map<String, TeacherChecklist> _checklists = {};
+
+  /// The teacher's checklist for a child, once answered.
+  TeacherChecklist? checklistOf(String childId) => _checklists[childId];
+
+  void setChecklist(String childId, TeacherChecklist checklist) {
+    _checklists[childId] = checklist;
+    notifyListeners();
+  }
 
   /// Last time the parent was told (WhatsApp or email), if ever.
   ParentNotice? noticeOf(String childId) => _notices[childId];
@@ -110,7 +120,7 @@ class RegisterController extends ChangeNotifier {
     final room = _classRoom;
     if (room == null) return;
     if (capture != null) {
-      _queue.add(capture);
+      _queue.add(capture.withChecklist(_checklists[childId]));
       _lastPromptIds = capture.promptIds;
     }
     final updated = [
