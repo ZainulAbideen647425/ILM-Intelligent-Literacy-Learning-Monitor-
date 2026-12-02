@@ -170,7 +170,10 @@ class _NotifyParentScreenState extends State<NotifyParentScreen> {
       body: ListView(
         padding: const EdgeInsets.all(IlmSpace.lg),
         children: [
-          Text(widget.student.displayName, style: theme.textTheme.headlineSmall),
+          Text(
+            widget.student.displayName,
+            style: theme.textTheme.headlineSmall,
+          ),
           const SizedBox(height: IlmSpace.xs),
           Text(s.notifyParentIntro, style: theme.textTheme.bodyMedium),
           const SizedBox(height: IlmSpace.lg),
