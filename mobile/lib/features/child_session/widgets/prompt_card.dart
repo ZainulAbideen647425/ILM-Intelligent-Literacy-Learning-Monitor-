@@ -241,7 +241,10 @@ class _HiddenWordsState extends State<_HiddenWords> {
                             spacing: IlmSpace.md,
                             children: [
                               for (final w in widget.words)
-                                Text(w, style: _scriptStyle(prompt, 26, bold: true)),
+                                Text(
+                                  w,
+                                  style: _scriptStyle(prompt, 26, bold: true),
+                                ),
                             ],
                           ),
                         )
@@ -275,10 +278,16 @@ class _Questions extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.record_voice_over_rounded, color: IlmColors.peacock),
+            const Icon(
+              Icons.record_voice_over_rounded,
+              color: IlmColors.peacock,
+            ),
             const SizedBox(width: IlmSpace.sm),
             Expanded(
-              child: Text(s.teacherAskQuestions, style: theme.textTheme.bodyMedium),
+              child: Text(
+                s.teacherAskQuestions,
+                style: theme.textTheme.bodyMedium,
+              ),
             ),
           ],
         ),

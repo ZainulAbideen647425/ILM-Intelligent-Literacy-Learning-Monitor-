@@ -95,7 +95,8 @@ void main() {
               onPressed: () async {
                 returned = await Navigator.of(context).push<TeacherChecklist>(
                   MaterialPageRoute(
-                    builder: (_) => TeacherChecklistScreen(student: child('c05')),
+                    builder: (_) =>
+                        TeacherChecklistScreen(student: child('c05')),
                   ),
                 );
               },
@@ -107,7 +108,10 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
-    expect(find.text('Does Noor seem to have trouble hearing you?'), findsOneWidget);
+    expect(
+      find.text('Does Noor seem to have trouble hearing you?'),
+      findsOneWidget,
+    );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
     Future<void> tapContinue() async {

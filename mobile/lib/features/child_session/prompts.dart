@@ -292,8 +292,20 @@ abstract final class PromptBank {
   ];
 
   static final List<ScreeningPrompt> englishRepeat = [
-    _repeat('en-1', Script.latin, ['bep', 'tafo', 'mupal', 'dofisam', 'kipotalun']),
-    _repeat('en-2', Script.latin, ['gop', 'lumo', 'fenap', 'darimol', 'nopelaskin']),
+    _repeat('en-1', Script.latin, [
+      'bep',
+      'tafo',
+      'mupal',
+      'dofisam',
+      'kipotalun',
+    ]),
+    _repeat('en-2', Script.latin, [
+      'gop',
+      'lumo',
+      'fenap',
+      'darimol',
+      'nopelaskin',
+    ]),
   ];
 
   // ── 4. Letter sounds ──────────────────────────────────────────────────

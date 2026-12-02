@@ -72,8 +72,9 @@ class _TeacherChecklistScreenState extends State<TeacherChecklistScreen> {
                         question: q,
                         text: _question(s, q),
                         answer: _answers[q],
-                        onAnswer: (a) =>
-                            setState(() => _answers = _answers.withAnswer(q, a)),
+                        onAnswer: (a) => setState(
+                          () => _answers = _answers.withAnswer(q, a),
+                        ),
                       ),
                     ),
                 ],
@@ -144,7 +145,9 @@ class _QuestionCard extends StatelessWidget {
                     label: label(a),
                     excludeSemantics: true,
                     child: Material(
-                      color: answer == a ? IlmColors.aubergine : IlmColors.cream,
+                      color: answer == a
+                          ? IlmColors.aubergine
+                          : IlmColors.cream,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(IlmRadius.pill),
                         side: const BorderSide(color: IlmColors.lavenderDeep),

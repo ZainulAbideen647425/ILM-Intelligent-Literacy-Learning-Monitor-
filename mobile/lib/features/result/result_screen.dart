@@ -371,7 +371,8 @@ class _TrendCard extends StatelessWidget {
     final theme = Theme.of(context);
     final before = result.previous;
     final trend = result.trend;
-    if (before == null && result.signal != Signal.followUp &&
+    if (before == null &&
+        result.signal != Signal.followUp &&
         result.signal != Signal.watch) {
       return const SizedBox.shrink();
     }
