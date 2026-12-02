@@ -173,6 +173,26 @@ class AppStrings {
       'mascotBook': 'Jugnu popping out of an open book',
       'mascotGlow': 'Jugnu, glowing brighter as the class is screened',
       'mascotTap': 'Jugnu. Tap to say hi',
+      'notifyParent': 'Notify parent',
+      'notifyParentIntro': 'Invite the parent to talk. The message never shares results or labels.',
+      'parentName': "Parent's name",
+      'parentMobile': 'Parent mobile (WhatsApp)',
+      'parentEmail': 'Parent email (optional)',
+      'messageLanguage': 'Message language',
+      'meetingWhen': 'When to visit (optional)',
+      'mayContact': 'The consent form says we may contact this parent',
+      'mayContactNeeded': 'Tick consent first. Without it, do not contact the parent.',
+      'messageLabel': 'Message (you can edit it)',
+      'sendWhatsApp': 'Send on WhatsApp',
+      'sendEmail': 'Send email',
+      'invalidMobile': 'Enter a Pakistani mobile number, like 0300 1234567.',
+      'invalidParentEmail': 'Enter a valid email address.',
+      'openFailed': 'Could not open the app. Is it installed on this phone?',
+      'openedPressSend': 'Opened. Press send there to deliver the message.',
+      'resetMessage': 'Reset message',
+      'parentNotified': 'Parent notified on {date} via {channel}',
+      'channelWhatsApp': 'WhatsApp',
+      'channelEmail': 'email',
     },
     'ur': {
       'appName': 'علم',
@@ -314,6 +334,26 @@ class AppStrings {
       'mascotBook': 'جگنو کھلی کتاب سے نکل رہا ہے',
       'mascotGlow': 'جگنو، کلاس کی جانچ کے ساتھ اور چمکتا ہوا',
       'mascotTap': 'جگنو۔ سلام کے لیے دبائیں',
+      'notifyParent': 'والدین کو اطلاع دیں',
+      'notifyParentIntro': 'والدین کو بات کرنے کے لیے بلائیں۔ پیغام میں کبھی نتائج یا لیبل نہیں ہوتے۔',
+      'parentName': 'والدین کا نام',
+      'parentMobile': 'والدین کا موبائل (واٹس ایپ)',
+      'parentEmail': 'والدین کی ای میل (اختیاری)',
+      'messageLanguage': 'پیغام کی زبان',
+      'meetingWhen': 'کب تشریف لائیں (اختیاری)',
+      'mayContact': 'رضامندی فارم کے مطابق ہم ان والدین سے رابطہ کر سکتے ہیں',
+      'mayContactNeeded': 'پہلے رضامندی پر نشان لگائیں۔ اس کے بغیر والدین سے رابطہ نہ کریں۔',
+      'messageLabel': 'پیغام (آپ اسے بدل سکتے ہیں)',
+      'sendWhatsApp': 'واٹس ایپ پر بھیجیں',
+      'sendEmail': 'ای میل بھیجیں',
+      'invalidMobile': 'پاکستانی موبائل نمبر لکھیں، جیسے 0300 1234567۔',
+      'invalidParentEmail': 'درست ای میل لکھیں۔',
+      'openFailed': 'ایپ نہیں کھل سکی۔ کیا یہ اس فون میں موجود ہے؟',
+      'openedPressSend': 'کھل گیا۔ پیغام بھیجنے کے لیے وہاں سینڈ دبائیں۔',
+      'resetMessage': 'پیغام دوبارہ بنائیں',
+      'parentNotified': 'والدین کو {date} کو {channel} سے اطلاع دی گئی',
+      'channelWhatsApp': 'واٹس ایپ',
+      'channelEmail': 'ای میل',
     },
   };
 
@@ -461,6 +501,27 @@ class AppStrings {
       text('tipStartWith', {'name': name, 'count': '$count', 'child': child});
   String classDoneTitle(String name) => text('classDoneTitle', {'name': name});
   String offlineTitle(int count) => text('offlineTitle', {'count': '$count'});
+  String get notifyParent => text('notifyParent');
+  String get notifyParentIntro => text('notifyParentIntro');
+  String get parentName => text('parentName');
+  String get parentMobile => text('parentMobile');
+  String get parentEmail => text('parentEmail');
+  String get messageLanguage => text('messageLanguage');
+  String get meetingWhen => text('meetingWhen');
+  String get mayContact => text('mayContact');
+  String get mayContactNeeded => text('mayContactNeeded');
+  String get messageLabel => text('messageLabel');
+  String get sendWhatsApp => text('sendWhatsApp');
+  String get sendEmail => text('sendEmail');
+  String get invalidMobile => text('invalidMobile');
+  String get invalidParentEmail => text('invalidParentEmail');
+  String get openFailed => text('openFailed');
+  String get openedPressSend => text('openedPressSend');
+  String get resetMessage => text('resetMessage');
+  String get channelWhatsApp => text('channelWhatsApp');
+  String get channelEmail => text('channelEmail');
+  String parentNotified(String date, String channel) =>
+      text('parentNotified', {'date': date, 'channel': channel});
 
   String stepOf(int current, int total) =>
       text('stepOf', {'current': current, 'total': total});
