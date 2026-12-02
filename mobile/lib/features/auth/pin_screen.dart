@@ -67,48 +67,48 @@ class _PinScreenState extends State<PinScreen> {
           child: SizedBox(
             width: double.infinity,
             child: Column(
-            children: [
-              if (teacher != null) ...[
-                _TeacherChip(
-                  text: s.greetTeacher(teacher.firstName),
-                  initial: teacher.firstName,
+              children: [
+                if (teacher != null) ...[
+                  _TeacherChip(
+                    text: s.greetTeacher(teacher.firstName),
+                    initial: teacher.firstName,
+                  ),
+                  const SizedBox(height: IlmSpace.md),
+                ],
+                Jugnu(
+                  key: const Key('pin-jugnu'),
+                  pose: pose,
+                  size: 140,
+                  glow: _status == PinStatus.locked
+                      ? 0.1
+                      : 0.15 + 0.85 * _typed / 4,
+                  semanticLabel: label,
+                ),
+                const SizedBox(height: IlmSpace.sm),
+                Text(
+                  mood,
+                  key: const Key('pin-mood'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium!.copyWith(
+                    color: IlmColors.inkMuted,
+                  ),
                 ),
                 const SizedBox(height: IlmSpace.md),
-              ],
-              Jugnu(
-                key: const Key('pin-jugnu'),
-                pose: pose,
-                size: 140,
-                glow: _status == PinStatus.locked
-                    ? 0.1
-                    : 0.15 + 0.85 * _typed / 4,
-                semanticLabel: label,
-              ),
-              const SizedBox(height: IlmSpace.sm),
-              Text(
-                mood,
-                key: const Key('pin-mood'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium!.copyWith(
-                  color: IlmColors.inkMuted,
+                PinEntry(
+                  padKey: _pad,
+                  title: title,
+                  help: widget.mode == PinMode.create && _firstEntry == null
+                      ? s.createPinHelp
+                      : null,
+                  message: _message,
+                  messageIsError: _messageIsError,
+                  onChanged: (n) => setState(() => _typed = n),
+                  onCompleted: (pin) => widget.mode == PinMode.create
+                      ? _onCreate(pin)
+                      : _onUnlock(pin),
                 ),
-              ),
-              const SizedBox(height: IlmSpace.md),
-              PinEntry(
-                padKey: _pad,
-                title: title,
-                help: widget.mode == PinMode.create && _firstEntry == null
-                    ? s.createPinHelp
-                    : null,
-                message: _message,
-                messageIsError: _messageIsError,
-                onChanged: (n) => setState(() => _typed = n),
-                onCompleted: (pin) => widget.mode == PinMode.create
-                    ? _onCreate(pin)
-                    : _onUnlock(pin),
-              ),
-            ],
-          ),
+              ],
+            ),
           ),
         ),
       ),

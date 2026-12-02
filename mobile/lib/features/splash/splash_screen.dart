@@ -86,123 +86,123 @@ class _SplashScreenState extends State<SplashScreen>
               child: SizedBox(
                 width: double.infinity,
                 child: Column(
-                children: [
-                  const Spacer(),
-                  Opacity(
-                    opacity: words,
-                    child: Transform.translate(
-                      offset: Offset(0, 20 * (1 - words)),
-                      child: Column(
-                        children: [
-                          Text(
-                            'ILM',
-                            style: theme.textTheme.displaySmall!.copyWith(
-                              fontFamily: IlmFonts.heading,
-                              fontSize: 56,
-                              height: 1,
-                              color: IlmColors.aubergine,
-                            ),
-                          ),
-                          const Text(
-                            'علم',
-                            textDirection: TextDirection.rtl,
-                            style: TextStyle(
-                              fontFamily: IlmFonts.urdu,
-                              fontSize: 26,
-                              height: 1.7,
-                              color: IlmColors.aubergine,
-                            ),
-                          ),
-                          Text(
-                            s.appTagline,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium!.copyWith(
-                              color: IlmColors.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  SizedBox(
-                    width: 320,
-                    height: 330,
-                    child: Stack(
-                      alignment: Alignment.bottomCenter,
-                      clipBehavior: Clip.none,
-                      children: [
-                        // Soft halo behind the book.
-                        const Positioned(
-                          bottom: 20,
-                          child: SizedBox.square(
-                            dimension: 300,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xFFF6E7C8),
+                  children: [
+                    const Spacer(),
+                    Opacity(
+                      opacity: words,
+                      child: Transform.translate(
+                        offset: Offset(0, 20 * (1 - words)),
+                        child: Column(
+                          children: [
+                            Text(
+                              'ILM',
+                              style: theme.textTheme.displaySmall!.copyWith(
+                                fontFamily: IlmFonts.heading,
+                                fontSize: 56,
+                                height: 1,
+                                color: IlmColors.aubergine,
                               ),
                             ),
-                          ),
-                        ),
-                        // Jugnu rises out of the pages (drawn behind the
-                        // book so it looks like it comes from inside).
-                        Positioned(
-                          bottom: 70 + 120 * spring - 120,
-                          child: Opacity(
-                            opacity: t < 0.1 ? 0 : 1,
-                            child: Jugnu(
-                              key: const Key('splash-jugnu'),
-                              pose: JugnuPose.cheer,
-                              size: 210,
-                              glow: glow,
-                              semanticLabel: s.mascotBook,
+                            const Text(
+                              'علم',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontFamily: IlmFonts.urdu,
+                                fontSize: 26,
+                                height: 1.7,
+                                color: IlmColors.aubergine,
+                              ),
                             ),
-                          ),
+                            Text(
+                              s.appTagline,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium!.copyWith(
+                                color: IlmColors.inkMuted,
+                              ),
+                            ),
+                          ],
                         ),
-                        const Positioned(
-                          bottom: 0,
-                          child: SizedBox(
-                            width: 300,
-                            height: 120,
-                            child: CustomPaint(painter: _BookPainter()),
-                          ),
-                        ),
-                        for (final (x, y, delay) in const [
-                          (-90.0, 150.0, 0.2),
-                          (95.0, 190.0, 0.35),
-                          (-60.0, 230.0, 0.5),
-                          (70.0, 260.0, 0.6),
-                        ])
-                          Positioned(
-                            bottom:
-                                y *
-                                _phase(t, delay, delay + 0.4, Curves.easeOut),
-                            left: 160 + x,
-                            child: Opacity(
-                              opacity:
-                                  1 -
-                                  _phase(t, delay + 0.25, 1, Curves.easeIn) *
-                                      0.7,
-                              child: const SizedBox.square(
-                                dimension: 9,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: IlmColors.marigold,
-                                  ),
+                      ),
+                    ),
+                    const Spacer(),
+                    SizedBox(
+                      width: 320,
+                      height: 330,
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Soft halo behind the book.
+                          const Positioned(
+                            bottom: 20,
+                            child: SizedBox.square(
+                              dimension: 300,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFFF6E7C8),
                                 ),
                               ),
                             ),
                           ),
-                      ],
+                          // Jugnu rises out of the pages (drawn behind the
+                          // book so it looks like it comes from inside).
+                          Positioned(
+                            bottom: 70 + 120 * spring - 120,
+                            child: Opacity(
+                              opacity: t < 0.1 ? 0 : 1,
+                              child: Jugnu(
+                                key: const Key('splash-jugnu'),
+                                pose: JugnuPose.cheer,
+                                size: 210,
+                                glow: glow,
+                                semanticLabel: s.mascotBook,
+                              ),
+                            ),
+                          ),
+                          const Positioned(
+                            bottom: 0,
+                            child: SizedBox(
+                              width: 300,
+                              height: 120,
+                              child: CustomPaint(painter: _BookPainter()),
+                            ),
+                          ),
+                          for (final (x, y, delay) in const [
+                            (-90.0, 150.0, 0.2),
+                            (95.0, 190.0, 0.35),
+                            (-60.0, 230.0, 0.5),
+                            (70.0, 260.0, 0.6),
+                          ])
+                            Positioned(
+                              bottom:
+                                  y *
+                                  _phase(t, delay, delay + 0.4, Curves.easeOut),
+                              left: 160 + x,
+                              child: Opacity(
+                                opacity:
+                                    1 -
+                                    _phase(t, delay + 0.25, 1, Curves.easeIn) *
+                                        0.7,
+                                child: const SizedBox.square(
+                                  dimension: 9,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: IlmColors.marigold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  _LoadingDots(t: still ? 0 : t),
-                  const SizedBox(height: IlmSpace.xxl),
-                ],
-              ),
+                    const Spacer(),
+                    _LoadingDots(t: still ? 0 : t),
+                    const SizedBox(height: IlmSpace.xxl),
+                  ],
+                ),
               ),
             );
           },

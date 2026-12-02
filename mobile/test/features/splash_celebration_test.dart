@@ -99,7 +99,8 @@ void main() {
       await tester.pumpWidget(IlmApp(session: newSession(), showSplash: true));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1700));
-      final middle = tester.view.physicalSize.width / tester.view.devicePixelRatio / 2;
+      final middle =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio / 2;
       for (final finder in [
         find.byKey(const Key('splash-jugnu')),
         find.text('ILM'),
