@@ -298,20 +298,24 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(IlmSpace.md),
-      decoration: BoxDecoration(
-        color: IlmColors.white,
+    // Material (not a coloured Container) so the checkbox rows can show
+    // their tap ripple.
+    return Material(
+      color: IlmColors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(IlmRadius.lg),
-        border: Border.all(color: IlmColors.sand),
+        side: const BorderSide(color: IlmColors.sand),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: IlmSpace.sm),
-          ...children,
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(IlmSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: IlmSpace.sm),
+            ...children,
+          ],
+        ),
       ),
     );
   }

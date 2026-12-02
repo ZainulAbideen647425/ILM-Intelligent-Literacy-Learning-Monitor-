@@ -1,4 +1,6 @@
 // Teachers add their own classes and students (saved on the phone).
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilm_mobile/app.dart';
@@ -110,7 +112,18 @@ void main() {
       session = AppSession(
         auth: const MockAuthRepository(),
         pins: PinService(InMemoryPinStore()),
-        screening: MockScreeningRepository(),
+        // Sample data read from disk (the asset bundle can stall widget
+        // tests; see InMemoryScreeningRepository).
+        screening: InMemoryScreeningRepository(
+          [
+            MockScreeningRepository.parseClass(
+              File('assets/mock/class_3b.json').readAsStringSync(),
+            ),
+          ],
+          results: MockScreeningRepository.parseResults(
+            File('assets/mock/results_class_3b.json').readAsStringSync(),
+          ),
+        ),
       );
       await session.signUp('Saima Rehman', 'saima@school.pk', 'classroom1');
       await session.createPin('1234');

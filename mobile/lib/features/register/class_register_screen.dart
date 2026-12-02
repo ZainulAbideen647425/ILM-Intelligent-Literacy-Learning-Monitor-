@@ -599,8 +599,8 @@ class _HeaderAction extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: IlmColors.white,
         minimumSize: const Size(48, 48),
+        tapTargetSize: MaterialTapTargetSize.padded,
         padding: const EdgeInsets.symmetric(horizontal: IlmSpace.sm),
-        visualDensity: VisualDensity.compact,
       ),
       icon: Icon(icon, size: 20),
       label: Text(
