@@ -5,6 +5,7 @@ import '../../core/models/models.dart';
 import '../../core/models/session_capture.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
+import '../../data/roster.dart';
 import '../../shared/widgets/child_tile.dart';
 import '../../shared/widgets/filter_bar.dart';
 import '../../shared/widgets/ilm_button.dart';
@@ -15,6 +16,8 @@ import '../auth/sign_in_screen.dart';
 import '../child_session/child_session_screen.dart';
 import '../child_session/prompts.dart';
 import '../result/result_screen.dart';
+import '../roster/class_picker.dart';
+import '../roster/manage_students_screen.dart';
 import 'register_controller.dart';
 
 /// Screen 1 of the Direction B design: the class register.
@@ -28,23 +31,42 @@ class ClassRegisterScreen extends StatefulWidget {
 }
 
 class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
+  /// One controller per class, kept while the screen lives, so switching
+  /// classes never drops sessions waiting to sync.
+  final Map<String, RegisterController> _controllers = {};
   RegisterController? _controller;
+  Roster? _roster;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_controller == null) {
-      final session = SessionScope.read(context);
-      _controller = RegisterController(
+    // Depends on the session, so this runs again when the class changes.
+    final session = SessionScope.of(context);
+    final classId = session.classId;
+    _controller = _controllers.putIfAbsent(
+      classId,
+      () => RegisterController(
         repository: session.screening,
-        classId: session.classId,
-      )..load();
+        classId: classId,
+      )..load(),
+    );
+    if (_roster == null) {
+      _roster = session.roster..addListener(_rosterChanged);
     }
+  }
+
+  /// Students added, edited or removed: reload the class on screen.
+  void _rosterChanged() {
+    final id = _controller?.classId;
+    if (id != null && _roster?.classById(id) != null) _controller!.load();
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _roster?.removeListener(_rosterChanged);
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -106,18 +128,26 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
             bottom: false,
             child: Column(
               children: [
-                _Header(room: room, onToggleLanguage: widget.onToggleLanguage),
+                _Header(
+                  room: room,
+                  onToggleLanguage: widget.onToggleLanguage,
+                  ownClass: _roster?.classById(room.id) != null,
+                ),
                 Expanded(
-                  child: _Body(
-                    controller: controller,
-                    onStart: _start,
-                    onOpenResult: _openResult,
-                  ),
+                  child: room.total == 0
+                      ? _EmptyClass(classId: room.id)
+                      : _Body(
+                          controller: controller,
+                          onStart: _start,
+                          onOpenResult: _openResult,
+                        ),
                 ),
               ],
             ),
           ),
-          bottomNavigationBar: _StartBar(room: room, onStart: _start),
+          bottomNavigationBar: room.total == 0
+              ? null
+              : _StartBar(room: room, onStart: _start),
         );
       },
     );
@@ -125,10 +155,17 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.room, this.onToggleLanguage});
+  const _Header({
+    required this.room,
+    this.onToggleLanguage,
+    this.ownClass = false,
+  });
 
   final ClassRoom room;
   final VoidCallback? onToggleLanguage;
+
+  /// A class the teacher added (students can be managed).
+  final bool ownClass;
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +256,27 @@ class _Header extends StatelessWidget {
                             height: 1.8,
                             color: IlmColors.white,
                           ),
+                        ),
+                        Wrap(
+                          spacing: IlmSpace.xs,
+                          children: [
+                            _HeaderAction(
+                              key: const Key('switch-class'),
+                              icon: Icons.swap_horiz_rounded,
+                              label: s.switchClass,
+                              onPressed: () => showClassPicker(context),
+                            ),
+                            if (ownClass)
+                              _HeaderAction(
+                                key: const Key('manage-students'),
+                                icon: Icons.group_add_rounded,
+                                label: s.manageStudents,
+                                onPressed: () => openManageStudents(
+                                  context,
+                                  room.id,
+                                ),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -414,7 +472,17 @@ class _StartBar extends StatelessWidget {
           IlmSpace.lg,
           IlmSpace.lg,
         ),
-        child: next == null
+        child: next == null && room.screenedCount == 0
+            // Nobody screened yet and nobody can start: consent is missing.
+            ? Text(
+                s.needsConsent,
+                key: const Key('needs-consent'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                  color: IlmColors.rose,
+                ),
+              )
+            : next == null
             ? _ClassDone(
                 title: s.classDoneTitle(
                   SessionScope.of(context).teacher?.firstName ?? '',
@@ -504,6 +572,95 @@ class _ClassDone extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+void openManageStudents(BuildContext context, String classId) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ManageStudentsScreen(classId: classId),
+    ),
+  );
+}
+
+/// Small white text button in the register header.
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: IlmColors.white,
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: IlmSpace.sm),
+        visualDensity: VisualDensity.compact,
+      ),
+      icon: Icon(icon, size: 20),
+      label: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge!.copyWith(
+          color: IlmColors.white,
+          decoration: TextDecoration.underline,
+          decorationColor: IlmColors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// A new class with no students yet.
+class _EmptyClass extends StatelessWidget {
+  const _EmptyClass({required this.classId});
+
+  final String classId;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(IlmSpace.xl),
+      child: Column(
+        key: const Key('empty-class'),
+        children: [
+          Jugnu(
+            pose: JugnuPose.curious,
+            size: 160,
+            semanticLabel: s.mascotHmm,
+          ),
+          const SizedBox(height: IlmSpace.md),
+          Text(
+            s.emptyClassTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: IlmSpace.sm),
+          Text(
+            s.emptyClassBody,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge,
+          ),
+          const SizedBox(height: IlmSpace.lg),
+          IlmButton(
+            key: const Key('empty-add-students'),
+            label: s.addStudent,
+            icon: Icons.group_add_rounded,
+            onPressed: () => openManageStudents(context, classId),
+          ),
+        ],
+      ),
     );
   }
 }
