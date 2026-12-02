@@ -174,116 +174,116 @@ class _NotifyParentScreenState extends State<NotifyParentScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          Text(
-            widget.student.displayName,
-            style: theme.textTheme.headlineSmall,
-          ),
-          const SizedBox(height: IlmSpace.xs),
-          Text(s.notifyParentIntro, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: IlmSpace.lg),
-          TextField(
-            key: const Key('parent-name'),
-            controller: _name,
-            decoration: field(s.parentName),
-            onChanged: (_) => _rebuildMessage(),
-          ),
-          const SizedBox(height: IlmSpace.md),
-          TextField(
-            key: const Key('parent-mobile'),
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            textDirection: TextDirection.ltr,
-            decoration: field(s.parentMobile),
-          ),
-          const SizedBox(height: IlmSpace.md),
-          TextField(
-            key: const Key('parent-email'),
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            textDirection: TextDirection.ltr,
-            decoration: field(s.parentEmail),
-          ),
-          const SizedBox(height: IlmSpace.md),
-          Text(s.messageLanguage, style: theme.textTheme.titleSmall),
-          const SizedBox(height: IlmSpace.xs),
-          SegmentedButton<String>(
-            key: const Key('message-language'),
-            segments: const [
-              ButtonSegment(value: 'ur', label: Text('اردو')),
-              ButtonSegment(value: 'en', label: Text('English')),
-            ],
-            selected: {_language},
-            onSelectionChanged: (value) {
-              _language = value.first;
-              _rebuildMessage(force: true);
-            },
-          ),
-          const SizedBox(height: IlmSpace.md),
-          TextField(
-            key: const Key('meeting-when'),
-            controller: _when,
-            decoration: field(s.meetingWhen),
-            onChanged: (_) => _rebuildMessage(),
-          ),
-          const SizedBox(height: IlmSpace.sm),
-          CheckboxListTile(
-            key: const Key('may-contact'),
-            value: _mayContact,
-            onChanged: (v) => setState(() => _mayContact = v ?? false),
-            title: Text(s.mayContact),
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-          ),
-          const SizedBox(height: IlmSpace.sm),
-          TextField(
-            key: const Key('parent-message'),
-            controller: _message,
-            minLines: 5,
-            maxLines: 10,
-            textDirection: _language == 'ur'
-                ? TextDirection.rtl
-                : TextDirection.ltr,
-            decoration: field(s.messageLabel),
-            onChanged: (_) => _edited = true,
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              key: const Key('reset-message'),
-              onPressed: () => _rebuildMessage(force: true),
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              child: Text(s.resetMessage),
+            Text(
+              widget.student.displayName,
+              style: theme.textTheme.headlineSmall,
             ),
-          ),
-          if (_error != null) ...[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                _error!,
-                key: const Key('notify-error'),
-                style: theme.textTheme.bodyMedium!.copyWith(
-                  color: IlmColors.rose,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            const SizedBox(height: IlmSpace.xs),
+            Text(s.notifyParentIntro, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: IlmSpace.lg),
+            TextField(
+              key: const Key('parent-name'),
+              controller: _name,
+              decoration: field(s.parentName),
+              onChanged: (_) => _rebuildMessage(),
+            ),
+            const SizedBox(height: IlmSpace.md),
+            TextField(
+              key: const Key('parent-mobile'),
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+              decoration: field(s.parentMobile),
+            ),
+            const SizedBox(height: IlmSpace.md),
+            TextField(
+              key: const Key('parent-email'),
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
+              decoration: field(s.parentEmail),
+            ),
+            const SizedBox(height: IlmSpace.md),
+            Text(s.messageLanguage, style: theme.textTheme.titleSmall),
+            const SizedBox(height: IlmSpace.xs),
+            SegmentedButton<String>(
+              key: const Key('message-language'),
+              segments: const [
+                ButtonSegment(value: 'ur', label: Text('اردو')),
+                ButtonSegment(value: 'en', label: Text('English')),
+              ],
+              selected: {_language},
+              onSelectionChanged: (value) {
+                _language = value.first;
+                _rebuildMessage(force: true);
+              },
+            ),
+            const SizedBox(height: IlmSpace.md),
+            TextField(
+              key: const Key('meeting-when'),
+              controller: _when,
+              decoration: field(s.meetingWhen),
+              onChanged: (_) => _rebuildMessage(),
             ),
             const SizedBox(height: IlmSpace.sm),
-          ],
-          IlmButton(
-            key: const Key('send-whatsapp'),
-            label: s.sendWhatsApp,
-            icon: Icons.chat_rounded,
-            onPressed: _busy ? null : () => _send(NoticeChannel.whatsapp),
-          ),
-          const SizedBox(height: IlmSpace.md),
-          IlmButton(
-            key: const Key('send-email'),
-            label: s.sendEmail,
-            icon: Icons.mail_outline_rounded,
-            variant: IlmButtonVariant.secondary,
-            onPressed: _busy ? null : () => _send(NoticeChannel.email),
-          ),
-          const SizedBox(height: IlmSpace.xl),
+            CheckboxListTile(
+              key: const Key('may-contact'),
+              value: _mayContact,
+              onChanged: (v) => setState(() => _mayContact = v ?? false),
+              title: Text(s.mayContact),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+            ),
+            const SizedBox(height: IlmSpace.sm),
+            TextField(
+              key: const Key('parent-message'),
+              controller: _message,
+              minLines: 5,
+              maxLines: 10,
+              textDirection: _language == 'ur'
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              decoration: field(s.messageLabel),
+              onChanged: (_) => _edited = true,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: const Key('reset-message'),
+                onPressed: () => _rebuildMessage(force: true),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                child: Text(s.resetMessage),
+              ),
+            ),
+            if (_error != null) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _error!,
+                  key: const Key('notify-error'),
+                  style: theme.textTheme.bodyMedium!.copyWith(
+                    color: IlmColors.rose,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: IlmSpace.sm),
+            ],
+            IlmButton(
+              key: const Key('send-whatsapp'),
+              label: s.sendWhatsApp,
+              icon: Icons.chat_rounded,
+              onPressed: _busy ? null : () => _send(NoticeChannel.whatsapp),
+            ),
+            const SizedBox(height: IlmSpace.md),
+            IlmButton(
+              key: const Key('send-email'),
+              label: s.sendEmail,
+              icon: Icons.mail_outline_rounded,
+              variant: IlmButtonVariant.secondary,
+              onPressed: _busy ? null : () => _send(NoticeChannel.email),
+            ),
+            const SizedBox(height: IlmSpace.xl),
           ],
         ),
       ),
