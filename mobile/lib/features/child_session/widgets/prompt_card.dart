@@ -310,10 +310,7 @@ class _HearButton extends StatelessWidget {
                   color: IlmColors.aubergine,
                 ),
                 const SizedBox(width: IlmSpace.sm),
-                Text(
-                  s.hearWord,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+                Text(s.hearWord, style: Theme.of(context).textTheme.titleLarge),
               ],
             ),
           ),
@@ -331,7 +328,11 @@ class _ListenNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      const Icon(Icons.hearing_rounded, size: 40, color: IlmColors.lavenderDeep),
+      const Icon(
+        Icons.hearing_rounded,
+        size: 40,
+        color: IlmColors.lavenderDeep,
+      ),
       const SizedBox(width: IlmSpace.sm),
       Expanded(
         child: Text(text, style: Theme.of(context).textTheme.titleMedium),
@@ -719,7 +720,11 @@ class ItemTaskPanel extends StatelessWidget {
                   ],
                 ),
               ],
-              if (asking) _TeacherPeek(prompt: controller.prompt, index: controller.index),
+              if (asking)
+                _TeacherPeek(
+                  prompt: controller.prompt,
+                  index: controller.index,
+                ),
             ],
           ),
         );

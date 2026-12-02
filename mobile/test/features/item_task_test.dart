@@ -56,18 +56,21 @@ void main() {
     expect(task.state, ItemTaskState.listening);
   });
 
-  test('VOICE-03 hear again repeats the same item; restart goes back', () async {
-    task = make();
-    await task.start();
-    await task.hearAgain();
-    expect(task.index, 0);
-    expect(speaker.spoken, ['bep', 'bep']);
-    expect(speaker.spokeWhileRecording, [false, false]);
-    await task.restart();
-    expect(task.state, ItemTaskState.ready);
-    expect(mic.recording, isFalse);
-    expect(task.answers, isEmpty);
-  });
+  test(
+    'VOICE-03 hear again repeats the same item; restart goes back',
+    () async {
+      task = make();
+      await task.start();
+      await task.hearAgain();
+      expect(task.index, 0);
+      expect(speaker.spoken, ['bep', 'bep']);
+      expect(speaker.spokeWhileRecording, [false, false]);
+      await task.restart();
+      expect(task.state, ItemTaskState.ready);
+      expect(mic.recording, isFalse);
+      expect(task.answers, isEmpty);
+    },
+  );
 
   test('VOICE-04 no microphone permission stops the task', () async {
     mic = FakeAudioCapture(permission: false);

@@ -194,18 +194,15 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
           for (final prompt in widget.prompts.where(
             (p) => p.kind == PromptKind.reading,
           ))
-            if (_items[prompt.id] case final task?)
-              ...[
-                for (final MapEntry(key: i, value: path)
-                    in task.answers.entries)
-                  if (path != null)
-                    ReadingSample(
-                      promptId: prompt.id,
-                      audioPath: path,
-                      item: i + 1,
-                    ),
-              ]
-            else if (_readers[prompt.id]?.audioPath case final path?)
+            if (_items[prompt.id] case final task?) ...[
+              for (final MapEntry(key: i, value: path) in task.answers.entries)
+                if (path != null)
+                  ReadingSample(
+                    promptId: prompt.id,
+                    audioPath: path,
+                    item: i + 1,
+                  ),
+            ] else if (_readers[prompt.id]?.audioPath case final path?)
               ReadingSample(promptId: prompt.id, audioPath: path),
         ],
       ),
@@ -517,13 +514,13 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
           if (_itemTask case final task?)
             ItemTaskPanel(controller: task)
           else
-          ReadingPanel(
-            controller: _reading!,
-            onRecord: () => _reading!.startRecording(
-              'ilm_${widget.student.id}_${_prompt.id}.wav',
+            ReadingPanel(
+              controller: _reading!,
+              onRecord: () => _reading!.startRecording(
+                'ilm_${widget.student.id}_${_prompt.id}.wav',
+              ),
+              onStop: _reading!.stopRecording,
             ),
-            onStop: _reading!.stopRecording,
-          ),
         ],
         const SizedBox(height: IlmSpace.lg),
         ListenableBuilder(

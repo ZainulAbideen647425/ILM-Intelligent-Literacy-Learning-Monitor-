@@ -122,7 +122,9 @@ class ItemTaskController extends ChangeNotifier {
     _set(ItemTaskState.speaking);
     await speaker.speak(prompt.items[_index], urdu: prompt.isUrdu);
     if (_disposed || run != _run) return;
-    await _reader.startRecording('ilm_${childId}_${prompt.id}_${_index + 1}.wav');
+    await _reader.startRecording(
+      'ilm_${childId}_${prompt.id}_${_index + 1}.wav',
+    );
     if (_disposed || run != _run) return;
     if (_reader.state == ReadingState.permissionDenied) {
       _set(ItemTaskState.permissionDenied);
