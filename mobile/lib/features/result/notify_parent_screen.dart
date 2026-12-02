@@ -167,9 +167,13 @@ class _NotifyParentScreenState extends State<NotifyParentScreen> {
           color: IlmColors.white,
         ),
       ),
-      body: ListView(
+      // A plain scrolling column (not a lazy list) so fields scrolled out of
+      // view keep their text and stay reachable.
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(IlmSpace.lg),
-        children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           Text(
             widget.student.displayName,
             style: theme.textTheme.headlineSmall,
@@ -280,7 +284,8 @@ class _NotifyParentScreenState extends State<NotifyParentScreen> {
             onPressed: _busy ? null : () => _send(NoticeChannel.email),
           ),
           const SizedBox(height: IlmSpace.xl),
-        ],
+          ],
+        ),
       ),
     );
   }
