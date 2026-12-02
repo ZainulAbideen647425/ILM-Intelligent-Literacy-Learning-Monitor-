@@ -126,16 +126,14 @@ abstract final class ParentMessage {
 
   /// Opens WhatsApp with the number and message filled in; the teacher
   /// still presses send.
-  static Uri whatsapp(String mobile, String text) => Uri.https(
-    'wa.me',
-    '/$mobile',
-    {'text': text},
-  );
+  static Uri whatsapp(String mobile, String text) =>
+      Uri.https('wa.me', '/$mobile', {'text': text});
 
   static Uri email(String to, String subject, String body) => Uri(
     scheme: 'mailto',
     path: to.trim(),
-    query: 'subject=${Uri.encodeComponent(subject)}'
+    query:
+        'subject=${Uri.encodeComponent(subject)}'
         '&body=${Uri.encodeComponent(body)}',
   );
 }

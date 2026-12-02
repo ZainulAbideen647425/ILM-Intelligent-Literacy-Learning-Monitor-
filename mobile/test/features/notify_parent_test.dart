@@ -211,7 +211,10 @@ void main() {
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('parent-name')), 'Mrs Khan');
-      await tester.enterText(find.byKey(const Key('parent-mobile')), '0300-1234567');
+      await tester.enterText(
+        find.byKey(const Key('parent-mobile')),
+        '0300-1234567',
+      );
       await tapKey(tester, 'may-contact');
       final message = tester
           .widget<TextField>(find.byKey(const Key('parent-message')))

@@ -44,17 +44,17 @@ Future<void> pumpIlmScreen(
   AppSession? session,
 }) async {
   final app = MaterialApp(
-      locale: locale,
-      supportedLocales: AppStrings.supportedLocales,
-      localizationsDelegates: const [
-        AppStrings.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      theme: AppTheme.light(locale: locale),
-      home: screen,
-    );
+    locale: locale,
+    supportedLocales: AppStrings.supportedLocales,
+    localizationsDelegates: const [
+      AppStrings.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    theme: AppTheme.light(locale: locale),
+    home: screen,
+  );
   await tester.pumpWidget(
     session == null ? app : SessionScope(session: session, child: app),
   );
