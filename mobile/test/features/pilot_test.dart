@@ -177,6 +177,8 @@ void main() {
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.text('For Noor Fatima'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('consent-listen')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('consent-listen')));
     await tester.pump();
     expect(speaker.spoken.single, startsWith('ILM is a short reading'));

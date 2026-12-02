@@ -242,9 +242,6 @@ class AppStrings {
           'Uploading starts when the school server is connected. Until then, sessions stay safe and encrypted on this phone.',
       'syncCounts': '{w} writing, {r} recordings',
       'syncEarlier': '{n} earlier sessions are also saved on this phone.',
-      'tourBanner': 'New here? Take the 1-minute tour.',
-      'tourOpen': 'Start tour',
-      'tourDismiss': 'Close',
       'tourSkip': 'Skip',
       'tourDone': 'Got it',
       'tour1Title': 'Pick a child',
@@ -611,9 +608,6 @@ class AppStrings {
           'اسکول سرور جڑنے پر اپ لوڈ شروع ہوگا۔ تب تک سیشن اس فون پر محفوظ اور خفیہ رہیں گے۔',
       'syncCounts': '{w} لکھائی، {r} ریکارڈنگ',
       'syncEarlier': '{n} پرانے سیشن بھی اس فون پر محفوظ ہیں۔',
-      'tourBanner': 'نئے ہیں؟ 1 منٹ کا تعارف دیکھیں۔',
-      'tourOpen': 'تعارف شروع کریں',
-      'tourDismiss': 'بند کریں',
       'tourSkip': 'چھوڑیں',
       'tourDone': 'سمجھ گیا',
       'tour1Title': 'بچہ منتخب کریں',
@@ -966,9 +960,6 @@ class AppStrings {
   String get syncServerNote => text('syncServerNote');
   String syncCounts(int w, int r) => text('syncCounts', {'w': w, 'r': r});
   String syncEarlier(int n) => text('syncEarlier', {'n': n});
-  String get tourBanner => text('tourBanner');
-  String get tourOpen => text('tourOpen');
-  String get tourDismiss => text('tourDismiss');
   String get tourSkip => text('tourSkip');
   String get tourDone => text('tourDone');
   String get tour1Title => text('tour1Title');

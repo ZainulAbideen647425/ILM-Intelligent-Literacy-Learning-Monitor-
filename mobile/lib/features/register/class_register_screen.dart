@@ -143,13 +143,9 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     if (mounted) setState(() => _tourSeen = seen);
   }
 
-  Future<void> _closeTour() async {
-    setState(() => _tourSeen = true);
-    await SessionScope.read(context).profiles.markTourSeen();
-  }
-
   Future<void> _openTour() async {
-    unawaited(_closeTour());
+    setState(() => _tourSeen = true);
+    unawaited(SessionScope.read(context).profiles.markTourSeen());
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const TourScreen()));
@@ -198,7 +194,9 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
                   room: room,
                   onToggleLanguage: widget.onToggleLanguage,
                   ownClass: _roster?.classById(room.id) != null,
-                  onTools: () => showToolsSheet(context, controller),
+                  onTools: () =>
+                      showToolsSheet(context, controller, onTour: _openTour),
+                  newTour: _tourSeen == false,
                 ),
                 Expanded(
                   child: room.total == 0
@@ -207,9 +205,6 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
                           controller: controller,
                           onStart: _start,
                           onOpenResult: _openResult,
-                          showTour: _tourSeen == false,
-                          onTour: _openTour,
-                          onCloseTour: _closeTour,
                         ),
                 ),
               ],
@@ -234,7 +229,11 @@ class _Header extends StatelessWidget {
     this.onToggleLanguage,
     this.ownClass = false,
     this.onTools,
+    this.newTour = false,
   });
+
+  /// The tour was not taken yet: a dot on Tools.
+  final bool newTour;
 
   final ClassRoom room;
   final VoidCallback? onToggleLanguage;
@@ -346,6 +345,7 @@ class _Header extends StatelessWidget {
                               key: const Key('tools'),
                               icon: Icons.handyman_rounded,
                               label: s.tools,
+                              badge: newTour,
                               onPressed: onTools ?? () {},
                             ),
                             if (ownClass)
@@ -434,17 +434,11 @@ class _Body extends StatelessWidget {
     required this.controller,
     required this.onStart,
     required this.onOpenResult,
-    this.showTour = false,
-    this.onTour,
-    this.onCloseTour,
   });
 
   final RegisterController controller;
   final ValueChanged<Child> onStart;
   final ValueChanged<Child> onOpenResult;
-  final bool showTour;
-  final VoidCallback? onTour;
-  final VoidCallback? onCloseTour;
 
   @override
   Widget build(BuildContext context) {
@@ -455,18 +449,6 @@ class _Body extends StatelessWidget {
     final next = room.nextChild;
     return CustomScrollView(
       slivers: [
-        if (showTour)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              IlmSpace.lg,
-              IlmSpace.lg,
-              IlmSpace.lg,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: _TourBanner(onOpen: onTour, onClose: onCloseTour),
-            ),
-          ),
         if (teacher != null && next != null)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -609,59 +591,6 @@ class _StartBar extends StatelessWidget {
   }
 }
 
-/// "New here? Take the 1-minute tour." Shown until opened or closed.
-class _TourBanner extends StatelessWidget {
-  const _TourBanner({this.onOpen, this.onClose});
-
-  final VoidCallback? onOpen;
-  final VoidCallback? onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppStrings.of(context);
-    return Container(
-      key: const Key('tour-banner'),
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        IlmSpace.md,
-        IlmSpace.xs,
-        IlmSpace.xs,
-        IlmSpace.xs,
-      ),
-      decoration: BoxDecoration(
-        color: IlmColors.lavender,
-        borderRadius: BorderRadius.circular(IlmRadius.lg),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.school_rounded, color: IlmColors.aubergine),
-          const SizedBox(width: IlmSpace.sm),
-          Expanded(
-            child: Text(
-              s.tourBanner,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-          TextButton(
-            key: const Key('tour-open'),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              foregroundColor: IlmColors.aubergine,
-            ),
-            onPressed: onOpen,
-            child: Text(s.tourOpen),
-          ),
-          IconButton(
-            key: const Key('tour-close'),
-            tooltip: s.tourDismiss,
-            icon: const Icon(Icons.close_rounded),
-            onPressed: onClose,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Jugnu's tip bubble at the top of the register.
 class _JugnuTip extends StatelessWidget {
   const _JugnuTip({required this.text});
@@ -751,11 +680,15 @@ class _HeaderAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.badge = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
+
+  /// A small marigold dot: something new to look at.
+  final bool badge;
 
   @override
   Widget build(BuildContext context) {
@@ -767,7 +700,13 @@ class _HeaderAction extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.padded,
         padding: const EdgeInsets.symmetric(horizontal: IlmSpace.sm),
       ),
-      icon: Icon(icon, size: 20),
+      icon: Badge(
+        key: badge ? const Key('tools-badge') : null,
+        isLabelVisible: badge,
+        smallSize: 10,
+        backgroundColor: IlmColors.marigold,
+        child: Icon(icon, size: 20),
+      ),
       label: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge!.copyWith(

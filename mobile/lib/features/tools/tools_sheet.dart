@@ -12,8 +12,9 @@ import 'tour_screen.dart';
 /// and the tour.
 Future<void> showToolsSheet(
   BuildContext context,
-  RegisterController controller,
-) {
+  RegisterController controller, {
+  VoidCallback? onTour,
+}) {
   final s = AppStrings.of(context);
   void open(Widget screen) {
     Navigator.of(context).pop();
@@ -65,7 +66,12 @@ Future<void> showToolsSheet(
               leading: Icon(icon, color: IlmColors.aubergine),
               title: Text(title),
               subtitle: Text(subtitle),
-              onTap: () => open(screen),
+              onTap: key == 'tool-tour' && onTour != null
+                  ? () {
+                      Navigator.of(context).pop();
+                      onTour();
+                    }
+                  : () => open(screen),
             ),
           const SizedBox(height: IlmSpace.md),
         ],

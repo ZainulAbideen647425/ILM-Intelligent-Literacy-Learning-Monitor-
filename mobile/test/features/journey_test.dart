@@ -768,14 +768,19 @@ void main() {
       expect(find.byType(ClassRegisterScreen), findsOneWidget);
     });
 
-    testWidgets('TOUR-01 the tour banner shows once and can be closed', (
+    testWidgets('TOUR-01 a dot on Tools until the tour is opened', (
       tester,
     ) async {
       await toRegister(tester);
-      expect(find.byKey(const Key('tour-banner')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('tour-close')));
+      expect(find.byKey(const Key('tools-badge')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tools')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('tour-banner')), findsNothing);
+      await tester.tap(find.byKey(const Key('tool-tour')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tour-skip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tools-badge')), findsNothing);
       expect(await session.profiles.tourSeen(), isTrue);
     });
 
