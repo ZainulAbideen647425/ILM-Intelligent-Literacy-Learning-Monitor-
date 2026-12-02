@@ -90,10 +90,10 @@ void main() {
     ];
     for (final (task, script) in order) {
       expect(currentPrompt(tester).kind, PromptKind.reading);
-      expect((currentPrompt(tester).task, currentPrompt(tester).script), (
-        task,
-        script,
-      ));
+      expect(
+        (currentPrompt(tester).task, currentPrompt(tester).script),
+        (task, script),
+      );
       await tester.ensureVisible(find.byKey(const Key('start-recording')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('start-recording')));

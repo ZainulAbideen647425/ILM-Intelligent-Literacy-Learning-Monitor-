@@ -68,7 +68,8 @@ class ScreeningPrompt {
 
   /// Real words of a word list (the made-up ones follow).
   List<String> get realItems => items.take(items.length - madeUpCount).toList();
-  List<String> get madeUpItems => items.skip(items.length - madeUpCount).toList();
+  List<String> get madeUpItems =>
+      items.skip(items.length - madeUpCount).toList();
 }
 
 ScreeningPrompt _dictUr(String id, String word, {bool madeUp = false}) =>
@@ -169,7 +170,16 @@ abstract final class PromptBank {
   ];
 
   static final List<ScreeningPrompt> englishDictation = [
-    for (final w in ['cat', 'sun', 'bed', 'fish', 'hand', 'stop', 'frog', 'milk'])
+    for (final w in [
+      'cat',
+      'sun',
+      'bed',
+      'fish',
+      'hand',
+      'stop',
+      'frog',
+      'milk',
+    ])
       _dictEn(w),
   ];
 
@@ -365,7 +375,12 @@ class PromptPlanner {
     final rng = Random(_stableHash('$childId#$attempt'));
     final dictation = [
       ..._draw(PromptBank.urduDictation, realWordsPerScript, rng, avoid),
-      ..._draw(PromptBank.urduDictationMadeUp, madeUpWordsPerScript, rng, avoid),
+      ..._draw(
+        PromptBank.urduDictationMadeUp,
+        madeUpWordsPerScript,
+        rng,
+        avoid,
+      ),
       ..._draw(PromptBank.englishDictation, realWordsPerScript, rng, avoid),
       ..._draw(
         PromptBank.englishDictationMadeUp,

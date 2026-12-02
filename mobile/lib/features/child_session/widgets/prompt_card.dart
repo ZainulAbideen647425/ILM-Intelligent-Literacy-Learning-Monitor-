@@ -121,7 +121,10 @@ class _DictationWordState extends State<_DictationWord> {
       children: [
         Row(
           children: [
-            const Icon(Icons.record_voice_over_rounded, color: IlmColors.peacock),
+            const Icon(
+              Icons.record_voice_over_rounded,
+              color: IlmColors.peacock,
+            ),
             const SizedBox(width: IlmSpace.sm),
             Expanded(
               child: Text(s.teacherSayWord, style: theme.textTheme.bodyMedium),
@@ -150,7 +153,9 @@ class _DictationWordState extends State<_DictationWord> {
                     vertical: IlmSpace.sm,
                   ),
                   decoration: BoxDecoration(
-                    color: _showing ? IlmColors.lavenderDeep : IlmColors.lavender,
+                    color: _showing
+                        ? IlmColors.lavenderDeep
+                        : IlmColors.lavender,
                     borderRadius: BorderRadius.circular(IlmRadius.pill),
                   ),
                   child: Row(

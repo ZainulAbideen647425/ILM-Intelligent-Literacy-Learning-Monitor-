@@ -57,33 +57,44 @@ void main() {
       expect(find.text(w), findsOneWidget, reason: w);
     }
     final label = tester.getTopLeft(find.byKey(const Key('made-up-words'))).dy;
-    expect(tester.getTopLeft(find.text(list.realItems.first)).dy, lessThan(label));
+    expect(
+      tester.getTopLeft(find.text(list.realItems.first)).dy,
+      lessThan(label),
+    );
     expect(
       tester.getTopLeft(find.text(list.madeUpItems.first)).dy,
       greaterThan(label),
     );
   });
 
-  testWidgets('BAT-08 rapid naming shows a 20-circle grid with a spoken label', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    final grid = PromptBank.ranGrids.first;
-    await pumpCard(tester, grid);
-    expect(find.text('Say the colours, as fast as you can'), findsOneWidget);
-    final circles = find.descendant(
-      of: find.byKey(const Key('ran-grid')),
-      matching: find.byType(Container),
-    );
-    expect(circles, findsNWidgets(20));
-    expect(find.bySemanticsLabel(RegExp(r'^red, blue, green')), findsOneWidget);
-    handle.dispose();
-  });
+  testWidgets(
+    'BAT-08 rapid naming shows a 20-circle grid with a spoken label',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      final grid = PromptBank.ranGrids.first;
+      await pumpCard(tester, grid);
+      expect(find.text('Say the colours, as fast as you can'), findsOneWidget);
+      final circles = find.descendant(
+        of: find.byKey(const Key('ran-grid')),
+        matching: find.byType(Container),
+      );
+      expect(circles, findsNWidgets(20));
+      expect(
+        find.bySemanticsLabel(RegExp(r'^red, blue, green')),
+        findsOneWidget,
+      );
+      handle.dispose();
+    },
+  );
 
   testWidgets('letter sounds and Urdu lists render right to left', (
     tester,
   ) async {
-    await pumpCard(tester, PromptBank.urduLetterSets.first, locale: const Locale('ur'));
+    await pumpCard(
+      tester,
+      PromptBank.urduLetterSets.first,
+      locale: const Locale('ur'),
+    );
     expect(find.text('ہر حرف کی آواز بولیں'), findsOneWidget);
     for (final l in PromptBank.urduLetterSets.first.items) {
       expect(find.text(l), findsOneWidget);

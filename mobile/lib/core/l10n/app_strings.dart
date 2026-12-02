@@ -164,7 +164,8 @@ class AppStrings {
           'Find a quiet corner. Hold the phone close and read out loud.',
       'quietReady': "I'm in a quiet place",
       'listenAndWrite': 'Listen and write',
-      'teacherSayWord': 'Teacher: hold the button to see the word, then say it twice.',
+      'teacherSayWord':
+          'Teacher: hold the button to see the word, then say it twice.',
       'holdToSeeWord': 'Hold to see the word',
       'madeUpWord': 'Made-up word',
       'sayLetterSounds': 'Say the sound of each letter',
@@ -387,7 +388,8 @@ class AppStrings {
           'خاموش جگہ ڈھونڈیں۔ فون قریب رکھیں اور اونچی آواز میں پڑھیں۔',
       'quietReady': 'میں خاموش جگہ پر ہوں',
       'listenAndWrite': 'سنیں اور لکھیں',
-      'teacherSayWord': 'استاد: لفظ دیکھنے کے لیے بٹن دبائے رکھیں، پھر اسے دو بار بولیں۔',
+      'teacherSayWord':
+          'استاد: لفظ دیکھنے کے لیے بٹن دبائے رکھیں، پھر اسے دو بار بولیں۔',
       'holdToSeeWord': 'لفظ دیکھنے کے لیے دبائے رکھیں',
       'madeUpWord': 'فرضی لفظ',
       'sayLetterSounds': 'ہر حرف کی آواز بولیں',

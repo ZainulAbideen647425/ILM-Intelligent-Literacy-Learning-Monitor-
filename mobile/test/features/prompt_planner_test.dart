@@ -223,7 +223,10 @@ void main() {
 
   test('BAT-04 made-up words are not also used as real words', () {
     final real = {
-      for (final p in [...PromptBank.urduDictation, ...PromptBank.englishDictation])
+      for (final p in [
+        ...PromptBank.urduDictation,
+        ...PromptBank.englishDictation,
+      ])
         p.text,
       for (final l in [
         ...PromptBank.urduWordLists,
