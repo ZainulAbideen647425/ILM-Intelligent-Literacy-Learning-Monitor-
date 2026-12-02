@@ -310,7 +310,12 @@ class _HearButton extends StatelessWidget {
                   color: IlmColors.aubergine,
                 ),
                 const SizedBox(width: IlmSpace.sm),
-                Text(s.hearWord, style: Theme.of(context).textTheme.titleLarge),
+                Flexible(
+                  child: Text(
+                    s.hearWord,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
               ],
             ),
           ),
