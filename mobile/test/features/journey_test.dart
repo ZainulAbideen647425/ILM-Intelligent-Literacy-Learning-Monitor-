@@ -54,16 +54,23 @@ void main() {
   Future<void> startNext(WidgetTester tester) async {
     await tester.tap(find.byKey(const Key('start-next')));
     await tester.pumpAndSettle();
-    if (find.byKey(const Key('checklist')).evaluate().isEmpty) return;
-    for (final q in ChecklistQuestion.values) {
-      final answer = q == ChecklistQuestion.understandsSpeech ? 'yes' : 'no';
-      final key = find.byKey(Key('check-${q.wire}-$answer'));
-      await tester.ensureVisible(key);
+    if (find.byKey(const Key('checklist')).evaluate().isNotEmpty) {
+      for (final q in ChecklistQuestion.values) {
+        final answer = q == ChecklistQuestion.understandsSpeech ? 'yes' : 'no';
+        final key = find.byKey(Key('check-${q.wire}-$answer'));
+        await tester.ensureVisible(key);
+        await tester.pumpAndSettle();
+        await tester.tap(key);
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const Key('checklist-continue')));
       await tester.pumpAndSettle();
-      await tester.tap(key);
-      await tester.pump();
     }
-    await tester.tap(find.byKey(const Key('checklist-continue')));
+    // Room check before every sitting.
+    expect(find.byKey(const Key('room-check')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('room-check-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('room-continue')));
     await tester.pumpAndSettle();
   }
 
@@ -130,6 +137,12 @@ void main() {
       (PromptTask.passage, Script.latin),
     ];
     for (final (task, script) in order) {
+      // "Stretch time!" before the letter sounds.
+      if (find.byKey(const Key('break')).evaluate().isNotEmpty) {
+        expect(task, PromptTask.letterSounds);
+        await tester.tap(find.byKey(const Key('break-done')));
+        await tester.pumpAndSettle();
+      }
       expect(currentPrompt(tester).kind, PromptKind.reading);
       expect(
         (currentPrompt(tester).task, currentPrompt(tester).script),
@@ -453,6 +466,8 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await answerItems(tester);
     }
+    await tester.tap(find.byKey(const Key('break-done')));
+    await tester.pumpAndSettle();
     expect(find.text('Say the sound of each letter'), findsOneWidget);
     await tester.tap(find.byKey(const Key('start-recording')));
     await tester.pumpAndSettle();
@@ -657,6 +672,125 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('7 sessions safe on this phone'), findsOneWidget);
       expect(find.bySemanticsLabel('Jugnu taking a short nap'), findsOneWidget);
+    });
+  });
+
+  group('Pilot features', () {
+    testWidgets('PAUSE-01 pause keeps finished steps; continue resumes there', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      await startNext(tester);
+      await beginTasks(tester);
+      // Two dictation words, then the bell rings.
+      for (var i = 0; i < 2; i++) {
+        await tester.drag(
+          find.byKey(const Key('writing-canvas')),
+          const Offset(60, 40),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('done')));
+        await tester.pumpAndSettle();
+      }
+      final plan = planIds('c05');
+      expect(currentPrompt(tester).id, plan[2]);
+      await tester.tap(find.byKey(const Key('teacher-exit')));
+      await tester.pumpAndSettle();
+      await typePin(tester, '1234');
+      expect(find.byKey(const Key('exit-choice')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('exit-pause')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChildSessionScreen), findsNothing);
+      expect(find.text('Continue with Noor'), findsOneWidget);
+      expect(find.text('7 saved offline'), findsOneWidget);
+
+      // Later: same plan, from the third word, no practice.
+      await startNext(tester);
+      expect(find.byKey(const Key('resume-note')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('begin')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('practice')), findsNothing);
+      expect(currentPrompt(tester).id, plan[2]);
+      for (var i = 2; i < PromptPlanner.dictationCount; i++) {
+        await tester.drag(
+          find.byKey(const Key('writing-canvas')),
+          const Offset(60, 40),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('done')));
+        await tester.pumpAndSettle();
+      }
+      await passQuietReminder(tester);
+      await recordAll(tester);
+      await tester.tap(find.byKey(const Key('celebrate-continue')));
+      await tester.pumpAndSettle();
+      expect(find.text('8 saved offline'), findsOneWidget);
+    });
+
+    testWidgets('TOOLS-01 tools open phone check, overview, uploads, tour', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      Future<void> openTool(String key) async {
+        await tester.tap(find.byKey(const Key('tools')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+
+      await openTool('tool-overview');
+      expect(find.byKey(const Key('class-overview')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('ov-follow-up-count'))).data,
+        '2',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('ov-consent-count'))).data,
+        '1',
+      );
+      await tester.tap(find.byKey(const Key('overview-back')));
+      await tester.pumpAndSettle();
+
+      await openTool('tool-sync');
+      expect(find.text('7 sessions saved on this phone'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sync-back')));
+      await tester.pumpAndSettle();
+
+      await openTool('tool-tour');
+      expect(find.text('Pick a child'), findsOneWidget);
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byKey(const Key('tour-next')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Read the result'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tour-next')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ClassRegisterScreen), findsOneWidget);
+    });
+
+    testWidgets('TOUR-01 the tour banner shows once and can be closed', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      expect(find.byKey(const Key('tour-banner')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tour-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour-banner')), findsNothing);
+      expect(await session.profiles.tourSeen(), isTrue);
+    });
+
+    testWidgets('ROOM-01 the room level travels with the session', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      await startNext(tester);
+      await completeSession(tester);
+      await tester.tap(find.byKey(const Key('tools')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tool-sync')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sync-c05')), findsOneWidget);
+      expect(find.textContaining('room -15 dB'), findsOneWidget);
     });
   });
 }

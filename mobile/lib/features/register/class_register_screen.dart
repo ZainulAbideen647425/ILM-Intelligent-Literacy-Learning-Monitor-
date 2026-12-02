@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
@@ -20,6 +22,9 @@ import '../child_session/prompts.dart';
 import '../result/result_screen.dart';
 import '../roster/class_picker.dart';
 import '../roster/manage_students_screen.dart';
+import '../tools/room_check_screen.dart';
+import '../tools/tools_sheet.dart';
+import '../tools/tour_screen.dart';
 import 'register_controller.dart';
 
 /// Screen 1 of the Direction B design: the class register.
@@ -52,6 +57,10 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
             ..load(),
     );
     _roster ??= session.roster..addListener(_rosterChanged);
+    if (!_tourLoaded) {
+      _tourLoaded = true;
+      _loadTour();
+    }
   }
 
   /// Students added, edited or removed: reload the class on screen.
@@ -81,21 +90,69 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
       if (!mounted || answers == null) return;
       controller.setChecklist(child.id, answers);
     }
-    final prompts = const PromptPlanner().planFor(
-      child.id,
-      attempt: controller.attemptFor(child),
-      avoid: controller.lastPromptIds,
+    // The room is checked before every sitting (and saved with it).
+    final room = await Navigator.of(context).push<RoomCheck>(
+      MaterialPageRoute(builder: (_) => RoomCheckScreen(student: child)),
     );
-    final capture = await Navigator.of(context).push<SessionCapture>(
+    if (!mounted || room == null) return;
+    controller.setRoomNoise(child.id, room.averageDb);
+    final paused = controller.pausedOf(child.id);
+    final List<ScreeningPrompt> prompts;
+    if (paused != null) {
+      final byId = {for (final p in PromptBank.all) p.id: p};
+      prompts = [for (final id in paused.promptIds) byId[id]!];
+    } else {
+      prompts = const PromptPlanner().planFor(
+        child.id,
+        attempt: controller.attemptFor(child),
+        avoid: controller.lastPromptIds,
+        grade: controller.classRoom?.grade,
+      );
+    }
+    final outcome = await Navigator.of(context).push<Object>(
       MaterialPageRoute(
-        builder: (_) => ChildSessionScreen(student: child, prompts: prompts),
+        builder: (_) => ChildSessionScreen(
+          student: child,
+          prompts: prompts,
+          resume: paused,
+        ),
       ),
     );
-    if (!mounted || capture == null) return;
+    if (!mounted) return;
+    if (outcome is SessionProgress) {
+      controller.pause(outcome);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.of(context).sessionPaused)),
+      );
+      return;
+    }
+    if (outcome is! SessionCapture) return;
+    final capture = outcome;
     _controller!.completeSession(child.id, capture: capture);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppStrings.of(context).sessionSaved)),
     );
+  }
+
+  /// Null until read from the phone; false shows the tour banner.
+  bool? _tourSeen;
+  bool _tourLoaded = false;
+
+  Future<void> _loadTour() async {
+    final seen = await SessionScope.read(context).profiles.tourSeen();
+    if (mounted) setState(() => _tourSeen = seen);
+  }
+
+  Future<void> _closeTour() async {
+    setState(() => _tourSeen = true);
+    await SessionScope.read(context).profiles.markTourSeen();
+  }
+
+  Future<void> _openTour() async {
+    unawaited(_closeTour());
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const TourScreen()));
   }
 
   Future<void> _openResult(Child child) async {
@@ -141,6 +198,7 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
                   room: room,
                   onToggleLanguage: widget.onToggleLanguage,
                   ownClass: _roster?.classById(room.id) != null,
+                  onTools: () => showToolsSheet(context, controller),
                 ),
                 Expanded(
                   child: room.total == 0
@@ -149,6 +207,9 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
                           controller: controller,
                           onStart: _start,
                           onOpenResult: _openResult,
+                          showTour: _tourSeen == false,
+                          onTour: _openTour,
+                          onCloseTour: _closeTour,
                         ),
                 ),
               ],
@@ -156,7 +217,11 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
           ),
           bottomNavigationBar: room.total == 0
               ? null
-              : _StartBar(room: room, onStart: _start),
+              : _StartBar(
+                  room: room,
+                  onStart: _start,
+                  paused: controller.paused.keys.toSet(),
+                ),
         );
       },
     );
@@ -168,10 +233,12 @@ class _Header extends StatelessWidget {
     required this.room,
     this.onToggleLanguage,
     this.ownClass = false,
+    this.onTools,
   });
 
   final ClassRoom room;
   final VoidCallback? onToggleLanguage;
+  final VoidCallback? onTools;
 
   /// A class the teacher added (students can be managed).
   final bool ownClass;
@@ -275,6 +342,12 @@ class _Header extends StatelessWidget {
                               label: s.switchClass,
                               onPressed: () => showClassPicker(context),
                             ),
+                            _HeaderAction(
+                              key: const Key('tools'),
+                              icon: Icons.handyman_rounded,
+                              label: s.tools,
+                              onPressed: onTools ?? () {},
+                            ),
                             if (ownClass)
                               _HeaderAction(
                                 key: const Key('manage-students'),
@@ -361,11 +434,17 @@ class _Body extends StatelessWidget {
     required this.controller,
     required this.onStart,
     required this.onOpenResult,
+    this.showTour = false,
+    this.onTour,
+    this.onCloseTour,
   });
 
   final RegisterController controller;
   final ValueChanged<Child> onStart;
   final ValueChanged<Child> onOpenResult;
+  final bool showTour;
+  final VoidCallback? onTour;
+  final VoidCallback? onCloseTour;
 
   @override
   Widget build(BuildContext context) {
@@ -376,6 +455,18 @@ class _Body extends StatelessWidget {
     final next = room.nextChild;
     return CustomScrollView(
       slivers: [
+        if (showTour)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              IlmSpace.lg,
+              IlmSpace.lg,
+              IlmSpace.lg,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _TourBanner(onOpen: onTour, onClose: onCloseTour),
+            ),
+          ),
         if (teacher != null && next != null)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -462,10 +553,17 @@ class _Body extends StatelessWidget {
 }
 
 class _StartBar extends StatelessWidget {
-  const _StartBar({required this.room, required this.onStart});
+  const _StartBar({
+    required this.room,
+    required this.onStart,
+    this.paused = const {},
+  });
 
   final ClassRoom room;
   final ValueChanged<Child> onStart;
+
+  /// Children whose session is paused ("Continue with Noor").
+  final Set<String> paused;
 
   @override
   Widget build(BuildContext context) {
@@ -498,12 +596,67 @@ class _StartBar extends StatelessWidget {
               )
             : IlmButton(
                 key: const Key('start-next'),
-                label: '${s.startWith} ${next.firstName}',
+                label: paused.contains(next.id)
+                    ? s.continueWith(next.firstName)
+                    : '${s.startWith} ${next.firstName}',
                 icon: Directionality.of(context) == TextDirection.rtl
                     ? Icons.arrow_back
                     : Icons.arrow_forward,
                 onPressed: () => onStart(next),
               ),
+      ),
+    );
+  }
+}
+
+/// "New here? Take the 1-minute tour." Shown until opened or closed.
+class _TourBanner extends StatelessWidget {
+  const _TourBanner({this.onOpen, this.onClose});
+
+  final VoidCallback? onOpen;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Container(
+      key: const Key('tour-banner'),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        IlmSpace.md,
+        IlmSpace.xs,
+        IlmSpace.xs,
+        IlmSpace.xs,
+      ),
+      decoration: BoxDecoration(
+        color: IlmColors.lavender,
+        borderRadius: BorderRadius.circular(IlmRadius.lg),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.school_rounded, color: IlmColors.aubergine),
+          const SizedBox(width: IlmSpace.sm),
+          Expanded(
+            child: Text(
+              s.tourBanner,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          TextButton(
+            key: const Key('tour-open'),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: IlmColors.aubergine,
+            ),
+            onPressed: onOpen,
+            child: Text(s.tourOpen),
+          ),
+          IconButton(
+            key: const Key('tour-close'),
+            tooltip: s.tourDismiss,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: onClose,
+          ),
+        ],
       ),
     );
   }

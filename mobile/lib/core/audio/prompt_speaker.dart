@@ -1,29 +1,68 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// Says screening words and questions out loud, so the teacher does not
 /// have to, and so only the child's voice is recorded: the microphone is
 /// off while the phone speaks and turns on when it has finished.
 ///
-/// Production uses the phone's text-to-speech ([DeviceSpeaker]); tests use
-/// a fake. Before the pilot, recordings by one native speaker should
-/// replace text-to-speech for made-up words, so every child hears exactly
-/// the same sounds (docs/content/prompt-bank.md).
+/// Production uses [DeviceSpeaker]: a recorded clip by a native speaker
+/// when the app has one (`assets/audio/<clip>.mp3`), otherwise the phone's
+/// text-to-speech. Tests use a fake.
 abstract interface class PromptSpeaker {
-  /// Speaks [text] and completes when speech has finished.
-  Future<void> speak(String text, {required bool urdu});
+  /// Speaks [text] and completes when speech has finished. [clip] names a
+  /// recording to prefer (for example `nwr-ur-1-3`).
+  Future<void> speak(String text, {required bool urdu, String? clip});
+
+  /// Whether the phone has a text-to-speech voice for the language.
+  Future<bool> hasVoice({required bool urdu});
 
   Future<void> stop();
 }
 
+/// Asset path for a clip id (`w-ur-ghar` → `assets/audio/w-ur-ghar.mp3`).
+String clipAsset(String clip) => 'assets/audio/$clip.mp3';
+
 class DeviceSpeaker implements PromptSpeaker {
-  DeviceSpeaker([FlutterTts? tts]) : _tts = tts ?? FlutterTts();
+  DeviceSpeaker({FlutterTts? tts, AssetBundle? bundle})
+    : _tts = tts ?? FlutterTts(),
+      _bundle = bundle ?? rootBundle;
 
   final FlutterTts _tts;
+  final AssetBundle _bundle;
+  AudioPlayer? _player;
+  Set<String>? _clips;
   bool? _ready;
   bool? _urdu;
 
+  Future<Set<String>> _availableClips() async {
+    if (_clips != null) return _clips!;
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
+      _clips = manifest
+          .listAssets()
+          .where((a) => a.startsWith('assets/audio/'))
+          .toSet();
+    } catch (_) {
+      _clips = {};
+    }
+    return _clips!;
+  }
+
   @override
-  Future<void> speak(String text, {required bool urdu}) async {
+  Future<void> speak(String text, {required bool urdu, String? clip}) async {
+    if (clip != null && (await _availableClips()).contains(clipAsset(clip))) {
+      try {
+        final player = _player ??= AudioPlayer();
+        final done = player.onPlayerComplete.first;
+        // AssetSource paths are relative to assets/.
+        await player.play(AssetSource('audio/$clip.mp3'));
+        await done.timeout(const Duration(seconds: 15));
+        return;
+      } catch (_) {
+        // Fall back to the phone's voice.
+      }
+    }
     try {
       if (_ready == null) {
         await _tts.awaitSpeakCompletion(true);
@@ -46,9 +85,20 @@ class DeviceSpeaker implements PromptSpeaker {
   }
 
   @override
+  Future<bool> hasVoice({required bool urdu}) async {
+    try {
+      for (final language in urdu ? ['ur-PK', 'ur'] : ['en-US', 'en-GB']) {
+        if (await _tts.isLanguageAvailable(language) == true) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  @override
   Future<void> stop() async {
     try {
       await _tts.stop();
+      await _player?.stop();
     } catch (_) {}
   }
 }

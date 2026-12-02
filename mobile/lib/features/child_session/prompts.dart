@@ -491,21 +491,28 @@ class PromptPlanner {
       2 * (realWordsPerScript + madeUpWordsPerScript);
   static const int stepCount = dictationCount + 11;
 
+  /// Steps for a grade: Grade 1 writes one real and one made-up word per
+  /// language (4) and reads no passages; Grades 2–5 get the full battery.
+  static int stepsFor(int? grade) => grade == 1 ? 13 : stepCount;
+
   List<ScreeningPrompt> planFor(
     String childId, {
     int attempt = 0,
     Set<String> avoid = const {},
+    int? grade,
   }) {
+    final firstGrade = grade == 1;
+    final real = firstGrade ? 1 : realWordsPerScript;
     final rng = Random(_stableHash('$childId#$attempt'));
     final dictation = [
-      ..._draw(PromptBank.urduDictation, realWordsPerScript, rng, avoid),
+      ..._draw(PromptBank.urduDictation, real, rng, avoid),
       ..._draw(
         PromptBank.urduDictationMadeUp,
         madeUpWordsPerScript,
         rng,
         avoid,
       ),
-      ..._draw(PromptBank.englishDictation, realWordsPerScript, rng, avoid),
+      ..._draw(PromptBank.englishDictation, real, rng, avoid),
       ..._draw(
         PromptBank.englishDictationMadeUp,
         madeUpWordsPerScript,
@@ -529,8 +536,10 @@ class PromptPlanner {
       next(PromptBank.ranGrids, 0),
       next(PromptBank.urduWordLists, 5),
       next(PromptBank.englishWordLists, 7),
-      _rotate(PromptBank.urduPassages, base + attempt, avoid),
-      _rotate(PromptBank.englishPassages, (base ~/ 7) + 3 + attempt, avoid),
+      if (!firstGrade) ...[
+        _rotate(PromptBank.urduPassages, base + attempt, avoid),
+        _rotate(PromptBank.englishPassages, (base ~/ 7) + 3 + attempt, avoid),
+      ],
     ];
   }
 

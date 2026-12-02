@@ -1,0 +1,77 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n/app_strings.dart';
+import '../../core/theme/tokens.g.dart';
+import '../register/register_controller.dart';
+import 'class_overview_screen.dart';
+import 'phone_check_screen.dart';
+import 'sync_status_screen.dart';
+import 'tour_screen.dart';
+
+/// Teacher tools from the register: phone check, class overview, uploads
+/// and the tour.
+Future<void> showToolsSheet(
+  BuildContext context,
+  RegisterController controller,
+) {
+  final s = AppStrings.of(context);
+  void open(Widget screen) {
+    Navigator.of(context).pop();
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: IlmColors.cream,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        key: const Key('tools-sheet'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (key, icon, title, subtitle, screen) in [
+            (
+              'tool-phone-check',
+              Icons.phonelink_setup_rounded,
+              s.toolPhoneCheck,
+              s.toolPhoneCheckSub,
+              const PhoneCheckScreen() as Widget,
+            ),
+            (
+              'tool-overview',
+              Icons.groups_rounded,
+              s.toolOverview,
+              s.toolOverviewSub,
+              ClassOverviewScreen(controller: controller),
+            ),
+            (
+              'tool-sync',
+              Icons.cloud_queue_rounded,
+              s.toolSync,
+              s.toolSyncSub,
+              SyncStatusScreen(controller: controller),
+            ),
+            (
+              'tool-tour',
+              Icons.school_rounded,
+              s.toolTour,
+              s.toolTourSub,
+              const TourScreen(),
+            ),
+          ])
+            ListTile(
+              key: Key(key),
+              minTileHeight: 56,
+              leading: Icon(icon, color: IlmColors.aubergine),
+              title: Text(title),
+              subtitle: Text(subtitle),
+              onTap: () => open(screen),
+            ),
+          const SizedBox(height: IlmSpace.md),
+        ],
+      ),
+    ),
+  );
+}

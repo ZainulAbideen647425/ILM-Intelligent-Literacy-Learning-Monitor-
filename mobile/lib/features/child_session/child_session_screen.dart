@@ -36,17 +36,22 @@ class ChildSessionScreen extends StatefulWidget {
     super.key,
     required this.student,
     required this.prompts,
+    this.resume,
   });
 
   final Child student;
   final List<ScreeningPrompt> prompts;
+
+  /// A paused session to continue: finished steps are kept and the child
+  /// starts again at [SessionProgress.step] (no practice).
+  final SessionProgress? resume;
 
   @override
   State<ChildSessionScreen> createState() => _ChildSessionScreenState();
 }
 
 class _ChildSessionScreenState extends State<ChildSessionScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final _writing = WritingController();
 
   /// Practice canvas before the real tasks. Never saved.
@@ -57,7 +62,20 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     vsync: this,
     duration: const Duration(milliseconds: 1600),
   );
-  final _samples = <WritingSample>[];
+  /// 20-second stretch break before letter sounds (a visual countdown; the
+  /// child continues whenever ready).
+  late final AnimationController _breakClock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 20),
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  bool _onBreak = false;
+
+  late final _samples = <WritingSample>[...?widget.resume?.writing];
+
+  /// Recordings kept from before a pause.
+  late final _restored = <ReadingSample>[...?widget.resume?.readings];
+  late final int _resumedAt = widget.resume?.step ?? 0;
   final _canvasKey = GlobalKey();
 
   /// One recorder per reading passage, so each passage keeps its own audio.
@@ -65,13 +83,14 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
 
   /// Sound games and repeat after me: the phone asks one item at a time.
   final _items = <String, ItemTaskController>{};
-  late final DateTime _startedAt = DateTime.now();
+  late final DateTime _startedAt =
+      widget.resume?.startedAt ?? DateTime.now();
 
   bool _begun = false;
   bool _practising = false;
   bool _quietReminder = false;
   bool _celebrating = false;
-  int _step = 0;
+  late int _step = widget.resume?.step ?? 0;
 
   ScreeningPrompt get _prompt => widget.prompts[_step];
 
@@ -87,11 +106,12 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
   /// Dictation: the phone says the word (microphone is not in use).
   void _sayWord() => SessionScope.read(
     context,
-  ).speaker.speak(_prompt.text, urdu: _prompt.isUrdu);
+  ).speaker.speak(_prompt.text, urdu: _prompt.isUrdu, clip: _prompt.id);
 
   @override
   void dispose() {
     _cheer.dispose();
+    _breakClock.dispose();
     _practice.dispose();
     _writing.dispose();
     for (final reader in _readers.values) {
@@ -103,11 +123,35 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     super.dispose();
   }
 
-  /// Start → practice step ("Draw a circle with me!").
-  void _begin() => setState(() {
-    _begun = true;
-    _practising = true;
-  });
+  /// Start → practice step ("Draw a circle with me!"). A resumed session
+  /// skips the practice and goes back to the step where it paused.
+  void _begin() {
+    if (widget.resume != null) {
+      setState(() {
+        _begun = true;
+        _quietReminder = _prompt.kind == PromptKind.reading;
+      });
+      if (!_quietReminder) _enterStep();
+      return;
+    }
+    setState(() {
+      _begun = true;
+      _practising = true;
+    });
+  }
+
+  /// The break comes before the letter sounds, after the four listening
+  /// tasks.
+  bool _isBreakPoint(int step) =>
+      step > 0 &&
+      widget.prompts[step].task == PromptTask.letterSounds &&
+      widget.prompts[step - 1].task != PromptTask.letterSounds;
+
+  void _endBreak() {
+    _breakClock.stop();
+    setState(() => _onBreak = false);
+    _enterStep();
+  }
 
   /// Practice done → the first real task.
   void _endPractice() {
@@ -168,6 +212,11 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
         setState(() => _quietReminder = true);
         return;
       }
+      if (_isBreakPoint(_step)) {
+        setState(() => _onBreak = true);
+        _breakClock.forward(from: 0);
+        return;
+      }
       _enterStep();
       return;
     }
@@ -183,6 +232,31 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     }
   }
 
+  /// Recordings of spoken steps finished in this sitting, before [end].
+  List<ReadingSample> _readingsBefore(int end) => [
+    ..._restored,
+    for (final prompt in widget.prompts.sublist(_resumedAt, end).where(
+      (p) => p.kind == PromptKind.reading,
+    ))
+      if (_items[prompt.id] case final task?) ...[
+        if (task.isFinished)
+          for (final MapEntry(key: i, value: path) in task.answers.entries)
+            if (path != null)
+              ReadingSample(promptId: prompt.id, audioPath: path, item: i + 1),
+      ] else if (_readers[prompt.id]?.audioPath case final path?)
+        ReadingSample(promptId: prompt.id, audioPath: path),
+  ];
+
+  /// Finished steps so far, for "Pause and continue later".
+  SessionProgress _progress() => SessionProgress(
+    childId: widget.student.id,
+    promptIds: [for (final p in widget.prompts) p.id],
+    step: _step,
+    startedAt: _startedAt,
+    writing: List.of(_samples),
+    readings: _readingsBefore(_step),
+  );
+
   /// Leaves the celebration and hands the finished session back.
   void _finish() {
     Navigator.of(context).pop(
@@ -190,21 +264,7 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
         childId: widget.student.id,
         startedAt: _startedAt,
         writing: List.of(_samples),
-        readings: [
-          for (final prompt in widget.prompts.where(
-            (p) => p.kind == PromptKind.reading,
-          ))
-            if (_items[prompt.id] case final task?) ...[
-              for (final MapEntry(key: i, value: path) in task.answers.entries)
-                if (path != null)
-                  ReadingSample(
-                    promptId: prompt.id,
-                    audioPath: path,
-                    item: i + 1,
-                  ),
-            ] else if (_readers[prompt.id]?.audioPath case final path?)
-              ReadingSample(promptId: prompt.id, audioPath: path),
-        ],
+        readings: _readingsBefore(widget.prompts.length),
       ),
     );
   }
@@ -214,12 +274,19 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     // A one-at-a-time task starts again from its first item.
     await _itemTask?.restart();
     if (!mounted) return;
-    final exit = await showDialog<bool>(
+    final exit = await showDialog<_ExitChoice>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const _TeacherExitDialog(),
+      builder: (_) => _TeacherExitDialog(canPause: _begun),
     );
-    if (exit == true && mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    switch (exit) {
+      case _ExitChoice.pause:
+        Navigator.of(context).pop(_progress());
+      case _ExitChoice.discard:
+        Navigator.of(context).pop();
+      case null:
+    }
   }
 
   @override
@@ -248,6 +315,8 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
                       ? _handOver(context)
                       : _practising
                       ? _practiceView(context)
+                      : _onBreak
+                      ? _breakView(context)
                       : _quietReminder
                       ? _quietView(context)
                       : Stack(
@@ -317,6 +386,17 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
+        if (widget.resume != null) ...[
+          const SizedBox(height: IlmSpace.sm),
+          Text(
+            s.resumeNote(widget.student.firstName),
+            key: const Key('resume-note'),
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge!.copyWith(color: IlmColors.peacock),
+          ),
+        ],
         if (SessionScope.of(context).teacher case final teacher?) ...[
           const SizedBox(height: IlmSpace.sm),
           Text(
@@ -441,6 +521,65 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     );
   }
 
+  /// "Stretch time!": Jugnu cheers, a 20-second ring runs down, and the
+  /// child continues whenever ready.
+  Widget _breakView(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      key: const Key('break'),
+      children: [
+        _topBar(context),
+        const Spacer(),
+        SizedBox.square(
+          dimension: 220,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: ExcludeSemantics(
+                  child: AnimatedBuilder(
+                    animation: _breakClock,
+                    builder: (context, _) => CircularProgressIndicator(
+                      value: 1 - _breakClock.value,
+                      strokeWidth: 8,
+                      backgroundColor: IlmColors.sand,
+                      color: IlmColors.marigold,
+                    ),
+                  ),
+                ),
+              ),
+              Jugnu(
+                pose: JugnuPose.cheer,
+                size: 150,
+                glow: 0.8,
+                semanticLabel: s.mascotCheer,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: IlmSpace.lg),
+        Text(
+          s.breakTitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineMedium,
+        ),
+        const SizedBox(height: IlmSpace.sm),
+        Text(
+          s.breakBody,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge,
+        ),
+        const Spacer(),
+        IlmButton(
+          key: const Key('break-done'),
+          label: s.breakReady,
+          onPressed: _endBreak,
+        ),
+      ],
+    );
+  }
+
   Widget _quietView(BuildContext context) {
     final s = AppStrings.of(context);
     final theme = Theme.of(context);
@@ -559,8 +698,13 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
   }
 }
 
+enum _ExitChoice { pause, discard }
+
 class _TeacherExitDialog extends StatefulWidget {
-  const _TeacherExitDialog();
+  const _TeacherExitDialog({required this.canPause});
+
+  /// Pausing makes sense once the child has started.
+  final bool canPause;
 
   @override
   State<_TeacherExitDialog> createState() => _TeacherExitDialogState();
@@ -569,6 +713,7 @@ class _TeacherExitDialog extends StatefulWidget {
 class _TeacherExitDialogState extends State<_TeacherExitDialog> {
   final _pad = GlobalKey<PinPadState>();
   String? _message;
+  bool _verified = false;
 
   Future<void> _check(String pin) async {
     final ok = await verifyPinWithFeedback(
@@ -579,7 +724,11 @@ class _TeacherExitDialogState extends State<_TeacherExitDialog> {
     );
     if (!mounted) return;
     if (ok) {
-      Navigator.of(context).pop(true);
+      if (widget.canPause) {
+        setState(() => _verified = true);
+      } else {
+        Navigator.of(context).pop(_ExitChoice.discard);
+      }
     } else {
       _pad.currentState?.clear();
     }
@@ -595,17 +744,40 @@ class _TeacherExitDialogState extends State<_TeacherExitDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PinEntry(
-              padKey: _pad,
-              title: s.exitChildMode,
-              message: _message,
-              messageIsError: true,
-              onCompleted: _check,
-            ),
+            if (_verified) ...[
+              Text(
+                s.pauseOrStop,
+                key: const Key('exit-choice'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: IlmSpace.md),
+              IlmButton(
+                key: const Key('exit-pause'),
+                label: s.pauseLater,
+                icon: Icons.pause_rounded,
+                onPressed: () => Navigator.of(context).pop(_ExitChoice.pause),
+              ),
+              const SizedBox(height: IlmSpace.sm),
+              IlmButton(
+                key: const Key('exit-discard'),
+                label: s.stopNoSave,
+                variant: IlmButtonVariant.secondary,
+                onPressed: () =>
+                    Navigator.of(context).pop(_ExitChoice.discard),
+              ),
+            ] else
+              PinEntry(
+                padKey: _pad,
+                title: s.exitChildMode,
+                message: _message,
+                messageIsError: true,
+                onCompleted: _check,
+              ),
             const SizedBox(height: IlmSpace.md),
             TextButton(
               key: const Key('cancel-exit'),
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(context).pop(),
               child: Text(s.cancel),
             ),
           ],
