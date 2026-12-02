@@ -149,7 +149,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(IlmApp(session: session));
       await tester.pumpAndSettle();
-      final middle = 1080 / 2.75 / 2;
+      const middle = 1080 / 2.75 / 2;
       for (final finder in [
         find.byKey(const Key('teacher-chip')),
         find.byKey(const Key('pin-jugnu')),
