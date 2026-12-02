@@ -181,7 +181,8 @@ class AppStrings {
       'spelling': 'Spelling',
       'sessionPaused': 'Paused. Continue later from the same step.',
       'breakTitle': 'Stretch time!',
-      'breakBody': 'Stand up, stretch your arms up high, and take a deep breath.',
+      'breakBody':
+          'Stand up, stretch your arms up high, and take a deep breath.',
       'breakReady': 'I\'m ready!',
       'pauseOrStop': 'Pause or stop?',
       'pauseLater': 'Pause and continue later',
@@ -189,7 +190,8 @@ class AppStrings {
       'resumeNote': '{name} will continue from where they stopped.',
       'continueWith': 'Continue with {name}',
       'roomCheckTitle': 'Check the room',
-      'roomCheckBody': 'Before {name} starts: keep quiet for 3 seconds while the phone listens.',
+      'roomCheckBody':
+          'Before {name} starts: keep quiet for 3 seconds while the phone listens.',
       'roomCheckButton': 'Check the room',
       'roomCheckAgain': 'Check again',
       'roomChecking': 'Listening to the room…',
@@ -208,14 +210,16 @@ class AppStrings {
       'toolTour': 'How ILM works',
       'toolTourSub': 'A 1-minute tour',
       'phoneCheckTitle': 'Phone check',
-      'phoneCheckIntro': 'Do this once on each phone before screening, with the headset plugged in if you use one.',
+      'phoneCheckIntro':
+          'Do this once on each phone before screening, with the headset plugged in if you use one.',
       'voiceEnglish': 'English voice',
       'voiceUrdu': 'Urdu voice',
       'microphone': 'Microphone',
       'testButton': 'Test',
       'heardIt': 'I heard it',
       'notHeard': 'Not heard',
-      'noVoiceHelp': 'No voice for this language on this phone. Open Settings, Text-to-speech, Google, Install voice data, and add it. Until then, the teacher can say the words.',
+      'noVoiceHelp':
+          'No voice for this language on this phone. Open Settings, Text-to-speech, Google, Install voice data, and add it. Until then, the teacher can say the words.',
       'checkPassed': 'Works',
       'checkFailed': 'Not working',
       'micSay': 'Tap Test and say "Assalam-o-Alaikum" in a normal voice.',
@@ -234,7 +238,8 @@ class AppStrings {
       'syncTitle': 'Saved and uploads',
       'syncWaiting': '{n} sessions saved on this phone',
       'syncNone': 'Nothing waiting. Everything is uploaded.',
-      'syncServerNote': 'Uploading starts when the school server is connected. Until then, sessions stay safe and encrypted on this phone.',
+      'syncServerNote':
+          'Uploading starts when the school server is connected. Until then, sessions stay safe and encrypted on this phone.',
       'syncCounts': '{w} writing, {r} recordings',
       'syncEarlier': '{n} earlier sessions are also saved on this phone.',
       'tourBanner': 'New here? Take the 1-minute tour.',
@@ -243,16 +248,21 @@ class AppStrings {
       'tourSkip': 'Skip',
       'tourDone': 'Got it',
       'tour1Title': 'Pick a child',
-      'tour1Body': 'Tap Start with… The first time, answer six quick questions about the child.',
+      'tour1Body':
+          'Tap Start with… The first time, answer six quick questions about the child.',
       'tour2Title': 'Check the room',
-      'tour2Body': 'The phone listens for 3 seconds. Find a quiet corner; a wired headset helps.',
+      'tour2Body':
+          'The phone listens for 3 seconds. Find a quiet corner; a wired headset helps.',
       'tour3Title': 'Hand over the phone',
-      'tour3Body': 'The phone says the words and the child answers. Help only if needed. Your PIN pauses or stops.',
+      'tour3Body':
+          'The phone says the words and the child answers. Help only if needed. Your PIN pauses or stops.',
       'tour4Title': 'Read the result',
-      'tour4Body': 'It is a screening, not a diagnosis. Screen again after 6 to 8 weeks; refer when the sign lasts.',
+      'tour4Body':
+          'It is a screening, not a diagnosis. Screen again after 6 to 8 weeks; refer when the sign lasts.',
       'consentTitle': 'Parent consent',
       'consentFor': 'For {name}',
-      'consentText': 'ILM is a short reading and writing activity on a phone. It helps teachers notice children who may need extra help with reading. It is not a medical test. Your child will write a few words and say some sounds and words out loud, and this is recorded. Recordings are kept private and used only for this screening and, with names removed, to improve it. Taking part is your choice. You can say no or stop at any time, and your child\'s schooling will not change.',
+      'consentText':
+          'ILM is a short reading and writing activity on a phone. It helps teachers notice children who may need extra help with reading. It is not a medical test. Your child will write a few words and say some sounds and words out loud, and this is recorded. Recordings are kept private and used only for this screening and, with names removed, to improve it. Taking part is your choice. You can say no or stop at any time, and your child\'s schooling will not change.',
       'consentListen': 'Listen',
       'consentParentName': 'Parent or guardian name',
       'consentRelation': 'Relation to the child',
@@ -540,7 +550,8 @@ class AppStrings {
       'spelling': 'ہجے',
       'sessionPaused': 'روک دیا گیا۔ بعد میں اسی مرحلے سے جاری رکھیں۔',
       'breakTitle': 'تھوڑا آرام!',
-      'breakBody': 'کھڑے ہو جائیں، بازو اوپر کر کے انگڑائی لیں، اور گہری سانس لیں۔',
+      'breakBody':
+          'کھڑے ہو جائیں، بازو اوپر کر کے انگڑائی لیں، اور گہری سانس لیں۔',
       'breakReady': 'میں تیار ہوں!',
       'pauseOrStop': 'روکیں یا ختم کریں؟',
       'pauseLater': 'روکیں اور بعد میں جاری رکھیں',
@@ -548,7 +559,8 @@ class AppStrings {
       'resumeNote': '{name} وہیں سے جاری رکھے گا جہاں رکا تھا۔',
       'continueWith': '{name} کے ساتھ جاری رکھیں',
       'roomCheckTitle': 'کمرہ چیک کریں',
-      'roomCheckBody': '{name} کے شروع کرنے سے پہلے: 3 سیکنڈ خاموش رہیں، فون سن رہا ہے۔',
+      'roomCheckBody':
+          '{name} کے شروع کرنے سے پہلے: 3 سیکنڈ خاموش رہیں، فون سن رہا ہے۔',
       'roomCheckButton': 'کمرہ چیک کریں',
       'roomCheckAgain': 'دوبارہ چیک کریں',
       'roomChecking': 'کمرے کی آواز سن رہے ہیں…',
@@ -567,14 +579,16 @@ class AppStrings {
       'toolTour': 'علم کیسے کام کرتا ہے',
       'toolTourSub': '1 منٹ کا تعارف',
       'phoneCheckTitle': 'فون چیک',
-      'phoneCheckIntro': 'اسکریننگ سے پہلے ہر فون پر ایک بار کریں، اگر ہیڈسیٹ استعمال کرتے ہیں تو اسے لگا کر۔',
+      'phoneCheckIntro':
+          'اسکریننگ سے پہلے ہر فون پر ایک بار کریں، اگر ہیڈسیٹ استعمال کرتے ہیں تو اسے لگا کر۔',
       'voiceEnglish': 'انگریزی آواز',
       'voiceUrdu': 'اردو آواز',
       'microphone': 'مائیکروفون',
       'testButton': 'آزمائیں',
       'heardIt': 'سن لیا',
       'notHeard': 'نہیں سنا',
-      'noVoiceHelp': 'اس فون پر اس زبان کی آواز نہیں ہے۔ سیٹنگز، ٹیکسٹ ٹو اسپیچ، گوگل، وائس ڈیٹا انسٹال کریں میں جا کر شامل کریں۔ تب تک استاد الفاظ بول سکتے ہیں۔',
+      'noVoiceHelp':
+          'اس فون پر اس زبان کی آواز نہیں ہے۔ سیٹنگز، ٹیکسٹ ٹو اسپیچ، گوگل، وائس ڈیٹا انسٹال کریں میں جا کر شامل کریں۔ تب تک استاد الفاظ بول سکتے ہیں۔',
       'checkPassed': 'ٹھیک ہے',
       'checkFailed': 'کام نہیں کر رہا',
       'micSay': 'آزمائیں دبائیں اور عام آواز میں "السلام علیکم" کہیں۔',
@@ -593,7 +607,8 @@ class AppStrings {
       'syncTitle': 'محفوظ اور اپ لوڈ',
       'syncWaiting': 'اس فون پر {n} سیشن محفوظ ہیں',
       'syncNone': 'کچھ باقی نہیں۔ سب اپ لوڈ ہو چکا۔',
-      'syncServerNote': 'اسکول سرور جڑنے پر اپ لوڈ شروع ہوگا۔ تب تک سیشن اس فون پر محفوظ اور خفیہ رہیں گے۔',
+      'syncServerNote':
+          'اسکول سرور جڑنے پر اپ لوڈ شروع ہوگا۔ تب تک سیشن اس فون پر محفوظ اور خفیہ رہیں گے۔',
       'syncCounts': '{w} لکھائی، {r} ریکارڈنگ',
       'syncEarlier': '{n} پرانے سیشن بھی اس فون پر محفوظ ہیں۔',
       'tourBanner': 'نئے ہیں؟ 1 منٹ کا تعارف دیکھیں۔',
@@ -602,16 +617,21 @@ class AppStrings {
       'tourSkip': 'چھوڑیں',
       'tourDone': 'سمجھ گیا',
       'tour1Title': 'بچہ منتخب کریں',
-      'tour1Body': 'شروع کریں… دبائیں۔ پہلی بار بچے کے بارے میں چھ مختصر سوالوں کے جواب دیں۔',
+      'tour1Body':
+          'شروع کریں… دبائیں۔ پہلی بار بچے کے بارے میں چھ مختصر سوالوں کے جواب دیں۔',
       'tour2Title': 'کمرہ چیک کریں',
-      'tour2Body': 'فون 3 سیکنڈ سنتا ہے۔ خاموش کونا ڈھونڈیں؛ تار والا ہیڈسیٹ مدد کرتا ہے۔',
+      'tour2Body':
+          'فون 3 سیکنڈ سنتا ہے۔ خاموش کونا ڈھونڈیں؛ تار والا ہیڈسیٹ مدد کرتا ہے۔',
       'tour3Title': 'فون بچے کو دیں',
-      'tour3Body': 'فون الفاظ بولتا ہے اور بچہ جواب دیتا ہے۔ ضرورت ہو تو ہی مدد کریں۔ آپ کا پن روکتا یا ختم کرتا ہے۔',
+      'tour3Body':
+          'فون الفاظ بولتا ہے اور بچہ جواب دیتا ہے۔ ضرورت ہو تو ہی مدد کریں۔ آپ کا پن روکتا یا ختم کرتا ہے۔',
       'tour4Title': 'نتیجہ پڑھیں',
-      'tour4Body': 'یہ اسکریننگ ہے، تشخیص نہیں۔ 6 سے 8 ہفتے بعد دوبارہ اسکرین کریں؛ علامت برقرار رہے تو ریفر کریں۔',
+      'tour4Body':
+          'یہ اسکریننگ ہے، تشخیص نہیں۔ 6 سے 8 ہفتے بعد دوبارہ اسکرین کریں؛ علامت برقرار رہے تو ریفر کریں۔',
       'consentTitle': 'والدین کی اجازت',
       'consentFor': '{name} کے لیے',
-      'consentText': 'علم فون پر پڑھنے اور لکھنے کی ایک مختصر سرگرمی ہے۔ یہ اساتذہ کو ان بچوں کو پہچاننے میں مدد دیتی ہے جنہیں پڑھنے میں اضافی مدد کی ضرورت ہو سکتی ہے۔ یہ طبی ٹیسٹ نہیں ہے۔ آپ کا بچہ چند الفاظ لکھے گا اور کچھ آوازیں اور الفاظ بلند آواز سے بولے گا، جو ریکارڈ ہوں گے۔ ریکارڈنگ خفیہ رکھی جائیں گی اور صرف اس اسکریننگ کے لیے، اور نام ہٹا کر اسے بہتر بنانے کے لیے استعمال ہوں گی۔ شرکت آپ کی مرضی ہے۔ آپ کسی بھی وقت انکار کر سکتے ہیں یا روک سکتے ہیں، اور آپ کے بچے کی تعلیم پر کوئی اثر نہیں پڑے گا۔',
+      'consentText':
+          'علم فون پر پڑھنے اور لکھنے کی ایک مختصر سرگرمی ہے۔ یہ اساتذہ کو ان بچوں کو پہچاننے میں مدد دیتی ہے جنہیں پڑھنے میں اضافی مدد کی ضرورت ہو سکتی ہے۔ یہ طبی ٹیسٹ نہیں ہے۔ آپ کا بچہ چند الفاظ لکھے گا اور کچھ آوازیں اور الفاظ بلند آواز سے بولے گا، جو ریکارڈ ہوں گے۔ ریکارڈنگ خفیہ رکھی جائیں گی اور صرف اس اسکریننگ کے لیے، اور نام ہٹا کر اسے بہتر بنانے کے لیے استعمال ہوں گی۔ شرکت آپ کی مرضی ہے۔ آپ کسی بھی وقت انکار کر سکتے ہیں یا روک سکتے ہیں، اور آپ کے بچے کی تعلیم پر کوئی اثر نہیں پڑے گا۔',
       'consentListen': 'سنیں',
       'consentParentName': 'والدین یا سرپرست کا نام',
       'consentRelation': 'بچے سے رشتہ',
@@ -970,7 +990,8 @@ class AppStrings {
   String get relGuardian => text('relGuardian');
   String get consentAgree => text('consentAgree');
   String get consentSave => text('consentSave');
-  String consentGiven(String name, String date) => text('consentGiven', {'name': name, 'date': date});
+  String consentGiven(String name, String date) =>
+      text('consentGiven', {'name': name, 'date': date});
   String get consentOpen => text('consentOpen');
   String get hearWord => text('hearWord');
   String get listenAndAnswer => text('listenAndAnswer');

@@ -17,9 +17,7 @@ Future<void> showToolsSheet(
   final s = AppStrings.of(context);
   void open(Widget screen) {
     Navigator.of(context).pop();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   return showModalBottomSheet<void>(

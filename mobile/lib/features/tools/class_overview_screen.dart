@@ -33,17 +33,26 @@ class ClassOverviewScreen extends StatelessWidget {
             (
               'screened',
               s.ovScreened,
-              [for (final c in kids) if (c.signal != Signal.notYet) c],
+              [
+                for (final c in kids)
+                  if (c.signal != Signal.notYet) c,
+              ],
             ),
             (
               'waiting',
               s.ovWaiting,
-              [for (final c in kids) if (c.hasPendingSession) c],
+              [
+                for (final c in kids)
+                  if (c.hasPendingSession) c,
+              ],
             ),
             (
               'paused',
               s.ovPaused,
-              [for (final c in kids) if (controller.pausedOf(c.id) != null) c],
+              [
+                for (final c in kids)
+                  if (controller.pausedOf(c.id) != null) c,
+              ],
             ),
             (
               'not-yet',
@@ -56,22 +65,34 @@ class ClassOverviewScreen extends StatelessWidget {
             (
               'consent',
               s.ovNeedsConsent,
-              [for (final c in kids) if (!c.hasConsent) c],
+              [
+                for (final c in kids)
+                  if (!c.hasConsent) c,
+              ],
             ),
             (
               'follow-up',
               s.ovFollowUp,
-              [for (final c in kids) if (c.signal == Signal.followUp) c],
+              [
+                for (final c in kids)
+                  if (c.signal == Signal.followUp) c,
+              ],
             ),
             (
               'watch',
               s.ovWatch,
-              [for (final c in kids) if (c.signal == Signal.watch) c],
+              [
+                for (final c in kids)
+                  if (c.signal == Signal.watch) c,
+              ],
             ),
             (
               'rescreen',
               s.ovRescreen,
-              [for (final c in kids) if (controller.isRescreenPlanned(c.id)) c],
+              [
+                for (final c in kids)
+                  if (controller.isRescreenPlanned(c.id)) c,
+              ],
             ),
           ];
           return ListView(

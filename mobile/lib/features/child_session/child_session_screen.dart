@@ -62,6 +62,7 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     vsync: this,
     duration: const Duration(milliseconds: 1600),
   );
+
   /// 20-second stretch break before letter sounds (a visual countdown; the
   /// child continues whenever ready).
   late final AnimationController _breakClock = AnimationController(
@@ -83,8 +84,7 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
 
   /// Sound games and repeat after me: the phone asks one item at a time.
   final _items = <String, ItemTaskController>{};
-  late final DateTime _startedAt =
-      widget.resume?.startedAt ?? DateTime.now();
+  late final DateTime _startedAt = widget.resume?.startedAt ?? DateTime.now();
 
   bool _begun = false;
   bool _practising = false;
@@ -235,9 +235,10 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
   /// Recordings of spoken steps finished in this sitting, before [end].
   List<ReadingSample> _readingsBefore(int end) => [
     ..._restored,
-    for (final prompt in widget.prompts.sublist(_resumedAt, end).where(
-      (p) => p.kind == PromptKind.reading,
-    ))
+    for (final prompt
+        in widget.prompts
+            .sublist(_resumedAt, end)
+            .where((p) => p.kind == PromptKind.reading))
       if (_items[prompt.id] case final task?) ...[
         if (task.isFinished)
           for (final MapEntry(key: i, value: path) in task.answers.entries)
@@ -763,8 +764,7 @@ class _TeacherExitDialogState extends State<_TeacherExitDialog> {
                 key: const Key('exit-discard'),
                 label: s.stopNoSave,
                 variant: IlmButtonVariant.secondary,
-                onPressed: () =>
-                    Navigator.of(context).pop(_ExitChoice.discard),
+                onPressed: () => Navigator.of(context).pop(_ExitChoice.discard),
               ),
             ] else
               PinEntry(

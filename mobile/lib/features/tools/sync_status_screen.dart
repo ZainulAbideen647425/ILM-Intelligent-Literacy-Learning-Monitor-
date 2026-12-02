@@ -31,10 +31,7 @@ class SyncStatusScreen extends StatelessWidget {
           final queue = controller.pendingUploads;
           final earlier = room.savedOfflineCount - queue.length;
           String nameOf(String id) => room.children
-              .firstWhere(
-                (c) => c.id == id,
-                orElse: () => room.children.first,
-              )
+              .firstWhere((c) => c.id == id, orElse: () => room.children.first)
               .displayName;
           return ListView(
             key: const Key('sync-status'),

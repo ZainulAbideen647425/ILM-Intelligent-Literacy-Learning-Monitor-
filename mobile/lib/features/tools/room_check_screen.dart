@@ -62,34 +62,37 @@ class _RoomCheckScreenState extends State<RoomCheckScreen> {
                   state == NoiseState.quiet ||
                   state == NoiseState.noisy ||
                   state == NoiseState.permissionDenied;
-              final (String message, Color colour, JugnuPose pose) =
-                  switch (state) {
-                    NoiseState.idle => (
-                      s.roomCheckBody(widget.student.firstName),
-                      IlmColors.aubergine,
-                      JugnuPose.quiet,
-                    ),
-                    NoiseState.measuring => (
-                      s.roomChecking,
-                      IlmColors.peacock,
-                      JugnuPose.ear,
-                    ),
-                    NoiseState.quiet => (
-                      s.roomQuiet,
-                      IlmColors.peacock,
-                      JugnuPose.thumbs,
-                    ),
-                    NoiseState.noisy => (
-                      s.roomNoisy,
-                      IlmColors.rose,
-                      JugnuPose.ear,
-                    ),
-                    NoiseState.permissionDenied => (
-                      s.micDenied,
-                      IlmColors.rose,
-                      JugnuPose.ear,
-                    ),
-                  };
+              final (
+                String message,
+                Color colour,
+                JugnuPose pose,
+              ) = switch (state) {
+                NoiseState.idle => (
+                  s.roomCheckBody(widget.student.firstName),
+                  IlmColors.aubergine,
+                  JugnuPose.quiet,
+                ),
+                NoiseState.measuring => (
+                  s.roomChecking,
+                  IlmColors.peacock,
+                  JugnuPose.ear,
+                ),
+                NoiseState.quiet => (
+                  s.roomQuiet,
+                  IlmColors.peacock,
+                  JugnuPose.thumbs,
+                ),
+                NoiseState.noisy => (
+                  s.roomNoisy,
+                  IlmColors.rose,
+                  JugnuPose.ear,
+                ),
+                NoiseState.permissionDenied => (
+                  s.micDenied,
+                  IlmColors.rose,
+                  JugnuPose.ear,
+                ),
+              };
               return Column(
                 key: const Key('room-check'),
                 children: [

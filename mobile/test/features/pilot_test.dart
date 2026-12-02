@@ -39,24 +39,27 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  test('NOISE-01 power average: quiet room passes, a talking class does not', () async {
-    final quiet = NoiseMeter(
-      FakeAudioCapture(levelsToEmit: const [-55, -50, -52]),
-      duration: const Duration(milliseconds: 10),
-    );
-    await quiet.measure();
-    expect(quiet.state, NoiseState.quiet);
-    expect(quiet.averageDb, closeTo(-52, 1.5));
-    quiet.dispose();
+  test(
+    'NOISE-01 power average: quiet room passes, a talking class does not',
+    () async {
+      final quiet = NoiseMeter(
+        FakeAudioCapture(levelsToEmit: const [-55, -50, -52]),
+        duration: const Duration(milliseconds: 10),
+      );
+      await quiet.measure();
+      expect(quiet.state, NoiseState.quiet);
+      expect(quiet.averageDb, closeTo(-52, 1.5));
+      quiet.dispose();
 
-    final loud = NoiseMeter(
-      FakeAudioCapture(levelsToEmit: const [-55, -25, -50]),
-      duration: const Duration(milliseconds: 10),
-    );
-    await loud.measure();
-    expect(loud.state, NoiseState.noisy, reason: 'one loud moment counts');
-    loud.dispose();
-  });
+      final loud = NoiseMeter(
+        FakeAudioCapture(levelsToEmit: const [-55, -25, -50]),
+        duration: const Duration(milliseconds: 10),
+      );
+      await loud.measure();
+      expect(loud.state, NoiseState.noisy, reason: 'one loud moment counts');
+      loud.dispose();
+    },
+  );
 
   testWidgets('ROOM-02 a quiet room says ready; Continue returns the level', (
     tester,
@@ -69,8 +72,8 @@ void main() {
         builder: (context) => Scaffold(
           body: TextButton(
             key: const Key('open'),
-            onPressed: () async => result = await Navigator.of(context)
-                .push<RoomCheck>(
+            onPressed: () async =>
+                result = await Navigator.of(context).push<RoomCheck>(
                   MaterialPageRoute(
                     builder: (_) =>
                         RoomCheckScreen(student: room.children.first),
@@ -158,8 +161,8 @@ void main() {
         builder: (context) => Scaffold(
           body: TextButton(
             key: const Key('open'),
-            onPressed: () async => record = await Navigator.of(context)
-                .push<ConsentRecord>(
+            onPressed: () async =>
+                record = await Navigator.of(context).push<ConsentRecord>(
                   MaterialPageRoute(
                     builder: (_) =>
                         const ConsentFormScreen(childName: 'Noor Fatima'),

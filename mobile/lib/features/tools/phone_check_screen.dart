@@ -23,7 +23,10 @@ class _PhoneCheckScreenState extends State<PhoneCheckScreen> {
   static const _sampleEn = 'Hello! This is ILM.';
   static const _sampleUr = 'السلام علیکم! یہ علم ہے۔';
 
-  final _voice = <bool, _Result>{true: _Result.untested, false: _Result.untested};
+  final _voice = <bool, _Result>{
+    true: _Result.untested,
+    false: _Result.untested,
+  };
   final _voiceMissing = <bool, bool>{true: false, false: false};
   final _asking = <bool>{};
   late final NoiseMeter _mic = NoiseMeter(
