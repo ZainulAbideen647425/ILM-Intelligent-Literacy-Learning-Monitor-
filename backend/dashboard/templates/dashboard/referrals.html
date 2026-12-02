@@ -9,7 +9,7 @@
   <table class="table">
     <caption>Children on the referral list, longest waiting first</caption>
     <thead>
-      <tr><th scope="col">Child</th><th scope="col">Class</th><th scope="col">Waiting</th><th scope="col">Status</th></tr>
+      <tr><th scope="col">Child</th><th scope="col">Class</th><th scope="col">Waiting</th><th scope="col">Status</th><th scope="col">Parent</th></tr>
     </thead>
     <tbody>
       {% for row in rows %}
@@ -29,9 +29,13 @@
             <button type="submit" class="button button--small">Save</button>
           </form>
         </td>
+        <td>
+          <a class="button button--small" href="{% url 'dashboard:notify_parent' row.child.id %}" data-testid="notify-{{ row.child.id }}">Notify<span class="visually-hidden"> the parent of {{ row.child.name }}</span></a>
+          {% if row.notice %}<span class="notice">Notified {{ row.notice.on }} · {{ row.notice.channel }}</span>{% endif %}
+        </td>
       </tr>
       {% empty %}
-      <tr><td colspan="4">No children are on the referral list.</td></tr>
+      <tr><td colspan="5">No children are on the referral list.</td></tr>
       {% endfor %}
     </tbody>
   </table>

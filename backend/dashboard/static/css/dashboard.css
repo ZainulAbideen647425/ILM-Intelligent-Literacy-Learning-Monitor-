@@ -156,3 +156,16 @@ select { font: inherit; min-height: 40px; padding: 0 var(--ilm-space-sm); border
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Notify parent */
+.notify { display: grid; gap: var(--ilm-space-md); max-width: 720px; }
+.notify label { display: block; font-weight: 700; margin-bottom: var(--ilm-space-xs); }
+.notify input[type="text"], .notify input[type="tel"], .notify input[type="email"], .notify select, .notify textarea { font: inherit; width: 100%; box-sizing: border-box; min-height: 44px; padding: var(--ilm-space-sm) var(--ilm-space-md); border: 1px solid var(--ilm-color-ink-muted); border-radius: var(--ilm-radius-sm); background: var(--ilm-color-white); color: var(--ilm-color-aubergine); }
+.notify textarea { line-height: 1.6; }
+.notify .check { display: flex; align-items: flex-start; gap: var(--ilm-space-sm); }
+.notify .check input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; }
+.notify .check label { margin: 0; }
+.notify__actions { display: flex; flex-wrap: wrap; gap: var(--ilm-space-sm); }
+.field-error { color: var(--ilm-color-rose); font-weight: 700; margin: 0; }
+.hint { color: var(--ilm-color-ink-muted); }
+.notice { display: block; color: var(--ilm-color-ink-muted); font-size: 0.875rem; margin-top: var(--ilm-space-xs); }

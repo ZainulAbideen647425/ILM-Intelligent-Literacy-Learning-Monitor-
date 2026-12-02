@@ -83,3 +83,16 @@ def test_f5_e2e_07_layout_fits_laptop_and_tablet(signed_in, live_server, width):
     page.goto(f"{live_server.url}/")
     overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     assert overflow <= 0, f"horizontal overflow of {overflow}px at {width}px"
+
+
+def test_f7_e2e_01_notify_parent_page_meets_wcag_22_aa(signed_in, live_server):
+    page = signed_in
+    page.goto(f"{live_server.url}/referrals/")
+    page.locator("[data-testid^=notify-]").first.click()
+    page.wait_for_url("**/notify/")
+    assert page.get_by_role("heading", name="Notify parent").is_visible()
+    assert_no_axe_violations(page)
+    # Without consent nothing is sent and the error is announced.
+    page.get_by_role("button", name="Send on WhatsApp").click()
+    assert page.get_by_role("alert").is_visible()
+    assert_no_axe_violations(page)

@@ -10,11 +10,13 @@ from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseRedirect
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_GET, require_POST
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import services
+from . import parents, services
+from .forms import NotifyParentForm
 from .pdf import referral_pdf
 
 ADMIN_GROUP = "school_admin"
@@ -55,12 +57,24 @@ def overview(request):
     return render(request, "dashboard/overview.html", ctx)
 
 
+CHANNEL_LABELS = {"whatsapp": "WhatsApp", "email": "email"}
+
+
 @require_GET
 @school_admin_required
 def referrals(request):
     ctx = _base_context(request, "referrals")
+    notices = request.session.get("parent_notices", {})
+    rows = ctx["school"].referral_rows()
+    for row in rows:
+        notice = notices.get(row["child"].id)
+        row["notice"] = (
+            {"on": notice["on"], "channel": CHANNEL_LABELS.get(notice["channel"], notice["channel"])}
+            if notice
+            else None
+        )
     ctx.update(
-        rows=ctx["school"].referral_rows(),
+        rows=rows,
         statuses=[(s, services.REFERRAL_LABELS[s]) for s in services.REFERRAL_STATUSES],
     )
     return render(request, "dashboard/referrals.html", ctx)
@@ -108,3 +122,74 @@ def teachers(request):
     ctx = _base_context(request, "teachers")
     ctx["rows"] = ctx["school"].teacher_rows()
     return render(request, "dashboard/teachers.html", ctx)
+
+
+class _OpenOtherApp(HttpResponseRedirect):
+    """Redirect to WhatsApp (https://wa.me) or the email app (mailto:)."""
+
+    allowed_schemes = ["https", "mailto"]
+
+
+@require_http_methods(["GET", "POST"])
+@school_admin_required
+def notify_parent(request, child_id: str):
+    """Invite a parent to talk about a referred child (WhatsApp or email).
+
+    Contacts and the "notified" record live in the session until the real
+    backend stores them. Nothing is sent without the consent tick, and the
+    message never carries results or labels.
+    """
+    school = services.school_for_request(request)
+    if child_id not in school.referrals:
+        raise Http404("Not on the referral list.")
+    child = school.children[child_id]
+    klass = school.classes[child.class_id]
+    teacher = school.teachers[klass.teacher_id]
+    first_name = child.name.split()[0]
+    saved = request.session.get("parent_contacts", {}).get(child_id, {})
+
+    def build_message(data) -> str:
+        return parents.message(
+            language=data.get("language") or "ur",
+            parent=data.get("parent_name", ""),
+            child=first_name,
+            teacher=teacher.name,
+            class_name=klass.name,
+            day=data.get("day", ""),
+        )
+
+    if request.method == "GET":
+        initial = {"language": "ur", **saved}
+        initial["message"] = build_message(initial)
+        form = NotifyParentForm(initial=initial)
+    else:
+        action = request.POST.get("action", "refresh")
+        if action not in ("whatsapp", "email"):
+            data = request.POST.copy()
+            data["message"] = build_message(data)
+            form = NotifyParentForm(initial=data.dict())
+        else:
+            form = NotifyParentForm(request.POST)
+            target = form.check_for(action) if form.is_valid() else None
+            if target is not None:
+                d = form.cleaned_data
+                contacts = dict(request.session.get("parent_contacts", {}))
+                contacts[child_id] = {
+                    k: d[k] for k in ("parent_name", "phone", "email", "language", "day", "may_contact")
+                }
+                request.session["parent_contacts"] = contacts
+                notices = dict(request.session.get("parent_notices", {}))
+                today = timezone.localdate()
+                notices[child_id] = {"channel": action, "on": f"{today.day} {today:%b %Y}"}
+                request.session["parent_notices"] = notices
+                if action == "whatsapp":
+                    return _OpenOtherApp(parents.whatsapp_url(target, d["message"]))
+                return _OpenOtherApp(
+                    parents.mailto_url(
+                        d["email"], parents.subject(language=d["language"], child=first_name), d["message"]
+                    )
+                )
+
+    ctx = _base_context(request, "referrals")
+    ctx.update(child=child, klass=klass, teacher=teacher, form=form)
+    return render(request, "dashboard/notify_parent.html", ctx)
