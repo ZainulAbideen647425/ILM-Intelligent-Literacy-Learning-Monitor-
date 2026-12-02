@@ -14,6 +14,7 @@ import '../../shared/widgets/pin_pad.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/pin_screen.dart';
 import 'prompts.dart';
+import 'item_task_controller.dart';
 import 'reading_controller.dart';
 import 'widgets/celebration_view.dart';
 import 'widgets/prompt_card.dart';
@@ -61,6 +62,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
 
   /// One recorder per reading passage, so each passage keeps its own audio.
   final _readers = <String, ReadingController>{};
+
+  /// Sound games and repeat after me: the phone asks one item at a time.
+  final _items = <String, ItemTaskController>{};
   late final DateTime _startedAt = DateTime.now();
 
   bool _begun = false;
@@ -74,6 +78,17 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
   /// Recorder for the current reading step (null on writing steps).
   ReadingController? get _reading => _readers[_prompt.id];
 
+  ItemTaskController? get _itemTask => _items[_prompt.id];
+
+  static bool _isItemTask(ScreeningPrompt p) =>
+      p.task == PromptTask.phonological ||
+      p.task == PromptTask.nonWordRepetition;
+
+  /// Dictation: the phone says the word (microphone is not in use).
+  void _sayWord() => SessionScope.read(
+    context,
+  ).speaker.speak(_prompt.text, urdu: _prompt.isUrdu);
+
   @override
   void dispose() {
     _cheer.dispose();
@@ -81,6 +96,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     _writing.dispose();
     for (final reader in _readers.values) {
       reader.dispose();
+    }
+    for (final task in _items.values) {
+      task.dispose();
     }
     super.dispose();
   }
@@ -113,6 +131,18 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     }
     if (_prompt.kind == PromptKind.writing) {
       _writing.clear();
+      _sayWord();
+    } else if (_isItemTask(_prompt)) {
+      final session = SessionScope.read(context);
+      _items.putIfAbsent(
+        _prompt.id,
+        () => ItemTaskController(
+          prompt: _prompt,
+          childId: widget.student.id,
+          speaker: session.speaker,
+          capture: session.audioCaptureFactory(),
+        ),
+      );
     } else {
       _readers.putIfAbsent(
         _prompt.id,
@@ -144,6 +174,15 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     setState(() => _celebrating = true);
   }
 
+  /// "Again" on a spoken step: record this step from the start.
+  void _again() {
+    if (_itemTask case final task?) {
+      task.restart();
+    } else {
+      _reading!.reset();
+    }
+  }
+
   /// Leaves the celebration and hands the finished session back.
   void _finish() {
     Navigator.of(context).pop(
@@ -155,7 +194,18 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
           for (final prompt in widget.prompts.where(
             (p) => p.kind == PromptKind.reading,
           ))
-            if (_readers[prompt.id]?.audioPath case final path?)
+            if (_items[prompt.id] case final task?)
+              ...[
+                for (final MapEntry(key: i, value: path)
+                    in task.answers.entries)
+                  if (path != null)
+                    ReadingSample(
+                      promptId: prompt.id,
+                      audioPath: path,
+                      item: i + 1,
+                    ),
+              ]
+            else if (_readers[prompt.id]?.audioPath case final path?)
               ReadingSample(promptId: prompt.id, audioPath: path),
         ],
       ),
@@ -164,6 +214,8 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
 
   Future<void> _requestExit() async {
     await _reading?.stopRecording();
+    // A one-at-a-time task starts again from its first item.
+    await _itemTask?.restart();
     if (!mounted) return;
     final exit = await showDialog<bool>(
       context: context,
@@ -442,7 +494,11 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
         _topBar(context),
         const SizedBox(height: IlmSpace.sm),
         if (isWriting) ...[
-          PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
+          PromptCard(
+            key: ValueKey(_prompt.id),
+            prompt: _prompt,
+            onHear: _sayWord,
+          ),
           const SizedBox(height: IlmSpace.md),
           Expanded(
             child: TruckArtFrame(
@@ -458,6 +514,9 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
             ),
           ),
           const SizedBox(height: IlmSpace.md),
+          if (_itemTask case final task?)
+            ItemTaskPanel(controller: task)
+          else
           ReadingPanel(
             controller: _reading!,
             onRecord: () => _reading!.startRecording(
@@ -468,11 +527,11 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
         ],
         const SizedBox(height: IlmSpace.lg),
         ListenableBuilder(
-          listenable: isWriting ? _writing : _reading!,
+          listenable: isWriting ? _writing : (_itemTask ?? _reading!),
           builder: (context, _) {
             final canFinish = isWriting
                 ? _writing.hasInk
-                : _reading!.hasUsableRecording;
+                : _itemTask?.isFinished ?? _reading!.hasUsableRecording;
             return Row(
               children: [
                 Expanded(
@@ -480,7 +539,7 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
                     key: const Key('again'),
                     label: s.again,
                     variant: IlmButtonVariant.secondary,
-                    onPressed: isWriting ? _writing.clear : _reading!.reset,
+                    onPressed: isWriting ? _writing.clear : _again,
                   ),
                 ),
                 const SizedBox(width: IlmSpace.md),

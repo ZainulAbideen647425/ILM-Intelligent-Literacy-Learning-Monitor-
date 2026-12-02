@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../data/auth_repository.dart';
 import '../audio/audio_capture.dart';
+import '../audio/prompt_speaker.dart';
 import '../../data/screening_repository.dart';
 import '../security/pin_service.dart';
 import '../parents/parent_notice.dart';
@@ -23,6 +24,7 @@ class AppSession extends ChangeNotifier {
     required this.pins,
     required ScreeningRepository screening,
     this.audioCaptureFactory = RecordAudioCapture.new,
+    PromptSpeaker? speaker,
     String classId = sampleClassId,
     TeacherProfiles? profiles,
     ParentContacts? parents,
@@ -32,6 +34,7 @@ class AppSession extends ChangeNotifier {
        parents = parents ?? ParentContacts(InMemoryPinStore()),
        roster = roster ?? Roster(InMemoryPinStore()),
        _baseScreening = screening,
+       _speaker = speaker,
        _classId = classId;
 
   /// The sample class that ships with the demo build.
@@ -61,6 +64,11 @@ class AppSession extends ChangeNotifier {
 
   /// Creates a microphone recorder for the reading step (faked in tests).
   final AudioCapture Function() audioCaptureFactory;
+
+  /// Says the dictation words, sound-game questions and repeat-after-me
+  /// words.
+  late final PromptSpeaker speaker = _speaker ?? DeviceSpeaker();
+  final PromptSpeaker? _speaker;
   String _classId;
 
   /// The class shown in the register.

@@ -60,15 +60,24 @@ class WritingSample {
 
 /// One reading-aloud recording.
 class ReadingSample {
-  const ReadingSample({required this.promptId, required this.audioPath});
+  const ReadingSample({
+    required this.promptId,
+    required this.audioPath,
+    this.item,
+  });
 
   final String promptId;
+
+  /// For one-at-a-time tasks (sound games, repeat after me): which item this
+  /// answer is (1-based). Null for a recording of the whole prompt.
+  final int? item;
 
   /// Local path (or blob URL on web) of the 16 kHz mono WAV recording.
   final String audioPath;
 
   Map<String, Object?> toJson() => {
     'prompt_id': promptId,
+    if (item != null) 'item': item,
     'audio_path': audioPath,
   };
 }

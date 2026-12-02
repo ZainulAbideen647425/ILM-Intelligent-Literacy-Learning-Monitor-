@@ -25,9 +25,16 @@ Every sample is saved with its prompt id, so the model compares each child again
 
 > **Review needed before the pilot.** This is a first draft. A teacher and the collaborating clinician should confirm that (1) all items suit Grades 1–5, (2) lists and passages in the same language are of **equal difficulty**, and (3) no made-up word is a real word, a name or rude in Urdu, Punjabi or English. Edit the lists in `prompts.dart`; ids must never be reused for different text.
 
-## How the teacher runs dictation
+## The phone does the talking
 
-The word is hidden from the child. The teacher holds **"Hold to see the word"**, reads it, lets go, and says the word twice at normal speed. Made-up words show a "Made-up word" badge so the teacher can tell the child "this is a pretend word".
+The teacher does not read words or questions aloud. The phone's voice (text-to-speech) says them:
+
+- **Dictation:** the phone says the word when the step opens; the child can tap **Hear the word** again. The word is never shown to the child.
+- **Sound games and Repeat after me:** one item at a time. The phone speaks with the **microphone off**, then the microphone turns on for the child's answer only, and each answer is saved as its own file (`item` in the upload). The child taps **Next** (or it moves on after 8 seconds); **Hear again** replays the item. Saying nothing is kept as a gap.
+
+So teacher and child voices never mix, and each answer's start time is exact. If a phone has no voice for a language, the teacher can hold **"Teacher: hold to see"** and say the item instead.
+
+**Before the pilot:** text-to-speech may say made-up Urdu words imperfectly. Record every item once with one native speaker and play those files instead, so every child hears the same sounds. Check that the pilot phones have an Urdu voice (Settings → Text-to-speech).
 
 ## 1. Dictation words
 
@@ -51,7 +58,7 @@ Same question types in the same order in every set. The expected answers are sto
 
 ## Repeat after me
 
-The words are hidden from the child; the teacher holds "Hold to see the words" and says them one at a time. **Before the pilot, replace the teacher's voice with recordings** so every child hears the same thing.
+The phone says the words one at a time (see above).
 
 | Id | Words (growing length) |
 | --- | --- |

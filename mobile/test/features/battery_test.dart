@@ -8,6 +8,12 @@ import 'package:ilm_mobile/features/child_session/widgets/prompt_card.dart';
 import '../helpers.dart';
 
 void main() {
+  void phoneSize(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+  }
+
   Future<void> pumpCard(
     WidgetTester tester,
     ScreeningPrompt prompt, {
@@ -104,34 +110,44 @@ void main() {
     expect(first, greaterThan(second), reason: 'first letter on the right');
   });
 
-  testWidgets('BAT-11 sound games show the questions, never the answers', (
+  testWidgets('BAT-11 sound games and repeat-after-me cards hide the items', (
     tester,
   ) async {
-    final set = PromptBank.englishSoundGames.first;
-    await pumpCard(tester, set);
+    final games = PromptBank.englishSoundGames.first;
+    await pumpCard(tester, games);
     expect(find.text('Sound games'), findsOneWidget);
-    for (final q in set.items) {
-      expect(find.text(q), findsOneWidget, reason: q);
-    }
+    expect(
+      find.text('Listen to each question and answer out loud.'),
+      findsOneWidget,
+    );
+    expect(find.text(games.items.first), findsNothing);
     expect(find.text('cake'), findsNothing);
+
+    final repeat = PromptBank.englishRepeat.first;
+    await pumpCard(tester, repeat);
+    expect(find.text('Repeat after me'), findsOneWidget);
+    for (final w in repeat.items) {
+      expect(find.text(w), findsNothing, reason: w);
+    }
   });
 
-  testWidgets('BAT-12 repeat-after-me words stay hidden until held', (
-    tester,
-  ) async {
-    final set = PromptBank.englishRepeat.first;
-    await pumpCard(tester, set);
-    expect(find.text('Repeat after me'), findsOneWidget);
-    expect(find.text(set.items.first), findsNothing);
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.byKey(const Key('teacher-word'))),
+  testWidgets('BAT-12 dictation has a Hear the word button', (tester) async {
+    var heard = 0;
+    phoneSize(tester);
+    await pumpIlm(
+      tester,
+      SingleChildScrollView(
+        child: PromptCard(
+          prompt: PromptBank.englishDictation.first,
+          onHear: () => heard++,
+        ),
+      ),
     );
+    await tester.tap(find.byKey(const Key('hear-word')));
     await tester.pump();
-    for (final w in set.items) {
-      expect(find.text(w), findsOneWidget, reason: w);
-    }
-    await gesture.up();
-    await tester.pump();
-    expect(find.text(set.items.last), findsNothing);
+    expect(heard, 1);
+    expect(find.text(PromptBank.englishDictation.first.text), findsNothing);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });
 }

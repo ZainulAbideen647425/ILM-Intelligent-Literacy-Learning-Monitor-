@@ -3,24 +3,31 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../shared/widgets/ilm_button.dart';
 import '../../../shared/widgets/jugnu.dart';
+import '../item_task_controller.dart';
 import '../prompts.dart';
 import '../reading_controller.dart';
 
 /// White card with the instruction and the task content in the right
 /// script: Gulzar for Urdu, Baloo 2 / Atkinson Hyperlegible for English.
 ///
-/// * Dictation and "repeat after me": the words are hidden from the child;
-///   the teacher holds a button to see them, then says them aloud.
-/// * Sound games: the teacher's spoken questions, numbered.
+/// * Dictation: the phone says the word (Hear the word); it is never shown
+///   to the child. If the phone has no voice, the teacher holds a button to
+///   see it and says it.
+/// * Sound games and repeat after me: the phone asks one item at a time
+///   ([ItemTaskPanel]); the card only explains what to do.
 /// * Letter sounds and word lists: the items in large type, made-up words
 ///   under their own label.
 /// * Rapid naming: a 5 x 4 grid of coloured circles.
 /// * Passage: the paragraph.
 class PromptCard extends StatelessWidget {
-  const PromptCard({super.key, required this.prompt});
+  const PromptCard({super.key, required this.prompt, this.onHear});
 
   final ScreeningPrompt prompt;
+
+  /// Dictation: say the word again (the phone's voice).
+  final VoidCallback? onHear;
 
   @override
   Widget build(BuildContext context) {
@@ -55,19 +62,25 @@ class PromptCard extends StatelessWidget {
           KeyedSubtree(
             key: Key('prompt-${prompt.id}'),
             child: switch (prompt.task) {
-              PromptTask.dictation => _HiddenWords(
-                prompt: prompt,
-                words: [prompt.text],
-                hint: s.teacherSayWord,
-                buttonLabel: s.holdToSeeWord,
+              PromptTask.dictation => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (onHear != null) ...[
+                    Center(child: _HearButton(onPressed: onHear!)),
+                    const SizedBox(height: IlmSpace.sm),
+                  ],
+                  _HiddenWords(
+                    prompt: prompt,
+                    words: [prompt.text],
+                    hint: s.teacherSayWord,
+                    buttonLabel: s.holdToSeeWord,
+                  ),
+                ],
               ),
-              PromptTask.nonWordRepetition => _HiddenWords(
-                prompt: prompt,
-                words: prompt.items,
-                hint: s.teacherSayWords,
-                buttonLabel: s.holdToSeeWords,
+              PromptTask.phonological => _ListenNote(text: s.listenAndAnswer),
+              PromptTask.nonWordRepetition => _ListenNote(
+                text: s.listenAndRepeat,
               ),
-              PromptTask.phonological => _Questions(prompt: prompt),
               PromptTask.letterSounds => _ItemWrap(
                 prompt: prompt,
                 items: prompt.items,
@@ -262,58 +275,69 @@ class _HiddenWordsState extends State<_HiddenWords> {
   }
 }
 
-/// The teacher's spoken questions, numbered. Answers are never shown.
-class _Questions extends StatelessWidget {
-  const _Questions({required this.prompt});
+/// "Hear the word" for dictation.
+class _HearButton extends StatelessWidget {
+  const _HearButton({required this.onPressed});
 
-  final ScreeningPrompt prompt;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final theme = Theme.of(context);
-    final style = _scriptStyle(prompt, 18, bold: false);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.record_voice_over_rounded,
-              color: IlmColors.peacock,
+    return Semantics(
+      button: true,
+      label: s.hearWord,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: Material(
+        color: IlmColors.marigold,
+        borderRadius: BorderRadius.circular(IlmRadius.pill),
+        child: InkWell(
+          key: const Key('hear-word'),
+          borderRadius: BorderRadius.circular(IlmRadius.pill),
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: IlmSpace.lg,
+              vertical: IlmSpace.md,
             ),
-            const SizedBox(width: IlmSpace.sm),
-            Expanded(
-              child: Text(
-                s.teacherAskQuestions,
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: IlmSpace.sm),
-        Directionality(
-          textDirection: _direction(prompt),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, q) in prompt.items.indexed)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${i + 1}.  ', style: style),
-                      Expanded(child: Text(q, style: style)),
-                    ],
-                  ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.volume_up_rounded,
+                  size: 32,
+                  color: IlmColors.aubergine,
                 ),
-            ],
+                const SizedBox(width: IlmSpace.sm),
+                Text(
+                  s.hearWord,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
+}
+
+class _ListenNote extends StatelessWidget {
+  const _ListenNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(Icons.hearing_rounded, size: 40, color: IlmColors.lavenderDeep),
+      const SizedBox(width: IlmSpace.sm),
+      Expanded(
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      ),
+    ],
+  );
 }
 
 class _ItemWrap extends StatelessWidget {
@@ -545,6 +569,225 @@ class ReadingPanel extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// One-at-a-time "listen and answer": Start, then for each item the phone
+/// speaks (microphone off) and the child answers (microphone on), with
+/// Hear again and Next.
+class ItemTaskPanel extends StatelessWidget {
+  const ItemTaskPanel({super.key, required this.controller});
+
+  final ItemTaskController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final state = controller.state;
+        final asking =
+            state == ItemTaskState.speaking || state == ItemTaskState.listening;
+        final (IconData icon, Color colour, String message) = switch (state) {
+          ItemTaskState.ready => (
+            Icons.play_arrow_rounded,
+            IlmColors.marigold,
+            s.itemsStart,
+          ),
+          ItemTaskState.speaking => (
+            Icons.volume_up_rounded,
+            IlmColors.peacock,
+            s.itemsListen,
+          ),
+          ItemTaskState.listening => (
+            Icons.mic_rounded,
+            IlmColors.rose,
+            s.itemsYourTurn,
+          ),
+          ItemTaskState.finished => (
+            Icons.check_rounded,
+            IlmColors.peacock,
+            s.itemsDone,
+          ),
+          ItemTaskState.permissionDenied => (
+            Icons.mic_off_rounded,
+            IlmColors.rose,
+            s.micDenied,
+          ),
+        };
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(IlmSpace.md),
+          decoration: BoxDecoration(
+            color: IlmColors.white,
+            borderRadius: BorderRadius.circular(IlmRadius.md),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (state == ItemTaskState.permissionDenied)
+                Jugnu(
+                  key: const Key('mic-off-jugnu'),
+                  pose: JugnuPose.ear,
+                  size: 88,
+                  glow: 0.3,
+                  semanticLabel: s.mascotEar,
+                )
+              else if (state == ItemTaskState.ready)
+                Semantics(
+                  button: true,
+                  label: s.begin,
+                  onTap: controller.start,
+                  excludeSemantics: true,
+                  child: Material(
+                    color: colour,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      key: const Key('items-start'),
+                      customBorder: const CircleBorder(),
+                      onTap: controller.start,
+                      child: SizedBox.square(
+                        dimension: 80,
+                        child: Icon(icon, size: 44, color: IlmColors.aubergine),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                ExcludeSemantics(
+                  child: CircleAvatar(
+                    radius: 36,
+                    backgroundColor: colour,
+                    child: Icon(icon, size: 40, color: IlmColors.white),
+                  ),
+                ),
+              const SizedBox(height: IlmSpace.sm),
+              if (asking)
+                Text(
+                  s.itemOf(controller.index + 1, controller.count),
+                  key: const Key('items-progress'),
+                  style: theme.textTheme.labelLarge!.copyWith(
+                    color: IlmColors.inkMuted,
+                  ),
+                ),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  message,
+                  key: const Key('items-status'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium!.copyWith(color: colour),
+                ),
+              ),
+              if (state == ItemTaskState.listening) ...[
+                const SizedBox(height: IlmSpace.sm),
+                ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(IlmRadius.pill),
+                    child: LinearProgressIndicator(
+                      value: controller.meter,
+                      minHeight: 8,
+                      backgroundColor: IlmColors.sand,
+                      color: IlmColors.peacock,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: IlmSpace.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: IlmButton(
+                        key: const Key('items-again'),
+                        label: s.hearAgain,
+                        icon: Icons.replay_rounded,
+                        variant: IlmButtonVariant.secondary,
+                        onPressed: controller.hearAgain,
+                      ),
+                    ),
+                    const SizedBox(width: IlmSpace.sm),
+                    Expanded(
+                      child: IlmButton(
+                        key: const Key('items-next'),
+                        label: s.next,
+                        icon: Icons.arrow_forward_rounded,
+                        onPressed: controller.next,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (asking) _TeacherPeek(prompt: controller.prompt, index: controller.index),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Fallback when the phone cannot speak: the teacher holds to see the
+/// current item and says it.
+class _TeacherPeek extends StatefulWidget {
+  const _TeacherPeek({required this.prompt, required this.index});
+
+  final ScreeningPrompt prompt;
+  final int index;
+
+  @override
+  State<_TeacherPeek> createState() => _TeacherPeekState();
+}
+
+class _TeacherPeekState extends State<_TeacherPeek> {
+  bool _showing = false;
+
+  void _set(bool v) {
+    if (_showing != v) setState(() => _showing = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    final item = widget.prompt.items[widget.index];
+    return Padding(
+      padding: const EdgeInsets.only(top: IlmSpace.sm),
+      child: Semantics(
+        button: true,
+        toggled: _showing,
+        label: s.teacherSeeItem,
+        onTap: () => _set(!_showing),
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const Key('teacher-item'),
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _set(true),
+          onTapUp: (_) => _set(false),
+          onTapCancel: () => _set(false),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Center(
+              child: _showing
+                  ? Text(
+                      item,
+                      key: const Key('teacher-item-text'),
+                      textAlign: TextAlign.center,
+                      textDirection: _direction(widget.prompt),
+                      style: _scriptStyle(widget.prompt, 20, bold: true),
+                    )
+                  : Text(
+                      s.teacherSeeItem,
+                      style: theme.textTheme.labelMedium!.copyWith(
+                        color: IlmColors.inkMuted,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
