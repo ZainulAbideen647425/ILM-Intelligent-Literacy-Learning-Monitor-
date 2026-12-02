@@ -475,6 +475,8 @@ void main() {
         find.byKey(const Key('add-referral')),
         200,
       );
+      await tester.ensureVisible(find.byKey(const Key('add-referral')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('add-referral')));
       await tester.pumpAndSettle();
       expect(find.text('On the referral list'), findsOneWidget);

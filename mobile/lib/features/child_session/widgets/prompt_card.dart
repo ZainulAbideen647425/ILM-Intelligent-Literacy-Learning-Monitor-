@@ -475,7 +475,7 @@ class ReadingPanel extends StatelessWidget {
         };
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(IlmSpace.lg),
+          padding: const EdgeInsets.all(IlmSpace.md),
           decoration: BoxDecoration(
             color: IlmColors.white,
             borderRadius: BorderRadius.circular(IlmRadius.md),

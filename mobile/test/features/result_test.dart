@@ -110,6 +110,8 @@ void main() {
         find.byKey(const Key('add-referral')),
         200,
       );
+      await tester.ensureVisible(find.byKey(const Key('add-referral')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('add-referral')));
       await tester.pumpAndSettle();
       expect(controller.referralOf('c01'), ReferralStatus.meetParents);
@@ -156,6 +158,8 @@ void main() {
   ) async {
     await pumpResult(tester, 'c07');
     await tester.scrollUntilVisible(find.byKey(const Key('add-note')), 200);
+    await tester.ensureVisible(find.byKey(const Key('add-note')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add-note')));
     await tester.pumpAndSettle();
     await tester.enterText(

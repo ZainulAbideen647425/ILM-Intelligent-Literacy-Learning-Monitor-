@@ -449,25 +449,23 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
               child: WritingCanvas(key: _canvasKey, controller: _writing),
             ),
           ),
-        ] else
-          // Lists and passages can be tall: card and recorder scroll together.
+        ] else ...[
+          // Lists and questions can be tall: the card scrolls, the
+          // microphone stays in view.
           Expanded(
             child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
-                  const SizedBox(height: IlmSpace.md),
-                  ReadingPanel(
-                    controller: _reading!,
-                    onRecord: () => _reading!.startRecording(
-                      'ilm_${widget.student.id}_${_prompt.id}.wav',
-                    ),
-                    onStop: _reading!.stopRecording,
-                  ),
-                ],
-              ),
+              child: PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
             ),
           ),
+          const SizedBox(height: IlmSpace.md),
+          ReadingPanel(
+            controller: _reading!,
+            onRecord: () => _reading!.startRecording(
+              'ilm_${widget.student.id}_${_prompt.id}.wav',
+            ),
+            onStop: _reading!.stopRecording,
+          ),
+        ],
         const SizedBox(height: IlmSpace.lg),
         ListenableBuilder(
           listenable: isWriting ? _writing : _reading!,
