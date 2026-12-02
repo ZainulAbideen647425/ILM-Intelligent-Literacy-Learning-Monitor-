@@ -215,8 +215,22 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
     final s = AppStrings.of(context);
     return Row(
       children: [
-        if (beads) BeadProgress(current: _step, total: widget.prompts.length),
-        const Spacer(),
+        // 13 steps: smaller fireflies, and never wider than the bar.
+        Expanded(
+          child: beads
+              ? Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: BeadProgress(
+                      current: _step,
+                      total: widget.prompts.length,
+                      beadSize: widget.prompts.length > 8 ? 14 : 20,
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
         IconButton(
           key: const Key('teacher-exit'),
           tooltip: s.teacherExit,

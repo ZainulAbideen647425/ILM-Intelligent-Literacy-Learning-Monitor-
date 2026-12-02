@@ -140,6 +140,8 @@ void main() {
   testWidgets('F4-TC-04 rescreen later toggles on and off', (tester) async {
     await pumpResult(tester, 'c02');
     await tester.scrollUntilVisible(find.byKey(const Key('rescreen')), 200);
+    await tester.ensureVisible(find.byKey(const Key('rescreen')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('rescreen')));
     await tester.pumpAndSettle();
     expect(find.text('Rescreen planned'), findsOneWidget);

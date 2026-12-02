@@ -132,7 +132,10 @@ class _DictationWordState extends State<_DictationWord> {
           ],
         ),
         const SizedBox(height: IlmSpace.sm),
-        Row(
+        Wrap(
+          spacing: IlmSpace.sm,
+          runSpacing: IlmSpace.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Semantics(
               button: true,
@@ -169,13 +172,17 @@ class _DictationWordState extends State<_DictationWord> {
                         color: IlmColors.aubergine,
                       ),
                       const SizedBox(width: IlmSpace.xs),
-                      Text(s.holdToSeeWord, style: theme.textTheme.labelLarge),
+                      Flexible(
+                        child: Text(
+                          s.holdToSeeWord,
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-            const Spacer(),
             if (prompt.isMadeUp)
               Container(
                 key: const Key('made-up-badge'),
