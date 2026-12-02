@@ -45,10 +45,9 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     final classId = session.classId;
     _controller = _controllers.putIfAbsent(
       classId,
-      () => RegisterController(
-        repository: session.screening,
-        classId: classId,
-      )..load(),
+      () =>
+          RegisterController(repository: session.screening, classId: classId)
+            ..load(),
     );
     if (_roster == null) {
       _roster = session.roster..addListener(_rosterChanged);
@@ -271,10 +270,8 @@ class _Header extends StatelessWidget {
                                 key: const Key('manage-students'),
                                 icon: Icons.group_add_rounded,
                                 label: s.manageStudents,
-                                onPressed: () => openManageStudents(
-                                  context,
-                                  room.id,
-                                ),
+                                onPressed: () =>
+                                    openManageStudents(context, room.id),
                               ),
                           ],
                         ),
@@ -478,9 +475,9 @@ class _StartBar extends StatelessWidget {
                 s.needsConsent,
                 key: const Key('needs-consent'),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                  color: IlmColors.rose,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium!.copyWith(color: IlmColors.rose),
               )
             : next == null
             ? _ClassDone(
@@ -635,11 +632,7 @@ class _EmptyClass extends StatelessWidget {
       child: Column(
         key: const Key('empty-class'),
         children: [
-          Jugnu(
-            pose: JugnuPose.curious,
-            size: 160,
-            semanticLabel: s.mascotHmm,
-          ),
+          Jugnu(pose: JugnuPose.curious, size: 160, semanticLabel: s.mascotHmm),
           const SizedBox(height: IlmSpace.md),
           Text(
             s.emptyClassTitle,

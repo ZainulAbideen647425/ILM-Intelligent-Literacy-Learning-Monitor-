@@ -80,8 +80,12 @@ class RosterStudent {
     childAssent: json['child_assent'] as bool? ?? false,
   );
 
-  Child toChild() =>
-      Child(id: id, displayName: name, signal: Signal.notYet, hasConsent: canScreen);
+  Child toChild() => Child(
+    id: id,
+    displayName: name,
+    signal: Signal.notYet,
+    hasConsent: canScreen,
+  );
 }
 
 /// A class a teacher created on this phone ("Class 3-B").
@@ -274,17 +278,14 @@ class Roster extends ChangeNotifier {
   Future<void> removeStudent(String classId, String studentId) async {
     _update(
       classId,
-      (c) => c.copyWith(
-        students: [...c.students.where((s) => s.id != studentId)],
-      ),
+      (c) =>
+          c.copyWith(students: [...c.students.where((s) => s.id != studentId)]),
     );
     await _save();
   }
 
   void _update(String classId, RosterClass Function(RosterClass) change) {
-    _classes = [
-      for (final c in _classes) c.id == classId ? change(c) : c,
-    ];
+    _classes = [for (final c in _classes) c.id == classId ? change(c) : c];
   }
 }
 
@@ -301,6 +302,5 @@ class RosterAwareRepository implements ScreeningRepository {
       roster.classById(classId)?.toClassRoom() ?? base.getClass(classId);
 
   @override
-  Future<ScreeningResult?> getResult(String childId) =>
-      base.getResult(childId);
+  Future<ScreeningResult?> getResult(String childId) => base.getResult(childId);
 }

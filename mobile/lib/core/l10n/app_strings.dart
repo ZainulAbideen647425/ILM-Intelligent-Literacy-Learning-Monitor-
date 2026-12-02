@@ -229,8 +229,10 @@ class AppStrings {
       'remove': 'Remove',
       'emptyClassTitle': 'No students yet',
       'emptyClassBody': 'Add your class list to start screening.',
-      'privacyNote': 'Only names and roll numbers. No date of birth, ID numbers or photos.',
-      'consentForAll': 'Consent and agreement received for everyone in the list',
+      'privacyNote':
+          'Only names and roll numbers. No date of birth, ID numbers or photos.',
+      'consentForAll':
+          'Consent and agreement received for everyone in the list',
       'studentsCount': '{count} students',
       'studentsTitle': 'Students · {name}',
       'addedCount': 'Added {count} students',
@@ -434,7 +436,8 @@ class AppStrings {
       'remove': 'ہٹائیں',
       'emptyClassTitle': 'ابھی کوئی طالب علم نہیں',
       'emptyClassBody': 'جانچ شروع کرنے کے لیے کلاس کی فہرست شامل کریں۔',
-      'privacyNote': 'صرف نام اور رول نمبر۔ تاریخ پیدائش، شناختی نمبر یا تصویر نہیں۔',
+      'privacyNote':
+          'صرف نام اور رول نمبر۔ تاریخ پیدائش، شناختی نمبر یا تصویر نہیں۔',
       'consentForAll': 'فہرست میں سب کے لیے رضامندی اور اجازت مل گئی',
       'studentsCount': '{count} طلبہ',
       'studentsTitle': 'طلبہ · {name}',
@@ -644,8 +647,7 @@ class AppStrings {
   String get emptyClassBody => text('emptyClassBody');
   String get privacyNote => text('privacyNote');
   String get consentForAll => text('consentForAll');
-  String studentsCount(int count) =>
-      text('studentsCount', {'count': '$count'});
+  String studentsCount(int count) => text('studentsCount', {'count': '$count'});
   String studentsTitle(String name) => text('studentsTitle', {'name': name});
   String addedCount(int count) => text('addedCount', {'count': '$count'});
   String inThisClass(int count) => text('inThisClass', {'count': '$count'});

@@ -453,10 +453,7 @@ class _EditStudentDialogState extends State<_EditStudentDialog> {
           },
           child: Text(s.removeStudent),
         ),
-        TextButton(
-          onPressed: () => navigator.pop(),
-          child: Text(s.cancel),
-        ),
+        TextButton(onPressed: () => navigator.pop(), child: Text(s.cancel)),
         TextButton(
           key: const Key('save-student'),
           onPressed: () async {

@@ -29,36 +29,42 @@ void main() {
       expect(again.classes.single.medium, 'en');
     });
 
-    test('ROSTER-02 a child can be screened only with consent AND assent', () async {
-      final roster = Roster(InMemoryPinStore());
-      final c = await roster.addClass(grade: 2, section: 'A');
-      final both = await roster.addStudent(
-        c.id,
-        name: ' Ali  Raza ',
-        rollNumber: '12',
-        hand: WritingHand.left,
-        parentConsent: true,
-        childAssent: true,
-      );
-      final onlyParent = await roster.addStudent(
-        c.id,
-        name: 'Sana',
-        parentConsent: true,
-      );
-      expect(both.name, 'Ali Raza');
-      expect(both.toChild().hasConsent, isTrue);
-      expect(both.toChild().signal, Signal.notYet);
-      expect(onlyParent.toChild().hasConsent, isFalse);
-      final room = roster.classById(c.id)!.toClassRoom();
-      expect(room.total, 2);
-      expect(room.nextChild!.id, both.id);
-    });
+    test(
+      'ROSTER-02 a child can be screened only with consent AND assent',
+      () async {
+        final roster = Roster(InMemoryPinStore());
+        final c = await roster.addClass(grade: 2, section: 'A');
+        final both = await roster.addStudent(
+          c.id,
+          name: ' Ali  Raza ',
+          rollNumber: '12',
+          hand: WritingHand.left,
+          parentConsent: true,
+          childAssent: true,
+        );
+        final onlyParent = await roster.addStudent(
+          c.id,
+          name: 'Sana',
+          parentConsent: true,
+        );
+        expect(both.name, 'Ali Raza');
+        expect(both.toChild().hasConsent, isTrue);
+        expect(both.toChild().signal, Signal.notYet);
+        expect(onlyParent.toChild().hasConsent, isFalse);
+        final room = roster.classById(c.id)!.toClassRoom();
+        expect(room.total, 2);
+        expect(room.nextChild!.id, both.id);
+      },
+    );
 
     test('ROSTER-03 quick add: one name per line or comma', () {
-      expect(
-        Roster.splitNames('Ali\n\n  Sana   Khan \nBilal, Hira، Zara'),
-        ['Ali', 'Sana Khan', 'Bilal', 'Hira', 'Zara'],
-      );
+      expect(Roster.splitNames('Ali\n\n  Sana   Khan \nBilal, Hira، Zara'), [
+        'Ali',
+        'Sana Khan',
+        'Bilal',
+        'Hira',
+        'Zara',
+      ]);
       expect(Roster.splitNames('  \n '), isEmpty);
     });
 
@@ -77,16 +83,24 @@ void main() {
       expect(roster.classes, isEmpty);
     });
 
-    test('ROSTER-05 own classes come from the phone, others from samples', () async {
-      final roster = Roster(InMemoryPinStore());
-      final c = await roster.addClass(grade: 3, section: 'A');
-      final base = InMemoryScreeningRepository([
-        const ClassRoom(id: 'class-3b', name: 'Class 3-B', nameUr: '', children: []),
-      ]);
-      final repo = RosterAwareRepository(base, roster);
-      expect((await repo.getClass(c.id)).name, 'Class 3-A');
-      expect((await repo.getClass('class-3b')).name, 'Class 3-B');
-    });
+    test(
+      'ROSTER-05 own classes come from the phone, others from samples',
+      () async {
+        final roster = Roster(InMemoryPinStore());
+        final c = await roster.addClass(grade: 3, section: 'A');
+        final base = InMemoryScreeningRepository([
+          const ClassRoom(
+            id: 'class-3b',
+            name: 'Class 3-B',
+            nameUr: '',
+            children: [],
+          ),
+        ]);
+        final repo = RosterAwareRepository(base, roster);
+        expect((await repo.getClass(c.id)).name, 'Class 3-A');
+        expect((await repo.getClass('class-3b')).name, 'Class 3-B');
+      },
+    );
   });
 
   group('screens', () {
@@ -119,7 +133,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> createClass(WidgetTester tester, int grade, String section) async {
+    Future<void> createClass(
+      WidgetTester tester,
+      int grade,
+      String section,
+    ) async {
       await tapKey(tester, 'switch-class');
       expect(find.byKey(const Key('class-picker')), findsOneWidget);
       await tapKey(tester, 'add-class');
@@ -135,8 +153,11 @@ void main() {
     ) async {
       await pumpApp(tester);
       expect(find.text('Class 3-B'), findsWidgets);
-      expect(find.byKey(const Key('manage-students')), findsNothing,
-          reason: 'the sample class cannot be edited');
+      expect(
+        find.byKey(const Key('manage-students')),
+        findsNothing,
+        reason: 'the sample class cannot be edited',
+      );
 
       await createClass(tester, 4, 'C');
       expect(find.text('Class 4-C'), findsOneWidget);
