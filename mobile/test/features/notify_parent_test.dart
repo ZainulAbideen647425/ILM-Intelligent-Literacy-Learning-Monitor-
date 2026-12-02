@@ -168,6 +168,10 @@ void main() {
     }
 
     Future<void> tapKey(WidgetTester tester, String key) async {
+      // Close the keyboard first (as a teacher would) so the focused field
+      // does not scroll the page again after we scroll to the button.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key(key)));
