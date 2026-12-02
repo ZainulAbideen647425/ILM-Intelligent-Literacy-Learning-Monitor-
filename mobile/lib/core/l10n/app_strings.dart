@@ -221,7 +221,6 @@ class AppStrings {
       'addMany': 'Add many at once',
       'addManyHint': 'One name per line',
       'addManyButton': 'Add all',
-      'needsConsent': 'Needs consent',
       'readyToScreen': 'Ready to screen',
       'editStudent': 'Edit student',
       'removeStudent': 'Remove student',
@@ -428,7 +427,6 @@ class AppStrings {
       'addMany': 'ایک ساتھ کئی شامل کریں',
       'addManyHint': 'ہر سطر میں ایک نام',
       'addManyButton': 'سب شامل کریں',
-      'needsConsent': 'رضامندی درکار',
       'readyToScreen': 'جانچ کے لیے تیار',
       'editStudent': 'طالب علم میں ترمیم',
       'removeStudent': 'طالب علم نکالیں',
@@ -637,7 +635,6 @@ class AppStrings {
   String get addMany => text('addMany');
   String get addManyHint => text('addManyHint');
   String get addManyButton => text('addManyButton');
-  String get needsConsent => text('needsConsent');
   String get readyToScreen => text('readyToScreen');
   String get editStudent => text('editStudent');
   String get removeStudent => text('removeStudent');

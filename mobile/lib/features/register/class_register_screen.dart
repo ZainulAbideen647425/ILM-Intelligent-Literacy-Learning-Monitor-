@@ -49,9 +49,7 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
           RegisterController(repository: session.screening, classId: classId)
             ..load(),
     );
-    if (_roster == null) {
-      _roster = session.roster..addListener(_rosterChanged);
-    }
+    _roster ??= session.roster..addListener(_rosterChanged);
   }
 
   /// Students added, edited or removed: reload the class on screen.
