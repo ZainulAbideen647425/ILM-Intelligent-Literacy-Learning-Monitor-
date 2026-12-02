@@ -140,6 +140,26 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('PIN-03 chip, Jugnu and keypad are centred on a phone', (
+      tester,
+    ) async {
+      await session.signUp('Saima Rehman', 'saima@school.pk', 'classroom1');
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(IlmApp(session: session));
+      await tester.pumpAndSettle();
+      final middle = 1080 / 2.75 / 2;
+      for (final finder in [
+        find.byKey(const Key('teacher-chip')),
+        find.byKey(const Key('pin-jugnu')),
+        find.byKey(const Key('pin-mood')),
+        find.byKey(const ValueKey('pin-key-5')).last,
+      ]) {
+        expect(tester.getCenter(finder).dx, closeTo(middle, 1));
+      }
+    });
+
     testWidgets('PIN-02 wrong PIN: "Hmm?"; too many: Jugnu naps', (
       tester,
     ) async {

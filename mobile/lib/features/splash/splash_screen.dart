@@ -80,8 +80,12 @@ class _SplashScreenState extends State<SplashScreen>
                 ? 0.9
                 : 0.5 + 0.5 * math.sin(t * 4 * math.pi).abs();
 
+            // Full width so everything is centred on the screen (a bare
+            // Column is only as wide as its widest child).
             return SafeArea(
-              child: Column(
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
                 children: [
                   const Spacer(),
                   Opacity(
@@ -198,6 +202,7 @@ class _SplashScreenState extends State<SplashScreen>
                   _LoadingDots(t: still ? 0 : t),
                   const SizedBox(height: IlmSpace.xxl),
                 ],
+              ),
               ),
             );
           },

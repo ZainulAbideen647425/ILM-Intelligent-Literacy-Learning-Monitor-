@@ -63,7 +63,10 @@ class _PinScreenState extends State<PinScreen> {
             IlmSpace.xl,
             IlmSpace.xl,
           ),
-          child: Column(
+          // Full width so the chip, Jugnu and keypad sit in the middle.
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
             children: [
               if (teacher != null) ...[
                 _TeacherChip(
@@ -105,6 +108,7 @@ class _PinScreenState extends State<PinScreen> {
                     : _onUnlock(pin),
               ),
             ],
+          ),
           ),
         ),
       ),
