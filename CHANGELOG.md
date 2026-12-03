@@ -41,6 +41,8 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
   - **Parent consent on the phone**: plain-language form in Urdu or English, read aloud on request, parent name and relation, agree tick; stored with the student and ticks parent consent.
   - **1-minute tour**: four Jugnu pages, offered by a banner on the register until opened or closed, and always in Tools.
 
+- **Backend API v1 (`backend/api`, Django REST Framework):** database models (schools, staff with roles, classes, children with consent, screening sessions, recordings, results, referrals); token login; teachers see only their own classes, administrators their school, nobody another school; class and child management; multipart session upload (consent required, WAV checks, retry-safe `client_id`, private random file names); results with `previous` (204 while waiting); referrals for administrators; `import_results` command for the ML pipeline; PostgreSQL via `DATABASE_URL`; Django admin at `/school-setup/`; 15 API tests.
+
 ### Changed
 - **Per-child screening content:** a prompt bank (10 Urdu and 5 English letter groups, 8 Urdu and 8 English passages). Each child gets 3 Urdu + 2 English letters and **one Urdu and one English passage**, different from classmates, from their previous screening, and from the child before them on the same phone. Payload now carries `readings[]`; `Child.sessions_count` added to the contract. Content listed for review in `docs/content/prompt-bank.md`.
 - Small "Watch" text uses `marigoldText` (#8A5A00, 5.4:1) because the design's marigold is 2.1:1 on cream (WCAG AA fix).
