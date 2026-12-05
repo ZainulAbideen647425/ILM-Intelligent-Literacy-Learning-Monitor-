@@ -1,4 +1,5 @@
-"""Django settings for the ILM backend (frontend sprint: admin dashboard on mock data).
+"""Django settings for the ILM backend: REST API for the app (api/), the
+school dashboard (dashboard/) and Django admin for school set-up.
 
 Secrets and environment-specific values come from environment variables;
 nothing secret is committed (ISO/IEC 27001 secure development).
@@ -6,6 +7,8 @@ nothing secret is committed (ISO/IEC 27001 secure development).
 
 import os
 from pathlib import Path
+
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,11 +23,15 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [h for h in os.environ.get("ILM_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "api",
     "dashboard",
 ]
 
@@ -57,11 +64,31 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "ilm_backend.wsgi.application"
 
+# PostgreSQL in production via DATABASE_URL
+# (postgres://user:password@host:5432/ilm); SQLite for local work and tests.
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("ILM_DB_PATH", str(BASE_DIR / "db.sqlite3")),
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{os.environ.get('ILM_DB_PATH', str(BASE_DIR / 'db.sqlite3'))}",
+        conn_max_age=60,
+    )
+}
+
+# Recordings: private storage, never served by Django or the web server.
+MEDIA_ROOT = Path(os.environ.get("ILM_MEDIA_ROOT", str(BASE_DIR / "private_media")))
+MEDIA_URL = "/private-media-not-served/"
+# One session: up to 31 short WAV recordings.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 40
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_THROTTLE_RATES": {"login": "10/minute"},
 }
 
 AUTH_PASSWORD_VALIDATORS = [

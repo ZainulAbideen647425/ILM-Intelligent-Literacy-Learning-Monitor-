@@ -1,4 +1,4 @@
-# ILM school dashboard (Django)
+# ILM backend (Django): API for the app + school dashboard
 
 The administrator dashboard from the Direction B design: overview tiles, each grade at a glance, who needs a next step, referrals with status changes, a one-click referral list (PDF), classes and teachers.
 
@@ -19,6 +19,35 @@ python manage.py runserver
 
 Open <http://127.0.0.1:8000> and sign in with **admin@school.pk / classroom1**. The teacher account (teacher@school.pk) is refused on purpose: teachers use the app, not the dashboard.
 
+## REST API for the app (`/api/v1/`)
+
+The app talks to `api/` (Django REST Framework). The full contract is `docs/api-contract.yaml`.
+
+| Call | Who | What |
+| --- | --- | --- |
+| `POST auth/login` | anyone | email + password → token (10 tries a minute) |
+| `POST auth/logout`, `GET me` | staff | sign out; who am I |
+| `GET/POST classes` | teacher | my classes; create one |
+| `GET/PATCH/DELETE classes/<id>` | teacher (admin can read) | the register in the contract shape |
+| `POST classes/<id>/children`, `PATCH/DELETE children/<id>` | class teacher | add, edit (consent), remove with all data |
+| `POST sessions` | class teacher | multipart upload; needs consent; retries with the same `client_id` stored once |
+| `GET children/<id>/result` | teacher / admin | 200 result (with `previous`), 204 waiting for scoring, 404 never screened |
+| `GET/POST referrals` | school admin | referral list; add or change status |
+
+Try it after `seed_demo`:
+
+```bash
+curl -s -X POST localhost:8000/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"teacher@school.pk","password":"classroom1"}'
+curl -s localhost:8000/api/v1/classes -H 'Authorization: Token <token>'
+```
+
+**Scoring:** sessions wait as "received" until the ML pipeline scores them. It writes a JSON list and loads it with `python manage.py import_results scores.json` (checked as a whole; nothing is saved if one entry is wrong). There are no made-up results.
+
+**School set-up:** `/school-setup/` (Django admin, superuser only) creates schools, staff accounts (staff profile: school + role) and classes.
+
+**Privacy:** children are stored by display name only; recordings get random file names under `ILM_MEDIA_ROOT`, which is never served; removing a child deletes their sessions and audio files.
+
 ## Tests
 
 ```bash
@@ -35,4 +64,6 @@ pytest e2e --browser chromium --browser firefox     # browser journeys + WCAG 2.
 | `ILM_DEBUG` | `1` for local development | `0` |
 | `ILM_ALLOWED_HOSTS` | Comma-separated host names | `localhost,127.0.0.1` |
 | `ILM_HTTPS` | `0` to turn off secure cookies / HTTPS redirect (local only) | `1` |
-| `ILM_DB_PATH` | SQLite file path | `backend/db.sqlite3` |
+| `DATABASE_URL` | PostgreSQL in production, e.g. `postgres://ilm:pw@db:5432/ilm` | SQLite |
+| `ILM_DB_PATH` | SQLite file path (when no `DATABASE_URL`) | `backend/db.sqlite3` |
+| `ILM_MEDIA_ROOT` | Private folder for recordings (back it up; never serve it) | `backend/private_media` |

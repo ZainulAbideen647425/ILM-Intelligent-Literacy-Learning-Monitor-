@@ -38,3 +38,4 @@ data/private/
 backend/staticfiles/
 backend/db.sqlite3
 .ruff_cache/
+backend/private_media/

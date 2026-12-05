@@ -1,17 +1,108 @@
 openapi: 3.1.0
 info:
   title: ILM API (frontend contract)
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Contract shared by the Flutter app, the web dashboard and the Django
-    backend. During the 2-week frontend sprint both frontends run against
-    mock data in this exact shape; the backend implements it later.
+    backend (backend/api). Every call except login sends
+    `Authorization: Token <token>`. Teachers see and change only their own
+    classes; school administrators see their whole school; nobody sees
+    another school (other ids answer 404).
 
     Language rule: no field or value ever labels a child "dyslexic" or "weak".
     Outputs are screening signals, not diagnoses.
 servers:
   - url: /api/v1
 paths:
+  /auth/login:
+    post:
+      summary: Sign in (email + password) and get a token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  name: { type: string }
+                  email: { type: string }
+                  role: { type: string, enum: [teacher, school_admin] }
+                  school: { type: string }
+        "400": { description: Email or password is not right }
+        "429": { description: Too many attempts (10 a minute) }
+  /auth/logout:
+    post:
+      summary: Sign out (the token stops working)
+      responses:
+        "204": { description: Signed out }
+  /me:
+    get:
+      summary: The signed-in staff member
+      responses:
+        "200": { description: OK }
+  /classes:
+    get:
+      summary: The teacher's classes (administrators get the whole school)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ClassSummary" }
+    post:
+      summary: A teacher creates a class (becomes its class teacher)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClassSummary" }
+      responses:
+        "201": { description: Created }
+        "400": { description: Name missing or already used, or grade not 1-5 }
+  /classes/{classId}/children:
+    post:
+      summary: The class teacher adds a child
+      parameters:
+        - $ref: "#/components/parameters/classId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChildEdit" }
+      responses:
+        "201": { description: Created (returns Child) }
+  /children/{childId}:
+    patch:
+      summary: The class teacher edits a child (name, hand, consent)
+      parameters:
+        - $ref: "#/components/parameters/childId"
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChildEdit" }
+      responses:
+        "200": { description: OK (returns Child) }
+    delete:
+      summary: Remove a child and all their sessions and recordings
+      parameters:
+        - $ref: "#/components/parameters/childId"
+      responses:
+        "204": { description: Removed }
   /classes/{classId}:
     get:
       summary: Class register with each child's latest signal
@@ -26,13 +117,32 @@ paths:
   /sessions:
     post:
       summary: Upload one child's screening session (handwriting strokes + reading audio)
+      description: |
+        Multipart: part `session` is the SessionUpload JSON; each recording
+        is a WAV part named `reading_<prompt_id>` or
+        `reading_<prompt_id>_<item>`. Only the class teacher can upload,
+        and only with parent consent and child assent.
       requestBody:
         required: true
         content:
           multipart/form-data:
-            schema: { $ref: "#/components/schemas/SessionUpload" }
+            schema:
+              type: object
+              required: [session]
+              properties:
+                session: { $ref: "#/components/schemas/SessionUpload" }
       responses:
-        "202": { description: Accepted for scoring }
+        "202":
+          description: Accepted for scoring
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id: { type: string, format: uuid }
+        "200": { description: Already received (same client_id); same session_id }
+        "400": { description: Invalid session or recording }
+        "409": { description: No parent consent or child assent }
   /children/{childId}/result:
     get:
       summary: Latest screening result (teacher only)
@@ -45,6 +155,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Result" }
         "204": { description: Session received, result still pending }
+        "404": { description: Not screened yet, or not your child }
   /referrals:
     get:
       summary: Referral list for the school (administrator only)
@@ -103,6 +214,31 @@ components:
           minimum: 0
           default: 0
           description: Completed screenings; a rescreen gets different prompts
+    ClassSummary:
+      type: object
+      required: [name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }
+        name_ur: { type: string }
+        grade: { type: [integer, "null"], minimum: 1, maximum: 5 }
+        children_count: { type: integer, readOnly: true }
+    ChildEdit:
+      type: object
+      properties:
+        display_name: { type: string }
+        writing_hand: { type: string, enum: [right, left] }
+        parent_consent: { type: boolean }
+        child_assent: { type: boolean }
+        consent_record:
+          type: [object, "null"]
+          description: In-app parent consent
+          required: [parent_name, relation, language, at]
+          properties:
+            parent_name: { type: string }
+            relation: { type: string, enum: [mother, father, guardian] }
+            language: { type: string, enum: [ur, en] }
+            at: { type: string, format: date-time }
     ClassRoom:
       type: object
       required: [id, name, name_ur, children]
@@ -167,6 +303,10 @@ components:
         sounds, ran- rapid naming, wl- word list, r- passage).
       properties:
         child_id: { type: string }
+        client_id:
+          type: string
+          maxLength: 64
+          description: Made on the phone; a retried upload with the same id is stored once
         started_at: { type: string, format: date-time }
         writing:
           type: array
