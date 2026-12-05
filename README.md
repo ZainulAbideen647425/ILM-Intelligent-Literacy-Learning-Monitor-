@@ -132,7 +132,7 @@ The frontend is built in a 2-week sprint of six phases. Each phase is merged thr
 | F3 · Days 5–7 | Child writing and reading screens | ✅ Gate passed ([report](docs/testing/F3-gate-report.md)) |
 | F4 · Days 8–9 | Result screen, referral actions, full Urdu/English | ✅ Gate passed ([report](docs/testing/F4-gate-report.md)) |
 | F5 · Days 10–12 | Admin web dashboard | ✅ Gate passed ([report](docs/testing/F5-gate-report.md)) |
-| F6 · Days 13–14 | Regression, usability, acceptance | ⏳ Planned |
+| F6 · Days 13–14 | Regression, usability, acceptance | ✅ Automated gate passed · ⏳ usability + supervisor sign-off ([report](docs/testing/test-completion-report.md)) |
 
 ---
 
@@ -161,43 +161,33 @@ The frontend is built in a 2-week sprint of six phases. Each phase is merged thr
 
 ## Getting Started
 
-> Setup steps will be finalised as each component lands. The commands below reflect the planned layout.
+### Mobile app (teacher & child)
 
-### Prerequisites
-
-- Python 3.11+
-- Flutter SDK (stable channel)
-- PostgreSQL 15+
-- Git
-
-### Backend
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env             # set DB credentials and SECRET_KEY
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
-
-### Mobile app
+Requires **Flutter 3.47+** (tested on 3.50.1) and the Android SDK, or Chrome for a quick preview.
 
 ```bash
 cd mobile
 flutter pub get
-flutter run                      # connect an Android device or emulator
+flutter test          # 115 tests
+flutter run           # on an Android phone/emulator (Android 6.0+)
 ```
 
-### ML pipeline
+Demo sign-in: any school email (e.g. `teacher@school.pk`) and a password of 8+ characters (e.g. `classroom1`), then create a 4-digit PIN. A ready-made **debug APK** is attached to every CI run (Actions → latest run → `ilm-debug-apk`).
+
+### Web dashboard (school administrator)
+
+Requires **Python 3.12+**. Full steps in [backend/README.md](backend/README.md).
 
 ```bash
-cd ml
-pip install -r requirements.txt
-# training and evaluation entry points will be documented per module
+cd backend
+pip install -r requirements-dev.txt
+set ILM_DEBUG=1            # macOS/Linux: export ILM_DEBUG=1
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver # http://127.0.0.1:8000  ·  admin@school.pk / classroom1
 ```
+
+Both run on **invented sample data** in the shape of [`docs/api-contract.yaml`](docs/api-contract.yaml); the real backend plugs in behind the same contract.
 
 ---
 
@@ -232,6 +222,8 @@ Each increment closes with its own unit and integration tests.
 | Pilot field test | Real classrooms: connectivity, devices, noise | Supervised run in 1–2 partner schools |
 
 Error analysis will explicitly report behaviour on **left-handed writers** and **regional accent variation**.
+
+Frontend sprint test documents (ISO/IEC/IEEE 29119-3): [test plan](docs/testing/test-plan.md) · test cases and gate reports per phase in [`docs/testing/`](docs/testing/) · [usability kit](docs/testing/usability-kit.md) · [acceptance checklist](docs/testing/acceptance-checklist.md) · [test completion report](docs/testing/test-completion-report.md).
 
 ---
 

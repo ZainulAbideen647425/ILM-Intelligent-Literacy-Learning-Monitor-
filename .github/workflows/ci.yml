@@ -5,6 +5,11 @@ on:
     branches: ["**"]
   pull_request:
     branches: [main]
+  # Nightly regression: catches breakage from new Flutter/Django/package
+  # releases even on days with no commits.
+  schedule:
+    - cron: "17 21 * * *"  # 02:17 Pakistan time
+  workflow_dispatch:
 
 permissions:
   contents: write  # lets the format step push a style commit on feature branches
