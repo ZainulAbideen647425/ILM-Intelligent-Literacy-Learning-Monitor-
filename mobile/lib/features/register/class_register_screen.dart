@@ -12,6 +12,7 @@ import '../../shared/widgets/progress_ring.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/sign_in_screen.dart';
 import '../child_session/child_session_screen.dart';
+import '../child_session/prompts.dart';
 import '../result/result_screen.dart';
 import 'register_controller.dart';
 
@@ -47,8 +48,16 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
   }
 
   Future<void> _start(Child child) async {
+    final controller = _controller!;
+    final prompts = const PromptPlanner().planFor(
+      child.id,
+      attempt: controller.attemptFor(child),
+      avoid: controller.lastPromptIds,
+    );
     final capture = await Navigator.of(context).push<SessionCapture>(
-      MaterialPageRoute(builder: (_) => ChildSessionScreen(student: child)),
+      MaterialPageRoute(
+        builder: (_) => ChildSessionScreen(student: child, prompts: prompts),
+      ),
     );
     if (!mounted || capture == null) return;
     _controller!.completeSession(child.id, capture: capture);

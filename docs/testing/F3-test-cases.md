@@ -28,3 +28,16 @@
 ## Content review
 
 The prompt set (`lib/features/child_session/prompts.dart`) is a first draft: Urdu ب / پ / ت (dot-confusion letters), English b / d (reversal) and one short Urdu passage. It must be reviewed by a teacher and the collaborating clinician before the pilot.
+
+## Added: per-child prompts (feature/varied-prompts)
+
+| ID | Requirement | Technique | Automated in |
+| --- | --- | --- | --- |
+| F3-TC-13 | A session is 3 Urdu + 2 English letters (each from a different confusion group), then one Urdu and one English passage | Structure check | `test/features/prompt_planner_test.dart` |
+| F3-TC-14 | Same child + attempt → same plan (repeatable, auditable) | Determinism | `test/features/prompt_planner_test.dart` |
+| F3-TC-15 | Classmates get different plans; passages spread across the bank | Distribution over a class of 30 | `test/features/prompt_planner_test.dart` |
+| F3-TC-16 | A rescreen never repeats the child's previous passages | State transition over attempts 0–4 | `test/features/prompt_planner_test.dart` |
+| F3-TC-17 | Consecutive children on one phone share no letter or passage | Sequence over a class of 30 | `test/features/prompt_planner_test.dart` |
+| F3-TC-18 | Bank integrity: unique ids, right script, 10–25 words per passage | Exhaustive | `test/features/prompt_planner_test.dart` |
+| F3-TC-19 | Bank text follows the language rules | Keyword scan | `test/features/prompt_planner_test.dart` |
+| F3-TC-20 | In the app, the next child after Noor gets a plan with nothing in common with hers | Use case | `test/features/journey_test.dart` |

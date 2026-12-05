@@ -44,6 +44,7 @@ class Child {
     required this.hasConsent,
     this.isNextUp = false,
     this.hasPendingSession = false,
+    this.sessionsCount = 0,
   });
 
   factory Child.fromJson(Map<String, Object?> json) => Child(
@@ -52,6 +53,8 @@ class Child {
     signal: Signal.fromWire(json['signal']! as String),
     hasConsent: json['has_consent']! as bool,
     isNextUp: (json['is_next_up'] as bool?) ?? false,
+    hasPendingSession: (json['has_pending_session'] as bool?) ?? false,
+    sessionsCount: (json['sessions_count'] as int?) ?? 0,
   );
 
   final String id;
@@ -62,6 +65,10 @@ class Child {
 
   /// A session was recorded and is waiting to sync or be scored.
   final bool hasPendingSession;
+
+  /// Screenings already completed for this child (0 = never screened).
+  /// Used so a rescreen gets different prompts.
+  final int sessionsCount;
 
   /// First name, used in prompts such as "Start with Noor".
   String get firstName => displayName.trim().split(RegExp(r'\s+')).first;
@@ -82,6 +89,7 @@ class Child {
     hasConsent: hasConsent ?? this.hasConsent,
     isNextUp: isNextUp ?? this.isNextUp,
     hasPendingSession: hasPendingSession ?? this.hasPendingSession,
+    sessionsCount: sessionsCount,
   );
 
   /// Up to two initials from the display name, e.g. "Areeba Khan" -> "AK".

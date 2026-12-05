@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilm_mobile/core/models/session_capture.dart';
-import 'package:ilm_mobile/features/child_session/prompts.dart';
 import 'package:ilm_mobile/features/child_session/reading_controller.dart';
 import 'package:ilm_mobile/features/child_session/writing_controller.dart';
 
@@ -170,21 +169,22 @@ void main() {
           ],
         ),
       ],
-      readingPromptId: 'r-ur-1',
-      readingAudioPath: '/tmp/r.wav',
+      readings: const [
+        ReadingSample(promptId: 'r-ur-3', audioPath: '/tmp/ur.wav'),
+        ReadingSample(promptId: 'r-en-5', audioPath: '/tmp/en.wav'),
+      ],
     );
     final json =
         jsonDecode(jsonEncode(capture.toJson())) as Map<String, Object?>;
     expect(
       json.keys,
-      containsAll([
-        'child_id',
-        'started_at',
-        'writing',
-        'reading_prompt_id',
-        'reading_audio_path',
-      ]),
+      containsAll(['child_id', 'started_at', 'writing', 'readings']),
     );
+    expect(json['readings'], [
+      {'prompt_id': 'r-ur-3', 'audio_path': '/tmp/ur.wav'},
+      {'prompt_id': 'r-en-5', 'audio_path': '/tmp/en.wav'},
+    ]);
+    expect(capture.promptIds, {'w-ur-be', 'r-ur-3', 'r-en-5'});
     final sample = (json['writing']! as List).single as Map<String, Object?>;
     expect(
       sample.keys,
@@ -195,15 +195,5 @@ void main() {
             as Map<String, Object?>;
     expect(point, {'x': 1.2, 'y': 2.0, 't': 0, 'p': null});
     expect(capture.writing.single.pointCount, 2);
-  });
-
-  test('prompt set: 5 writing prompts then 1 reading passage', () {
-    final kinds = ScreeningPrompts.standard.map((p) => p.kind).toList();
-    expect(kinds.where((k) => k == PromptKind.writing), hasLength(5));
-    expect(kinds.last, PromptKind.reading);
-    expect(
-      ScreeningPrompts.standard.map((p) => p.id).toSet(),
-      hasLength(ScreeningPrompts.standard.length),
-    );
   });
 }
