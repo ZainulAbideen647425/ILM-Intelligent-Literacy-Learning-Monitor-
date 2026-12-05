@@ -17,7 +17,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from api.models import Result, ScreeningSession
+from api.models import Referral, Result, ScreeningSession, Signal
 from api.serializers import ScoreImportSerializer
 
 
@@ -60,4 +60,8 @@ class Command(BaseCommand):
                 )
                 session.status = ScreeningSession.Status.SCORED
                 session.save(update_fields=["status"])
+                # A follow-up puts the child on the school's referral list
+                # (first step: meet the parents), once.
+                if row["signal"] == Signal.FOLLOW_UP:
+                    Referral.objects.get_or_create(child=session.child)
         self.stdout.write(self.style.SUCCESS(f"Imported {len(rows)} results."))

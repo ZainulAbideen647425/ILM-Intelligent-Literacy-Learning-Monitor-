@@ -22,20 +22,38 @@ from .pdf import referral_pdf
 ADMIN_GROUP = "school_admin"
 
 
+def admin_staff(request):
+    """The signed-in administrator's school account, or None (sample data)."""
+    staff = getattr(request.user, "staff", None)
+    return staff if staff is not None and staff.is_admin else None
+
+
 def school_admin_required(view):
     @login_required
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         user = request.user
-        if not (user.is_superuser or user.groups.filter(name=ADMIN_GROUP).exists()):
+        allowed = user.is_superuser or user.groups.filter(name=ADMIN_GROUP).exists() or admin_staff(request) is not None
+        if not allowed:
             raise PermissionDenied
         return view(request, *args, **kwargs)
 
     return wrapped
 
 
+def current_school(request) -> services.School:
+    staff = admin_staff(request)
+    return services.school_from_db(staff) if staff else services.school_for_request(request)
+
+
 def _base_context(request, active: str) -> dict:
-    return {"school": services.school_for_request(request), "active": active, "sample_data": True}
+    staff = admin_staff(request)
+    return {
+        "school": current_school(request),
+        "active": active,
+        "sample_data": staff is None,
+        "can_manage": staff is not None,
+    }
 
 
 @require_GET
@@ -84,6 +102,17 @@ def referrals(request):
 @school_admin_required
 def update_referral(request, child_id: str):
     status = request.POST.get("status", "")
+    staff = admin_staff(request)
+    if staff is not None:
+        from api.models import Referral
+
+        referral = Referral.objects.filter(child__school_class__school=staff.school, child__public_id=child_id).first()
+        if referral is None or status not in services.REFERRAL_STATUSES:
+            return HttpResponseBadRequest("Unknown child or status.")
+        referral.status = status
+        referral.updated_by = staff
+        referral.save(update_fields=["status", "updated_by", "updated_at"])
+        return redirect("dashboard:referrals")
     school = services.demo_school()
     if child_id not in school.referrals or status not in services.REFERRAL_STATUSES:
         return HttpResponseBadRequest("Unknown child or status.")
@@ -96,7 +125,7 @@ def update_referral(request, child_id: str):
 @require_GET
 @school_admin_required
 def referral_list_pdf(request):
-    school = services.school_for_request(request)
+    school = current_school(request)
     selected = set(request.GET.getlist("child"))
     rows = school.referral_rows(services.NEEDS_NEXT_STEP + ("getting_help",))
     if selected:
@@ -139,7 +168,7 @@ def notify_parent(request, child_id: str):
     backend stores them. Nothing is sent without the consent tick, and the
     message never carries results or labels.
     """
-    school = services.school_for_request(request)
+    school = current_school(request)
     if child_id not in school.referrals:
         raise Http404("Not on the referral list.")
     child = school.children[child_id]

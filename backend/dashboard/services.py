@@ -1,10 +1,11 @@
 """School data for the dashboard.
 
-During the frontend sprint the dashboard runs on generated sample data in
-the same shape as docs/api-contract.yaml. The real backend replaces
-`demo_school()` with database queries; views and templates stay the same.
+An administrator with a school account (StaffProfile, role school_admin)
+sees their real school from the database (`school_from_db`). Accounts
+without one (older demo logins) see the generated sample school, marked
+"Sample data", in the same shape; views and templates are shared.
 
-Every name here is invented sample data.
+Every name in the sample school is invented.
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ class Child:
 class Teacher:
     id: str
     name: str
+    active: bool = True
 
 
 @dataclass(frozen=True)
@@ -272,3 +274,86 @@ def school_for_request(request) -> School:
         children=base.children,
         referrals=referrals,
     )
+
+
+# ---- Real school data (database) -----------------------------------------
+
+
+def school_from_db(staff) -> School:
+    """The administrator's own school from the database, in the same shape as
+    the sample school, so every page and the PDF work unchanged."""
+    from django.db.models import Max
+    from django.utils import timezone
+
+    from api.models import Referral as ReferralRow
+    from api.models import Result, ScreeningSession, StaffProfile
+    from api.models import SchoolClass as ClassRow
+
+    school = staff.school
+    class_rows = list(ClassRow.objects.filter(school=school).select_related("teacher").prefetch_related("children"))
+    teacher_rows = StaffProfile.objects.filter(school=school).filter(models_q_teacher_or_has_class(school)).distinct()
+    teachers = {
+        str(t.pk): Teacher(str(t.pk), t.display_name, t.user.is_active) for t in teacher_rows.select_related("user")
+    }
+
+    last = dict(
+        ScreeningSession.objects.filter(child__school_class__school=school)
+        .values("child__school_class")
+        .annotate(last=Max("started_at"))
+        .values_list("child__school_class", "last")
+    )
+    classes = {
+        c.public_id: SchoolClass(
+            id=c.public_id,
+            name=c.name,
+            name_ur=c.name_ur,
+            grade=c.grade or 0,
+            teacher_id=str(c.teacher_id),
+            last_screened=timezone.localdate(last[c.pk]) if c.pk in last else None,
+        )
+        for c in class_rows
+    }
+
+    # Latest scored signal per child.
+    latest: dict[int, str] = {}
+    for child_pk, signal in (
+        Result.objects.filter(session__child__school_class__school=school)
+        .order_by("session__child", "-session__started_at")
+        .values_list("session__child", "signal")
+    ):
+        latest.setdefault(child_pk, signal)
+    children = {}
+    for c in class_rows:
+        for kid in c.children.all():
+            children[kid.public_id] = Child(
+                id=kid.public_id,
+                name=kid.display_name,
+                class_id=c.public_id,
+                signal=latest.get(kid.pk, "not_yet"),
+            )
+
+    referrals = {
+        r.child.public_id: Referral(
+            child_id=r.child.public_id,
+            status=r.status,
+            since=timezone.localdate(r.updated_at),
+            note=r.note,
+        )
+        for r in ReferralRow.objects.filter(child__school_class__school=school).select_related("child")
+    }
+    return School(
+        name=school.name,
+        today=timezone.localdate(),
+        teachers=teachers,
+        classes=classes,
+        children=children,
+        referrals=referrals,
+    )
+
+
+def models_q_teacher_or_has_class(school):
+    from django.db.models import Q
+
+    from api.models import Role
+
+    return Q(role=Role.TEACHER) | Q(classes__school=school)
