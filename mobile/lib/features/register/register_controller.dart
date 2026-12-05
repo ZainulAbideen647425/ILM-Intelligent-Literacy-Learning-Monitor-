@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/models/models.dart';
 import '../../core/models/session_capture.dart';
+import '../../core/parents/parent_notice.dart';
 import '../../data/screening_repository.dart';
 
 enum RegisterFilter { everyone, followUp, notYet }
@@ -38,6 +39,15 @@ class RegisterController extends ChangeNotifier {
   final Map<String, ReferralStatus> _referrals = {};
   final Set<String> _rescreen = {};
   final Map<String, String> _notes = {};
+  final Map<String, ParentNotice> _notices = {};
+
+  /// Last time the parent was told (WhatsApp or email), if ever.
+  ParentNotice? noticeOf(String childId) => _notices[childId];
+
+  void recordParentNotice(String childId, NoticeChannel channel, DateTime at) {
+    _notices[childId] = ParentNotice(channel: channel, at: at);
+    notifyListeners();
+  }
 
   ReferralStatus? referralOf(String childId) => _referrals[childId];
   bool isRescreenPlanned(String childId) => _rescreen.contains(childId);

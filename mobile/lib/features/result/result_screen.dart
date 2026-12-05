@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/models/models.dart';
+import '../../core/parents/parent_notice.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/ilm_button.dart';
 import '../../shared/widgets/result_widgets.dart';
 import '../../shared/widgets/signal_chip.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../register/register_controller.dart';
+import 'notify_parent_screen.dart';
 
 /// Screen 3 of the design: the result, for the teacher only. Reached from the
 /// class register (behind the teacher PIN); never shown in child mode.
@@ -52,6 +54,7 @@ class ResultScreen extends StatelessWidget {
           final onList = controller.referralOf(student.id) != null;
           final rescreen = controller.isRescreenPlanned(student.id);
           final teacherNote = controller.noteOf(student.id);
+          final notice = controller.noticeOf(student.id);
           return ListView(
             children: [
               Container(
@@ -152,6 +155,39 @@ class ResultScreen extends StatelessWidget {
                           ? null
                           : () => controller.addToReferralList(student.id),
                     ),
+                    if (onList) ...[
+                      const SizedBox(height: IlmSpace.md),
+                      IlmButton(
+                        key: const Key('notify-parent'),
+                        label: s.notifyParent,
+                        icon: Icons.family_restroom_rounded,
+                        variant: IlmButtonVariant.secondary,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => NotifyParentScreen(
+                              student: student,
+                              classRoom: classRoom,
+                              controller: controller,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (notice != null) ...[
+                        const SizedBox(height: IlmSpace.xs),
+                        Text(
+                          s.parentNotified(
+                            '${notice.at.day}/${notice.at.month}/${notice.at.year}',
+                            notice.channel == NoticeChannel.whatsapp
+                                ? s.channelWhatsApp
+                                : s.channelEmail,
+                          ),
+                          key: const Key('parent-notified'),
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            color: IlmColors.inkMuted,
+                          ),
+                        ),
+                      ],
+                    ],
                     const SizedBox(height: IlmSpace.md),
                     IlmButton(
                       key: const Key('rescreen'),

@@ -4,6 +4,8 @@ import '../../data/auth_repository.dart';
 import '../audio/audio_capture.dart';
 import '../../data/screening_repository.dart';
 import '../security/pin_service.dart';
+import '../parents/parent_notice.dart';
+import '../platform/external_links.dart';
 import 'teacher_profile.dart';
 
 /// Where the teacher is in the sign-in flow.
@@ -22,7 +24,16 @@ class AppSession extends ChangeNotifier {
     this.audioCaptureFactory = RecordAudioCapture.new,
     this.classId = 'class-3b',
     TeacherProfiles? profiles,
-  }) : profiles = profiles ?? TeacherProfiles(InMemoryPinStore());
+    ParentContacts? parents,
+    this.openExternal = openInOtherApp,
+  }) : profiles = profiles ?? TeacherProfiles(InMemoryPinStore()),
+       parents = parents ?? ParentContacts(InMemoryPinStore());
+
+  /// Parent contacts, encrypted on the phone, kept only with consent.
+  final ParentContacts parents;
+
+  /// Opens WhatsApp or email (a fake in tests).
+  final OpenExternal openExternal;
 
   /// The last teacher on this phone (name + email).
   final TeacherProfiles profiles;

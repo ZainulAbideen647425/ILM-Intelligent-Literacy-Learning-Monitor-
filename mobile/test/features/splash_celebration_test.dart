@@ -90,6 +90,26 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('SPLASH-07 book, Jugnu and wordmark are centred on a phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(IlmApp(session: newSession(), showSplash: true));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1700));
+      final middle =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio / 2;
+      for (final finder in [
+        find.byKey(const Key('splash-jugnu')),
+        find.text('ILM'),
+      ]) {
+        expect(tester.getCenter(finder).dx, closeTo(middle, 1));
+      }
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('SPLASH-04 Urdu splash shows the Urdu name', (tester) async {
       await tester.pumpWidget(
         IlmApp(

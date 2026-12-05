@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Notify parent · {{ child.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Notify parent</h1>
+  <a class="button" href="{% url 'dashboard:referrals' %}">Back to referrals</a>
+</div>
+<div class="card">
+  <p class="notify__child"><strong>{{ child.name }}</strong> · {{ klass.name }} · {{ teacher.name }}</p>
+  <p class="hint">Invite the parent to talk. The message never shares results, scores or labels. The details are explained in person at school.</p>
+  <form method="post" class="notify" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="notify__errors" role="alert">
+      <p class="error">Please fix the highlighted fields.</p>
+    </div>
+    {% endif %}
+    {% for field in form %}
+      {% if field.name == "may_contact" %}
+      <div class="check">
+        {{ field }}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      </div>
+      {% else %}
+      <div>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+      {% endif %}
+      {% for error in field.errors %}<p class="field-error" id="{{ field.auto_id }}-error">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <div class="notify__actions">
+      <button type="submit" name="action" value="whatsapp" class="button button--primary">Send on WhatsApp</button>
+      <button type="submit" name="action" value="email" class="button">Send email</button>
+      <button type="submit" name="action" value="refresh" class="button">Rebuild message</button>
+    </div>
+    <p class="hint">WhatsApp or your email app opens with the message ready. Read it, then press send there.</p>
+  </form>
+</div>
+{% endblock %}
