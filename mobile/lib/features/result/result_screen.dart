@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/models/models.dart';
+import '../../core/models/teacher_checklist.dart';
 import '../../core/parents/parent_notice.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/ilm_button.dart';
 import '../../shared/widgets/result_widgets.dart';
 import '../../shared/widgets/signal_chip.dart';
 import '../../shared/widgets/truck_art.dart';
+import '../checklist/teacher_checklist_screen.dart';
 import '../register/register_controller.dart';
 import 'notify_parent_screen.dart';
 
@@ -56,6 +58,8 @@ class ResultScreen extends StatelessWidget {
           final rescreen = controller.isRescreenPlanned(student.id);
           final teacherNote = controller.noteOf(student.id);
           final notice = controller.noticeOf(student.id);
+          final checklist = controller.checklistOf(student.id);
+          final cautions = checklist?.cautions ?? const <ChecklistCaution>[];
           return ListView(
             children: [
               Container(
@@ -125,6 +129,12 @@ class ResultScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(height: IlmSpace.md),
+                    _TrendCard(result: result),
+                    if (cautions.isNotEmpty) ...[
+                      const SizedBox(height: IlmSpace.md),
+                      _CautionCard(cautions: cautions),
+                    ],
                     if (result.handwritingNote) ...[
                       const SizedBox(height: IlmSpace.lg),
                       Container(
@@ -240,6 +250,16 @@ class ResultScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: IlmSpace.md),
                     IlmButton(
+                      key: const Key('edit-checklist'),
+                      label: checklist == null
+                          ? s.checklistMissing
+                          : s.checklistEdit,
+                      icon: Icons.fact_check_outlined,
+                      variant: IlmButtonVariant.secondary,
+                      onPressed: () => _editChecklist(context, checklist),
+                    ),
+                    const SizedBox(height: IlmSpace.md),
+                    IlmButton(
                       key: const Key('add-note'),
                       label: s.addNote,
                       icon: Icons.edit_note,
@@ -255,6 +275,19 @@ class ResultScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _editChecklist(
+    BuildContext context,
+    TeacherChecklist? current,
+  ) async {
+    final answers = await Navigator.of(context).push<TeacherChecklist>(
+      MaterialPageRoute(
+        builder: (_) =>
+            TeacherChecklistScreen(student: student, initial: current),
+      ),
+    );
+    if (answers != null) controller.setChecklist(student.id, answers);
   }
 
   Future<void> _editNote(BuildContext context, String? current) async {
@@ -313,6 +346,131 @@ class _NoteDialogState extends State<_NoteDialog> {
           child: Text(s.save),
         ),
       ],
+    );
+  }
+}
+
+String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';
+
+String _level(AppStrings s, Level l) => switch (l) {
+  Level.many => s.levelMany,
+  Level.some => s.levelSome,
+  Level.few => s.levelFew,
+};
+
+/// First screening, or how this one compares with the last: a sign that
+/// lasts after teaching is the reason to refer.
+class _TrendCard extends StatelessWidget {
+  const _TrendCard({required this.result});
+
+  final ScreeningResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    final before = result.previous;
+    final trend = result.trend;
+    if (before == null &&
+        result.signal != Signal.followUp &&
+        result.signal != Signal.watch) {
+      return const SizedBox.shrink();
+    }
+    final message = switch (trend) {
+      ScreeningTrend.firstTime => s.trendFirstTime,
+      ScreeningTrend.stillShowing => s.trendStill,
+      ScreeningTrend.improving => s.trendImproving,
+      ScreeningTrend.steady => s.trendSteady,
+    };
+    return Container(
+      key: const Key('trend-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(IlmSpace.md),
+      decoration: BoxDecoration(
+        color: IlmColors.white,
+        borderRadius: BorderRadius.circular(IlmRadius.md),
+        border: Border.all(color: IlmColors.sand),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (before != null) ...[
+            Text(
+              s.sinceLast(_date(before.screenedOn)),
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: IlmSpace.xs),
+            Text(
+              '${s.spelling}: ${_level(s, before.writingLevel)} → ${_level(s, result.writingLevel)}',
+              key: const Key('trend-spelling'),
+              style: theme.textTheme.bodyMedium,
+            ),
+            Text(
+              '${s.reading}: ${_level(s, before.readingLevel)} → ${_level(s, result.readingLevel)}',
+              key: const Key('trend-reading'),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: IlmSpace.sm),
+          ],
+          Text(
+            message,
+            key: Key('trend-${trend.name}'),
+            style: theme.textTheme.bodyLarge,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cautions from the teacher's checklist (eyesight, hearing, schooling...).
+class _CautionCard extends StatelessWidget {
+  const _CautionCard({required this.cautions});
+
+  final List<ChecklistCaution> cautions;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    String text(ChecklistCaution c) => switch (c) {
+      ChecklistCaution.checkSenses => s.cautionSenses,
+      ChecklistCaution.missedSchool => s.cautionMissedSchool,
+      ChecklistCaution.newLanguage => s.cautionNewLanguage,
+      ChecklistCaution.broaderLanguage => s.cautionBroader,
+      ChecklistCaution.familyHistory => s.cautionFamily,
+    };
+    return Container(
+      key: const Key('caution-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(IlmSpace.md),
+      decoration: BoxDecoration(
+        color: IlmColors.cream,
+        borderRadius: BorderRadius.circular(IlmRadius.md),
+        border: Border.all(color: IlmColors.marigoldText),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.info_outline, color: IlmColors.aubergine),
+              const SizedBox(width: IlmSpace.sm),
+              Text(s.keepInMind, style: theme.textTheme.titleMedium),
+            ],
+          ),
+          const SizedBox(height: IlmSpace.xs),
+          for (final c in cautions)
+            Padding(
+              padding: const EdgeInsets.only(top: IlmSpace.xs),
+              child: Text(
+                '• ${text(c)}',
+                key: Key('caution-${c.name}'),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -10,8 +10,9 @@ import '../reading_controller.dart';
 /// White card with the instruction and the task content in the right
 /// script: Gulzar for Urdu, Baloo 2 / Atkinson Hyperlegible for English.
 ///
-/// * Dictation: the word is hidden from the child; the teacher holds a
-///   button to see it, then says it aloud.
+/// * Dictation and "repeat after me": the words are hidden from the child;
+///   the teacher holds a button to see them, then says them aloud.
+/// * Sound games: the teacher's spoken questions, numbered.
 /// * Letter sounds and word lists: the items in large type, made-up words
 ///   under their own label.
 /// * Rapid naming: a 5 x 4 grid of coloured circles.
@@ -26,6 +27,8 @@ class PromptCard extends StatelessWidget {
     final s = AppStrings.of(context);
     final heading = switch (prompt.task) {
       PromptTask.dictation => s.listenAndWrite,
+      PromptTask.phonological => s.soundGames,
+      PromptTask.nonWordRepetition => s.repeatAfterMe,
       PromptTask.letterSounds => s.sayLetterSounds,
       PromptTask.rapidNaming => s.nameColours,
       PromptTask.wordList => s.readTheseWords,
@@ -52,7 +55,19 @@ class PromptCard extends StatelessWidget {
           KeyedSubtree(
             key: Key('prompt-${prompt.id}'),
             child: switch (prompt.task) {
-              PromptTask.dictation => _DictationWord(prompt: prompt),
+              PromptTask.dictation => _HiddenWords(
+                prompt: prompt,
+                words: [prompt.text],
+                hint: s.teacherSayWord,
+                buttonLabel: s.holdToSeeWord,
+              ),
+              PromptTask.nonWordRepetition => _HiddenWords(
+                prompt: prompt,
+                words: prompt.items,
+                hint: s.teacherSayWords,
+                buttonLabel: s.holdToSeeWords,
+              ),
+              PromptTask.phonological => _Questions(prompt: prompt),
               PromptTask.letterSounds => _ItemWrap(
                 prompt: prompt,
                 items: prompt.items,
@@ -94,17 +109,25 @@ TextStyle _scriptStyle(ScreeningPrompt p, double size, {required bool bold}) =>
       color: IlmColors.aubergine,
     );
 
-/// The dictation word, visible only while the teacher holds the button.
-class _DictationWord extends StatefulWidget {
-  const _DictationWord({required this.prompt});
+/// Words the teacher says, visible only while the teacher holds the button.
+class _HiddenWords extends StatefulWidget {
+  const _HiddenWords({
+    required this.prompt,
+    required this.words,
+    required this.hint,
+    required this.buttonLabel,
+  });
 
   final ScreeningPrompt prompt;
+  final List<String> words;
+  final String hint;
+  final String buttonLabel;
 
   @override
-  State<_DictationWord> createState() => _DictationWordState();
+  State<_HiddenWords> createState() => _HiddenWordsState();
 }
 
-class _DictationWordState extends State<_DictationWord> {
+class _HiddenWordsState extends State<_HiddenWords> {
   bool _showing = false;
 
   void _set(bool value) {
@@ -127,7 +150,7 @@ class _DictationWordState extends State<_DictationWord> {
             ),
             const SizedBox(width: IlmSpace.sm),
             Expanded(
-              child: Text(s.teacherSayWord, style: theme.textTheme.bodyMedium),
+              child: Text(widget.hint, style: theme.textTheme.bodyMedium),
             ),
           ],
         ),
@@ -140,7 +163,7 @@ class _DictationWordState extends State<_DictationWord> {
             Semantics(
               button: true,
               toggled: _showing,
-              label: s.holdToSeeWord,
+              label: widget.buttonLabel,
               onTap: () => _set(!_showing),
               excludeSemantics: true,
               child: GestureDetector(
@@ -174,7 +197,7 @@ class _DictationWordState extends State<_DictationWord> {
                       const SizedBox(width: IlmSpace.xs),
                       Flexible(
                         child: Text(
-                          s.holdToSeeWord,
+                          widget.buttonLabel,
                           style: theme.textTheme.labelLarge,
                         ),
                       ),
@@ -199,16 +222,32 @@ class _DictationWordState extends State<_DictationWord> {
               ),
           ],
         ),
-        SizedBox(
-          height: 72,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
           child: Center(
             child: _showing
-                ? Text(
-                    prompt.text,
-                    key: const Key('dictation-word'),
-                    textDirection: _direction(prompt),
-                    style: _scriptStyle(prompt, 40, bold: true),
-                  )
+                ? widget.words.length == 1
+                      ? Text(
+                          widget.words.single,
+                          key: const Key('dictation-word'),
+                          textDirection: _direction(prompt),
+                          style: _scriptStyle(prompt, 40, bold: true),
+                        )
+                      : Directionality(
+                          key: const Key('repeat-words'),
+                          textDirection: _direction(prompt),
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: IlmSpace.md,
+                            children: [
+                              for (final w in widget.words)
+                                Text(
+                                  w,
+                                  style: _scriptStyle(prompt, 26, bold: true),
+                                ),
+                            ],
+                          ),
+                        )
                 : const ExcludeSemantics(
                     child: Icon(
                       Icons.hearing_rounded,
@@ -216,6 +255,60 @@ class _DictationWordState extends State<_DictationWord> {
                       color: IlmColors.lavenderDeep,
                     ),
                   ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The teacher's spoken questions, numbered. Answers are never shown.
+class _Questions extends StatelessWidget {
+  const _Questions({required this.prompt});
+
+  final ScreeningPrompt prompt;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    final style = _scriptStyle(prompt, 18, bold: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.record_voice_over_rounded,
+              color: IlmColors.peacock,
+            ),
+            const SizedBox(width: IlmSpace.sm),
+            Expanded(
+              child: Text(
+                s.teacherAskQuestions,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: IlmSpace.sm),
+        Directionality(
+          textDirection: _direction(prompt),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, q) in prompt.items.indexed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${i + 1}.  ', style: style),
+                      Expanded(child: Text(q, style: style)),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
       ],
@@ -382,7 +475,7 @@ class ReadingPanel extends StatelessWidget {
         };
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(IlmSpace.lg),
+          padding: const EdgeInsets.all(IlmSpace.md),
           decoration: BoxDecoration(
             color: IlmColors.white,
             borderRadius: BorderRadius.circular(IlmRadius.md),

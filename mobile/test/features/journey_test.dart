@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilm_mobile/app.dart';
+import 'package:ilm_mobile/core/models/teacher_checklist.dart';
 import 'package:ilm_mobile/core/security/pin_service.dart';
 import 'package:ilm_mobile/core/session/app_session.dart';
 import 'package:ilm_mobile/data/auth_repository.dart';
@@ -47,6 +48,24 @@ void main() {
   String? readingStatus(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('reading-status'))).data;
 
+  /// Taps "Start with …"; answers the teacher checklist the first time a
+  /// child starts (nothing of concern), then lands on the hand-over.
+  Future<void> startNext(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('start-next')));
+    await tester.pumpAndSettle();
+    if (find.byKey(const Key('checklist')).evaluate().isEmpty) return;
+    for (final q in ChecklistQuestion.values) {
+      final answer = q == ChecklistQuestion.understandsSpeech ? 'yes' : 'no';
+      final key = find.byKey(Key('check-${q.wire}-$answer'));
+      await tester.ensureVisible(key);
+      await tester.pumpAndSettle();
+      await tester.tap(key);
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const Key('checklist-continue')));
+    await tester.pumpAndSettle();
+  }
+
   /// Start → the practice circle → "I'm ready!" → the first real task.
   Future<void> beginTasks(WidgetTester tester) async {
     await tester.tap(find.byKey(const Key('begin')));
@@ -80,6 +99,10 @@ void main() {
   /// Records and finishes every spoken task, checking the battery order.
   Future<void> recordAll(WidgetTester tester) async {
     const order = [
+      (PromptTask.phonological, Script.urdu),
+      (PromptTask.phonological, Script.latin),
+      (PromptTask.nonWordRepetition, Script.urdu),
+      (PromptTask.nonWordRepetition, Script.latin),
       (PromptTask.letterSounds, Script.urdu),
       (PromptTask.letterSounds, Script.latin),
       (PromptTask.rapidNaming, Script.latin),
@@ -112,7 +135,7 @@ void main() {
   }
 
   /// Completes one full child session: hand-over, six dictation words
-  /// (a stroke on the canvas each), seven recordings, then the celebration.
+  /// (a stroke on the canvas each), eleven recordings, then the celebration.
   Future<void> completeSession(
     WidgetTester tester, {
     bool tapContinue = true,
@@ -120,7 +143,8 @@ void main() {
     await beginTasks(tester);
     await writeAll(tester);
     await passQuietReminder(tester);
-    // Seven recordings: letter sounds, RAN, word lists, passages.
+    // Eleven recordings: sound games, repeat after me, letter sounds, RAN,
+    // word lists, passages.
     await recordAll(tester);
     // The "all done" celebration plays once; Continue saves the session.
     expect(find.byKey(const Key('celebrate-title')), findsOneWidget);
@@ -223,8 +247,7 @@ void main() {
     'F2-TC-17 child mode cannot be left with back; teacher exits with PIN',
     (tester) async {
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       expect(find.byType(ChildSessionScreen), findsOneWidget);
       expect(find.text('Hand the phone to Noor'), findsOneWidget);
 
@@ -254,8 +277,7 @@ void main() {
     tester,
   ) async {
     await toRegister(tester);
-    await tester.tap(find.byKey(const Key('start-next')));
-    await tester.pumpAndSettle();
+    await startNext(tester);
     await tester.tap(find.byKey(const Key('teacher-exit')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('cancel-exit')));
@@ -267,8 +289,7 @@ void main() {
     'F2-TC-19 finishing all steps saves offline and moves to the next child',
     (tester) async {
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       await completeSession(tester);
       expect(find.byType(ClassRegisterScreen), findsOneWidget);
       expect(find.text('8 saved offline'), findsOneWidget);
@@ -288,8 +309,7 @@ void main() {
     'CELEB-05 back on the celebration saves, like Continue (no PIN asked)',
     (tester) async {
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       expect(find.byKey(const Key('handover-jugnu')), findsOneWidget);
       await completeSession(tester, tapContinue: false);
       await tester
@@ -356,8 +376,7 @@ void main() {
     tester,
   ) async {
     await toRegister(tester);
-    await tester.tap(find.byKey(const Key('start-next')));
-    await tester.pumpAndSettle();
+    await startNext(tester);
     await beginTasks(tester);
     // Noor (c05) gets her own plan; the first prompt is its first letter.
     final plan = planIds('c05');
@@ -401,12 +420,11 @@ void main() {
           FakeAudioCapture(levelsToEmit: const [-58, -52]),
     );
     await toRegister(tester);
-    await tester.tap(find.byKey(const Key('start-next')));
-    await tester.pumpAndSettle();
+    await startNext(tester);
     await beginTasks(tester);
     await writeAll(tester);
     await passQuietReminder(tester);
-    expect(find.text('Say the sound of each letter'), findsOneWidget);
+    expect(find.text('Sound games'), findsOneWidget);
     await tester.tap(find.byKey(const Key('start-recording')));
     await tester.pumpAndSettle();
     expect(find.text('Listening…'), findsOneWidget);
@@ -430,8 +448,7 @@ void main() {
     (tester) async {
       final handle = tester.ensureSemantics();
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       await beginTasks(tester);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -458,6 +475,8 @@ void main() {
         find.byKey(const Key('add-referral')),
         200,
       );
+      await tester.ensureVisible(find.byKey(const Key('add-referral')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('add-referral')));
       await tester.pumpAndSettle();
       expect(find.text('On the referral list'), findsOneWidget);
@@ -471,8 +490,7 @@ void main() {
     tester,
   ) async {
     await toRegister(tester);
-    await tester.tap(find.byKey(const Key('start-next')));
-    await tester.pumpAndSettle();
+    await startNext(tester);
     await completeSession(tester);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
@@ -487,8 +505,7 @@ void main() {
     'F3-TC-20 the next child on the same phone gets different letters and passages',
     (tester) async {
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       final noorPlan = planIds('c05');
       await completeSession(tester);
       await tester.pump(const Duration(seconds: 5));
@@ -496,8 +513,7 @@ void main() {
 
       // Taha (c08) is next; his plan avoids everything Noor just used.
       expect(find.text('Start with Taha'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       await beginTasks(tester);
       final tahaPlan = planIds('c08', avoid: noorPlan.toSet());
       expect(currentPrompt(tester).id, tahaPlan[0]);
@@ -510,8 +526,7 @@ void main() {
       tester,
     ) async {
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       expect(find.text('Teacher is right here with you.'), findsOneWidget);
       await tester.tap(find.byKey(const Key('begin')));
       await tester.pumpAndSettle();
@@ -537,8 +552,7 @@ void main() {
       tester,
     ) async {
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       await beginTasks(tester);
       await writeAll(tester);
       // Halfway is the first spoken task, right after the quiet reminder.
@@ -556,8 +570,7 @@ void main() {
       tester,
     ) async {
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       await beginTasks(tester);
       await writeAll(tester);
       expect(find.text('Story time! Shhh…'), findsOneWidget);
@@ -579,8 +592,7 @@ void main() {
         audioCaptureFactory: () => FakeAudioCapture(permission: false),
       );
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('start-next')));
-      await tester.pumpAndSettle();
+      await startNext(tester);
       await beginTasks(tester);
       await writeAll(tester);
       await passQuietReminder(tester);

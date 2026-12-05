@@ -103,4 +103,35 @@ void main() {
     final second = tester.getCenter(find.text('ت')).dx;
     expect(first, greaterThan(second), reason: 'first letter on the right');
   });
+
+  testWidgets('BAT-11 sound games show the questions, never the answers', (
+    tester,
+  ) async {
+    final set = PromptBank.englishSoundGames.first;
+    await pumpCard(tester, set);
+    expect(find.text('Sound games'), findsOneWidget);
+    for (final q in set.items) {
+      expect(find.text(q), findsOneWidget, reason: q);
+    }
+    expect(find.text('cake'), findsNothing);
+  });
+
+  testWidgets('BAT-12 repeat-after-me words stay hidden until held', (
+    tester,
+  ) async {
+    final set = PromptBank.englishRepeat.first;
+    await pumpCard(tester, set);
+    expect(find.text('Repeat after me'), findsOneWidget);
+    expect(find.text(set.items.first), findsNothing);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('teacher-word'))),
+    );
+    await tester.pump();
+    for (final w in set.items) {
+      expect(find.text(w), findsOneWidget, reason: w);
+    }
+    await gesture.up();
+    await tester.pump();
+    expect(find.text(set.items.last), findsNothing);
+  });
 }

@@ -2,6 +2,8 @@
 /// (`SessionUpload` in docs/api-contract.yaml).
 library;
 
+import 'teacher_checklist.dart';
+
 class StrokePoint {
   const StrokePoint({
     required this.x,
@@ -77,15 +79,28 @@ class SessionCapture {
     required this.startedAt,
     required this.writing,
     this.readings = const [],
+    this.checklist,
   });
 
   final String childId;
   final DateTime startedAt;
   final List<WritingSample> writing;
 
-  /// Seven recordings in task order: letter sounds (Urdu, English), rapid
-  /// naming, word lists (Urdu, English), passages (Urdu, English).
+  /// Eleven recordings in task order: sound games, repeat after me and
+  /// letter sounds (each Urdu, then English), rapid naming, word lists and
+  /// passages (each Urdu, then English).
   final List<ReadingSample> readings;
+
+  /// The teacher's answers about eyesight, hearing, schooling and language.
+  final TeacherChecklist? checklist;
+
+  SessionCapture withChecklist(TeacherChecklist? value) => SessionCapture(
+    childId: childId,
+    startedAt: startedAt,
+    writing: writing,
+    readings: readings,
+    checklist: value,
+  );
 
   /// Every prompt this session used (for "don't repeat for the next child").
   Set<String> get promptIds => {
@@ -98,5 +113,6 @@ class SessionCapture {
     'started_at': startedAt.toUtc().toIso8601String(),
     'writing': [for (final w in writing) w.toJson()],
     'readings': [for (final r in readings) r.toJson()],
+    if (checklist case final c?) 'teacher_checklist': c.toJson(),
   };
 }

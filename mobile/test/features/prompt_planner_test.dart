@@ -14,11 +14,11 @@ void main() {
       plan.where((p) => p.task == PromptTask.passage).toList();
 
   test(
-    'F3-TC-13 a plan is 6 dictation words, then letter sounds, RAN, word lists and passages',
+    'F3-TC-13 a plan is 6 dictation words, then sound games, repeat after me, letter sounds, RAN, word lists and passages',
     () {
       final plan = planner.planFor('c05');
       expect(plan, hasLength(PromptPlanner.stepCount));
-      expect(plan, hasLength(13));
+      expect(plan, hasLength(17));
       final writing = plan.take(6).toList();
       expect(writing.every((p) => p.kind == PromptKind.writing), isTrue);
       expect(writing.every((p) => p.task == PromptTask.dictation), isTrue);
@@ -36,6 +36,10 @@ void main() {
       final spoken = plan.skip(6).toList();
       expect(spoken.every((p) => p.kind == PromptKind.reading), isTrue);
       expect(spoken.map((p) => (p.task, p.script)), [
+        (PromptTask.phonological, Script.urdu),
+        (PromptTask.phonological, Script.latin),
+        (PromptTask.nonWordRepetition, Script.urdu),
+        (PromptTask.nonWordRepetition, Script.latin),
         (PromptTask.letterSounds, Script.urdu),
         (PromptTask.letterSounds, Script.latin),
         (PromptTask.rapidNaming, Script.latin),
@@ -46,7 +50,7 @@ void main() {
       ]);
       expect(
         plan.map((p) => p.id).toSet(),
-        hasLength(13),
+        hasLength(17),
         reason: 'no repeats inside a session',
       );
     },
@@ -100,11 +104,11 @@ void main() {
           isNot(now.last.id),
           reason: '$id English, attempt $attempt → ${attempt + 1}',
         );
-        final lists = planner.planFor(id, attempt: attempt).skip(6).take(5);
+        final lists = planner.planFor(id, attempt: attempt).skip(6).take(9);
         final nextLists = planner
             .planFor(id, attempt: attempt + 1)
             .skip(6)
-            .take(5);
+            .take(9);
         for (final (i, a) in lists.indexed) {
           expect(
             nextLists.elementAt(i).id,
@@ -256,6 +260,30 @@ void main() {
     );
     for (final p in PromptBank.all) {
       expect(banned.hasMatch(p.text), isFalse, reason: p.id);
+    }
+  });
+
+  test('BAT-09 sound games: 5 questions with 5 hidden answers, same order', () {
+    for (final set in [
+      ...PromptBank.urduSoundGames,
+      ...PromptBank.englishSoundGames,
+    ]) {
+      expect(set.items, hasLength(5), reason: set.id);
+      expect(set.answers, hasLength(5), reason: set.id);
+      expect(set.answers.every((a) => a.trim().isNotEmpty), isTrue);
+    }
+  });
+
+  test('BAT-10 repeat-after-me words get longer through each set', () {
+    for (final set in [...PromptBank.urduRepeat, ...PromptBank.englishRepeat]) {
+      expect(set.items, hasLength(5), reason: set.id);
+      for (var i = 1; i < set.items.length; i++) {
+        expect(
+          set.items[i].length,
+          greaterThanOrEqualTo(set.items[i - 1].length),
+          reason: '${set.id} word ${i + 1} is shorter than the one before',
+        );
+      }
     }
   });
 }

@@ -2,15 +2,17 @@
 
 The battery follows the research brief "How dyslexia is identified: reading, speaking and writing patterns" (Claude Docs, Dec 2026). It measures what separates children who need follow-up: **spelling under dictation**, **letter-sound knowledge**, **rapid naming (RAN)**, **real vs made-up word reading** and **passage reading**. Copying single letters was dropped: it mainly tests hand control, which is not where reading difficulty shows.
 
-Every child gets their own set from this bank, 13 steps, about 8–10 minutes:
+Every child gets their own set from this bank, 17 steps, about 11–13 minutes. Before a child's first screening the teacher answers a six-question checklist (eyesight, hearing, missed school, new language, understanding speech, family history); it adds cautions to the result and never changes the signal.
 
 | # | Task | Steps | What the child does | Id prefix |
 | --- | --- | --- | --- | --- |
 | 1 | Dictation | 6 | Teacher says a word twice; child writes it (2 Urdu + 1 Urdu made-up, 2 English + 1 English made-up) | `w-ur-`, `w-en-` (`x-` = made-up) |
-| 2 | Letter sounds | 2 | Says the sound of 6 letters (Urdu, then English) | `ls-` |
-| 3 | Rapid naming | 1 | Names 20 coloured circles as fast as possible | `ran-` |
-| 4 | Word reading | 2 | Reads 5 real words, then 5 made-up words (Urdu, then English) | `wl-` |
-| 5 | Passage | 2 | Reads a short paragraph (Urdu, then English) | `r-` |
+| 2 | Sound games (phonological awareness) | 2 | Teacher asks 5 spoken questions: first sound, rhyme, take a part away, blend sounds, last sound (Urdu, then English) | `pa-` |
+| 3 | Repeat after me (non-word repetition) | 2 | Teacher says 5 made-up words of growing length; the child repeats each (Urdu, then English) | `nwr-` |
+| 4 | Letter sounds | 2 | Says the sound of 6 letters (Urdu, then English) | `ls-` |
+| 5 | Rapid naming | 1 | Names 20 coloured circles as fast as possible | `ran-` |
+| 6 | Word reading | 2 | Reads 5 real words, then 5 made-up words (Urdu, then English) | `wl-` |
+| 7 | Passage | 2 | Reads a short paragraph (Urdu, then English) | `r-` |
 
 The planner (`mobile/lib/features/child_session/prompts.dart`) picks them so that:
 
@@ -35,6 +37,28 @@ The word is hidden from the child. The teacher holds **"Hold to see the word"**,
 | Urdu made-up | تَلُوپ `w-ur-x-taloop` · کَپُود `w-ur-x-kapood` · دَمُوک `w-ur-x-damook` · رَپَاٹ `w-ur-x-rapaat` · پِیلُوس `w-ur-x-peeloos` · جَبُون `w-ur-x-jaboon` |
 | English words | cat · sun · bed · fish · hand · stop · frog · milk (`w-en-<word>`) |
 | English made-up | vop · nid · tep · gub · fim · lod (`w-en-x-<word>`) |
+
+## Sound games
+
+Same question types in the same order in every set. The expected answers are stored with the prompt for scoring and never shown.
+
+| Id | Questions (expected answer) |
+| --- | --- |
+| `pa-ur-1` | مچھلی کی پہلی آواز (م) · بال / گال ہم قافیہ؟ (ہاں) · کتاب بغیر کِ (تاب) · ب… ا… ل (بال) · سیب کی آخری آواز (ب) |
+| `pa-ur-2` | گھر کی پہلی آواز (گھ) · رات / بات ہم قافیہ؟ (ہاں) · پانی بغیر پا (نی) · ن… ا… م (نام) · قلم کی آخری آواز (م) |
+| `pa-en-1` | first sound in *fish* (f) · *sun* / *fun* rhyme? (yes) · *cupcake* without *cup* (cake) · c-a-t (cat) · last sound in *dog* (g) |
+| `pa-en-2` | first sound in *map* (m) · *hat* / *pen* rhyme? (no) · *sunset* without *sun* (set) · s-i-t (sit) · last sound in *bus* (s) |
+
+## Repeat after me
+
+The words are hidden from the child; the teacher holds "Hold to see the words" and says them one at a time. **Before the pilot, replace the teacher's voice with recordings** so every child hears the same thing.
+
+| Id | Words (growing length) |
+| --- | --- |
+| `nwr-ur-1` | پَامُو · لِیکَا · تَمُوکَا · سَبِیلَانُو · کَمَارُوتِیلَا |
+| `nwr-ur-2` | دُوپِی · نَاسُو · رَبُوکَا · جَمِیتَارُو · پَلُوسَانِیکَا |
+| `nwr-en-1` | bep · tafo · mupal · dofisam · kipotalun |
+| `nwr-en-2` | gop · lumo · fenap · darimol · nopelaskin |
 
 ## 2. Letter-sound sets
 

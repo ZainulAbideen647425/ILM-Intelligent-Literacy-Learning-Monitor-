@@ -26,8 +26,8 @@ import 'writing_controller.dart';
 /// Flow: hand-over screen → practice circle → one dictation step per
 /// writing prompt (the teacher says the word; patterned frame, plain white
 /// canvas, Again / Done, beads, no score) → "Story time" quiet reminder →
-/// one recording per spoken task (letter sounds, rapid naming, word lists,
-/// passages) → the animated "all done" celebration with Jugnu → Continue
+/// one recording per spoken task (sound games, repeat after me, letter
+/// sounds, rapid naming, word lists, passages) → the animated "all done" celebration with Jugnu → Continue
 /// pops with a [SessionCapture]. The prompts are this child's own plan from
 /// [PromptPlanner].
 class ChildSessionScreen extends StatefulWidget {
@@ -104,9 +104,11 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
   }
 
   void _enterStep() {
-    // Jugnu's cheer at the halfway step (after any quiet reminder, so the
-    // child sees it).
-    if (_step == widget.prompts.length ~/ 2 && _step > 0) {
+    // Jugnu's cheer when the writing is done and talking begins (after the
+    // quiet reminder, so the child sees it).
+    if (_step > 0 &&
+        _prompt.kind == PromptKind.reading &&
+        widget.prompts[_step - 1].kind == PromptKind.writing) {
       _cheer.forward(from: 0);
     }
     if (_prompt.kind == PromptKind.writing) {
@@ -447,25 +449,23 @@ class _ChildSessionScreenState extends State<ChildSessionScreen>
               child: WritingCanvas(key: _canvasKey, controller: _writing),
             ),
           ),
-        ] else
-          // Lists and passages can be tall: card and recorder scroll together.
+        ] else ...[
+          // Lists and questions can be tall: the card scrolls, the
+          // microphone stays in view.
           Expanded(
             child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
-                  const SizedBox(height: IlmSpace.md),
-                  ReadingPanel(
-                    controller: _reading!,
-                    onRecord: () => _reading!.startRecording(
-                      'ilm_${widget.student.id}_${_prompt.id}.wav',
-                    ),
-                    onStop: _reading!.stopRecording,
-                  ),
-                ],
-              ),
+              child: PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
             ),
           ),
+          const SizedBox(height: IlmSpace.md),
+          ReadingPanel(
+            controller: _reading!,
+            onRecord: () => _reading!.startRecording(
+              'ilm_${widget.student.id}_${_prompt.id}.wav',
+            ),
+            onStop: _reading!.stopRecording,
+          ),
+        ],
         const SizedBox(height: IlmSpace.lg),
         ListenableBuilder(
           listenable: isWriting ? _writing : _reading!,

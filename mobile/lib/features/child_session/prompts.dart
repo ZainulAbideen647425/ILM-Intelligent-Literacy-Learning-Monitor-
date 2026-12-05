@@ -2,22 +2,27 @@
 /// (docs/content/prompt-bank.md), and a planner that gives every
 /// child their own set.
 ///
-/// A session is 13 steps:
+/// A session is 17 steps:
 ///
 /// 1. **Dictation** (6 writing steps): the teacher says a word and the child
 ///    writes it. 2 Urdu words + 1 Urdu made-up word, then 2 English words +
 ///    1 English made-up word. Spelling and within-word pauses, not copying,
 ///    are what separate children who need follow-up.
-/// 2. **Letter sounds** (Urdu, then English): say the sound of 6 letters.
-/// 3. **Rapid naming (RAN)**: name 20 coloured circles as fast as possible.
-/// 4. **Word reading** (Urdu, then English): 5 real words, then 5 made-up
+/// 2. **Sound games** (phonological awareness; Urdu, then English): the
+///    teacher asks 5 spoken questions (first sound, rhyme, take a part away,
+///    blend sounds, last sound). No reading needed.
+/// 3. **Repeat after me** (non-word repetition; Urdu, then English): the
+///    teacher says 5 made-up words of growing length; the child repeats each.
+/// 4. **Letter sounds** (Urdu, then English): say the sound of 6 letters.
+/// 5. **Rapid naming (RAN)**: name 20 coloured circles as fast as possible.
+/// 6. **Word reading** (Urdu, then English): 5 real words, then 5 made-up
 ///    words.
-/// 5. **Passage reading** (Urdu, then English): a short paragraph.
+/// 7. **Passage reading** (Urdu, then English): a short paragraph.
 ///
 /// Every prompt keeps a stable id, recorded with the child's strokes and
 /// audio, so the model compares like with like. Id prefixes name the task:
-/// `w-` dictation, `ls-` letter sounds, `ran-`, `wl-` word list, `r-`
-/// passage.
+/// `w-` dictation, `pa-` sound games, `nwr-` repeat after me, `ls-` letter
+/// sounds, `ran-`, `wl-` word list, `r-` passage.
 ///
 /// All content is original and a first draft: a teacher and the clinician
 /// must review it for grade level, equal difficulty and (for made-up words)
@@ -30,7 +35,15 @@ import 'dart:math';
 enum PromptKind { writing, reading }
 
 /// Which task of the battery a prompt belongs to.
-enum PromptTask { dictation, letterSounds, rapidNaming, wordList, passage }
+enum PromptTask {
+  dictation,
+  phonological,
+  nonWordRepetition,
+  letterSounds,
+  rapidNaming,
+  wordList,
+  passage,
+}
 
 enum Script { urdu, latin }
 
@@ -44,6 +57,7 @@ class ScreeningPrompt {
     this.items = const [],
     this.madeUpCount = 0,
     this.isMadeUp = false,
+    this.answers = const [],
   });
 
   final String id;
@@ -63,6 +77,10 @@ class ScreeningPrompt {
 
   /// Dictation: the word is made up (tests sound-to-letter mapping).
   final bool isMadeUp;
+
+  /// Sound games: the expected answer to each question, for scoring only
+  /// (never shown on screen).
+  final List<String> answers;
 
   bool get isUrdu => script == Script.urdu;
 
@@ -99,6 +117,30 @@ ScreeningPrompt _letters(String id, Script script, List<String> letters) =>
       text: letters.join(' '),
       script: script,
       items: letters,
+    );
+
+ScreeningPrompt _soundGames(
+  String id,
+  Script script,
+  List<(String, String)> questions,
+) => ScreeningPrompt(
+  id: 'pa-$id',
+  kind: PromptKind.reading,
+  task: PromptTask.phonological,
+  text: [for (final q in questions) q.$1].join(' '),
+  script: script,
+  items: [for (final q in questions) q.$1],
+  answers: [for (final q in questions) q.$2],
+);
+
+ScreeningPrompt _repeat(String id, Script script, List<String> words) =>
+    ScreeningPrompt(
+      id: 'nwr-$id',
+      kind: PromptKind.reading,
+      task: PromptTask.nonWordRepetition,
+      text: words.join(' '),
+      script: script,
+      items: words,
     );
 
 ScreeningPrompt _ran(int n, String grid) {
@@ -188,7 +230,85 @@ abstract final class PromptBank {
       _dictEn(w, madeUp: true),
   ];
 
-  // ── 2. Letter sounds ──────────────────────────────────────────────────
+  // ── 2. Sound games (phonological awareness) ───────────────────────────
+
+  /// Same five question types in the same order in every set: first sound,
+  /// rhyme, take a part away, blend sounds, last sound.
+  static final List<ScreeningPrompt> urduSoundGames = [
+    _soundGames('ur-1', Script.urdu, [
+      ('مچھلی کی پہلی آواز کیا ہے؟', 'م'),
+      ("کیا 'بال' اور 'گال' کا آخر ایک جیسا ہے؟", 'ہاں'),
+      ("'کتاب' میں سے 'کِ' نکال دیں تو کیا بچے گا؟", 'تاب'),
+      ('ب… ا… ل۔ یہ کون سا لفظ ہے؟', 'بال'),
+      ("'سیب' کی آخری آواز کیا ہے؟", 'ب'),
+    ]),
+    _soundGames('ur-2', Script.urdu, [
+      ('گھر کی پہلی آواز کیا ہے؟', 'گھ'),
+      ("کیا 'رات' اور 'بات' کا آخر ایک جیسا ہے؟", 'ہاں'),
+      ("'پانی' میں سے 'پا' نکال دیں تو کیا بچے گا؟", 'نی'),
+      ('ن… ا… م۔ یہ کون سا لفظ ہے؟', 'نام'),
+      ("'قلم' کی آخری آواز کیا ہے؟", 'م'),
+    ]),
+  ];
+
+  static final List<ScreeningPrompt> englishSoundGames = [
+    _soundGames('en-1', Script.latin, [
+      ("What is the first sound in 'fish'?", 'f'),
+      ("Do 'sun' and 'fun' rhyme?", 'yes'),
+      ("Say 'cupcake' without 'cup'.", 'cake'),
+      ('c... a... t. What word is that?', 'cat'),
+      ("What is the last sound in 'dog'?", 'g'),
+    ]),
+    _soundGames('en-2', Script.latin, [
+      ("What is the first sound in 'map'?", 'm'),
+      ("Do 'hat' and 'pen' rhyme?", 'no'),
+      ("Say 'sunset' without 'sun'.", 'set'),
+      ('s... i... t. What word is that?', 'sit'),
+      ("What is the last sound in 'bus'?", 's'),
+    ]),
+  ];
+
+  // ── 3. Repeat after me (non-word repetition) ──────────────────────────
+
+  /// Made-up words of growing length (2, 2, 3, 4, 5 syllables in Urdu;
+  /// 1 to 4 in English). Written with diacritics so the teacher says them
+  /// one way. Recorded audio should replace the teacher's voice before the
+  /// pilot, so every child hears the same thing.
+  static final List<ScreeningPrompt> urduRepeat = [
+    _repeat('ur-1', Script.urdu, [
+      'پَامُو',
+      'لِیکَا',
+      'تَمُوکَا',
+      'سَبِیلَانُو',
+      'کَمَارُوتِیلَا',
+    ]),
+    _repeat('ur-2', Script.urdu, [
+      'دُوپِی',
+      'نَاسُو',
+      'رَبُوکَا',
+      'جَمِیتَارُو',
+      'پَلُوسَانِیکَا',
+    ]),
+  ];
+
+  static final List<ScreeningPrompt> englishRepeat = [
+    _repeat('en-1', Script.latin, [
+      'bep',
+      'tafo',
+      'mupal',
+      'dofisam',
+      'kipotalun',
+    ]),
+    _repeat('en-2', Script.latin, [
+      'gop',
+      'lumo',
+      'fenap',
+      'darimol',
+      'nopelaskin',
+    ]),
+  ];
+
+  // ── 4. Letter sounds ──────────────────────────────────────────────────
 
   /// Each set mixes letters from different shape families (same body,
   /// different dots), so a dot mistake shows up as a wrong sound.
@@ -205,7 +325,7 @@ abstract final class PromptBank {
     _letters('en-3', Script.latin, ['h', 'k', 'l', 'r', 'w', 'i']),
   ];
 
-  // ── 3. Rapid naming ───────────────────────────────────────────────────
+  // ── 5. Rapid naming ───────────────────────────────────────────────────
 
   /// 4 rows of 5; each colour 4 times; never the same colour twice in a row
   /// (also across row ends). Two fixed versions, as standard RAN uses.
@@ -226,7 +346,7 @@ abstract final class PromptBank {
     ),
   ];
 
-  // ── 4. Word reading ───────────────────────────────────────────────────
+  // ── 6. Word reading ───────────────────────────────────────────────────
 
   /// 5 real words (some without diacritics, as in print), then 5 made-up
   /// words with diacritics.
@@ -272,7 +392,7 @@ abstract final class PromptBank {
     ),
   ];
 
-  // ── 5. Passages ───────────────────────────────────────────────────────
+  // ── 7. Passages ───────────────────────────────────────────────────────
 
   /// Short, everyday passages for early primary readers (2–3 sentences).
   static final List<ScreeningPrompt> urduPassages = [
@@ -336,6 +456,10 @@ abstract final class PromptBank {
     ...urduDictationMadeUp,
     ...englishDictation,
     ...englishDictationMadeUp,
+    ...urduSoundGames,
+    ...englishSoundGames,
+    ...urduRepeat,
+    ...englishRepeat,
     ...urduLetterSets,
     ...englishLetterSets,
     ...ranGrids,
@@ -365,7 +489,7 @@ class PromptPlanner {
   static const int madeUpWordsPerScript = 1;
   static const int dictationCount =
       2 * (realWordsPerScript + madeUpWordsPerScript);
-  static const int stepCount = dictationCount + 7;
+  static const int stepCount = dictationCount + 11;
 
   List<ScreeningPrompt> planFor(
     String childId, {
@@ -396,6 +520,10 @@ class PromptPlanner {
         _rotate(bank, base + offset + attempt, avoid);
     return [
       ...dictation,
+      next(PromptBank.urduSoundGames, 3),
+      next(PromptBank.englishSoundGames, 4),
+      next(PromptBank.urduRepeat, 6),
+      next(PromptBank.englishRepeat, 9),
       next(PromptBank.urduLetterSets, 1),
       next(PromptBank.englishLetterSets, 2),
       next(PromptBank.ranGrids, 0),
