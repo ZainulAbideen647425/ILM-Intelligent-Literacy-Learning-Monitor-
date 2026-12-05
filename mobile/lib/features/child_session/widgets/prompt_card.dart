@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../shared/widgets/jugnu.dart';
 import '../prompts.dart';
 import '../reading_controller.dart';
 
@@ -104,6 +105,16 @@ class ReadingPanel extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (state == ReadingState.permissionDenied) ...[
+                Jugnu(
+                  key: const Key('mic-off-jugnu'),
+                  pose: JugnuPose.ear,
+                  size: 88,
+                  glow: 0.3,
+                  semanticLabel: s.mascotEar,
+                ),
+                const SizedBox(height: IlmSpace.sm),
+              ],
               Semantics(
                 button: true,
                 label: recording ? s.stop : s.record,

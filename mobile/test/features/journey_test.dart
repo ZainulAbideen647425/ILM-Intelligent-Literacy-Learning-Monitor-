@@ -47,14 +47,29 @@ void main() {
   String? readingStatus(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('reading-status'))).data;
 
+  /// Start → the practice circle → "I'm ready!" → the first real task.
+  Future<void> beginTasks(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('begin')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('practice')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('practice-done')));
+    await tester.pumpAndSettle();
+  }
+
+  /// "Story time! Shhh…" before the first reading.
+  Future<void> passQuietReminder(WidgetTester tester) async {
+    expect(find.byKey(const Key('quiet-reminder')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('quiet-ready')));
+    await tester.pumpAndSettle();
+  }
+
   /// Completes one full child session: hand-over, five writing prompts
   /// (a stroke on the canvas each), both readings, then the celebration.
   Future<void> completeSession(
     WidgetTester tester, {
     bool tapContinue = true,
   }) async {
-    await tester.tap(find.byKey(const Key('begin')));
-    await tester.pumpAndSettle();
+    await beginTasks(tester);
     for (var i = 0; i < 5; i++) {
       await tester.drag(
         find.byKey(const Key('writing-canvas')),
@@ -64,6 +79,7 @@ void main() {
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
     }
+    await passQuietReminder(tester);
     // Two passages: Urdu, then English.
     for (final script in [Script.urdu, Script.latin]) {
       expect(currentPrompt(tester).kind, PromptKind.reading);
@@ -317,8 +333,7 @@ void main() {
     await toRegister(tester);
     await tester.tap(find.byKey(const Key('start-next')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('begin')));
-    await tester.pumpAndSettle();
+    await beginTasks(tester);
     // Noor (c05) gets her own plan; the first prompt is its first letter.
     final plan = planIds('c05');
     expect(currentPrompt(tester).id, plan[0]);
@@ -363,8 +378,7 @@ void main() {
     await toRegister(tester);
     await tester.tap(find.byKey(const Key('start-next')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('begin')));
-    await tester.pumpAndSettle();
+    await beginTasks(tester);
     for (var i = 0; i < 5; i++) {
       await tester.drag(
         find.byKey(const Key('writing-canvas')),
@@ -374,6 +388,7 @@ void main() {
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
     }
+    await passQuietReminder(tester);
     expect(find.text('Read this aloud'), findsOneWidget);
     await tester.tap(find.byKey(const Key('start-recording')));
     await tester.pumpAndSettle();
@@ -400,8 +415,7 @@ void main() {
       await toRegister(tester);
       await tester.tap(find.byKey(const Key('start-next')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('begin')));
-      await tester.pumpAndSettle();
+      await beginTasks(tester);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       for (var i = 0; i < 5; i++) {
@@ -472,11 +486,144 @@ void main() {
       expect(find.text('Start with Taha'), findsOneWidget);
       await tester.tap(find.byKey(const Key('start-next')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('begin')));
-      await tester.pumpAndSettle();
+      await beginTasks(tester);
       final tahaPlan = planIds('c08', avoid: noorPlan.toSet());
       expect(currentPrompt(tester).id, tahaPlan[0]);
       expect(tahaPlan.toSet().intersection(noorPlan.toSet()), isEmpty);
     },
   );
+
+  group('Jugnu in the session', () {
+    testWidgets('JUGNU-S1 hand-over names the teacher; practice is not saved', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('start-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Teacher is right here with you.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('begin')));
+      await tester.pumpAndSettle();
+      expect(find.text('Draw a circle with me!'), findsOneWidget);
+      expect(find.text('Practice · not saved'), findsOneWidget);
+      await tester.drag(
+        find.byKey(const Key('writing-canvas')),
+        const Offset(60, 40),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('practice-done')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('practice')), findsNothing);
+      expect(currentPrompt(tester).id, planIds('c05').first);
+      expect(
+        find.text('Use your finger'),
+        findsOneWidget,
+        reason: 'practice ink does not carry over to the real canvas',
+      );
+    });
+
+    testWidgets('JUGNU-S2 halfway cheer shows briefly, then leaves', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('start-next')));
+      await tester.pumpAndSettle();
+      await beginTasks(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.drag(
+          find.byKey(const Key('writing-canvas')),
+          const Offset(60, 40),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('done')));
+        if (i < 2) await tester.pumpAndSettle();
+      }
+      // First frame starts the animation; then move to the "hold" part.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text("You're doing great!"), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text("You're doing great!"), findsNothing);
+    });
+
+    testWidgets('JUGNU-S3 quiet reminder comes before the first reading only', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('start-next')));
+      await tester.pumpAndSettle();
+      await beginTasks(tester);
+      for (var i = 0; i < 5; i++) {
+        await tester.drag(
+          find.byKey(const Key('writing-canvas')),
+          const Offset(60, 40),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('done')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Story time! Shhh…'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Jugnu with a finger on its lips'),
+        findsOneWidget,
+      );
+      await passQuietReminder(tester);
+      expect(currentPrompt(tester).kind, PromptKind.reading);
+    });
+
+    testWidgets('JUGNU-S4 microphone off shows Jugnu cupping its ear', (
+      tester,
+    ) async {
+      session = AppSession(
+        auth: const MockAuthRepository(),
+        pins: PinService(InMemoryPinStore()),
+        screening: session.screening,
+        audioCaptureFactory: () => FakeAudioCapture(permission: false),
+      );
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('start-next')));
+      await tester.pumpAndSettle();
+      await beginTasks(tester);
+      for (var i = 0; i < 5; i++) {
+        await tester.drag(
+          find.byKey(const Key('writing-canvas')),
+          const Offset(60, 40),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('done')));
+        await tester.pumpAndSettle();
+      }
+      await passQuietReminder(tester);
+      await tester.tap(find.byKey(const Key('start-recording')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('mic-off-jugnu')), findsOneWidget);
+      expect(
+        find.text('The microphone is off. Ask your teacher.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('JUGNU-R1 register greets the teacher and Jugnu gives a tip', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      expect(find.text('Salaam, Teacher!'), findsOneWidget);
+      expect(
+        find.text('Teacher, 3 children left. Start with Noor?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('register-jugnu')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('JUGNU-R2 saved-offline opens the sleeping Jugnu sheet', (
+      tester,
+    ) async {
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('saved-offline-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('7 sessions safe on this phone'), findsOneWidget);
+      expect(find.bySemanticsLabel('Jugnu taking a short nap'), findsOneWidget);
+    });
+  });
 }

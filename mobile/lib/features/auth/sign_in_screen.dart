@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/session/app_session.dart';
+import '../../core/session/teacher_profile.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/jugnu.dart';
 import 'auth_widgets.dart';
@@ -22,6 +23,33 @@ class _SignInScreenState extends State<SignInScreen> {
   final _password = TextEditingController();
   String? _errorKey;
   bool _busy = false;
+
+  /// Last teacher on this phone, for "Welcome back, Saima!".
+  TeacherProfile? _remembered;
+  bool _lookedUp = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_lookedUp) return;
+    _lookedUp = true;
+    SessionScope.read(context).profiles.read().then((profile) {
+      if (!mounted || profile == null) return;
+      setState(() {
+        _remembered = profile;
+        if (_email.text.isEmpty) _email.text = profile.email;
+      });
+    });
+  }
+
+  Future<void> _forget() async {
+    await SessionScope.read(context).profiles.clear();
+    if (!mounted) return;
+    setState(() {
+      _remembered = null;
+      _email.clear();
+    });
+  }
 
   @override
   void dispose() {
@@ -128,7 +156,10 @@ class _SignInScreenState extends State<SignInScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  s.welcomeBack,
+                  _remembered == null
+                      ? s.welcomeBack
+                      : s.welcomeBackName(_remembered!.firstName),
+                  key: const Key('welcome-back'),
                   style: theme.textTheme.headlineMedium!.copyWith(fontSize: 32),
                 ),
                 const SizedBox(height: IlmSpace.xs),
@@ -138,6 +169,26 @@ class _SignInScreenState extends State<SignInScreen> {
                     color: IlmColors.inkMuted,
                   ),
                 ),
+                if (_remembered != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: const Key('not-you'),
+                      onPressed: _forget,
+                      style: TextButton.styleFrom(
+                        foregroundColor: IlmColors.aubergine,
+                        minimumSize: const Size(48, 48),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: Text(
+                        s.notYou,
+                        style: theme.textTheme.bodyMedium!.copyWith(
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: IlmSpace.lg),
                 TextField(
                   key: const Key('email-field'),

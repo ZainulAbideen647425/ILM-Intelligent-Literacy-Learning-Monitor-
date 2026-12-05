@@ -4,6 +4,7 @@ import '../../data/auth_repository.dart';
 import '../audio/audio_capture.dart';
 import '../../data/screening_repository.dart';
 import '../security/pin_service.dart';
+import 'teacher_profile.dart';
 
 /// Where the teacher is in the sign-in flow.
 enum SessionStage { signedOut, createPin, locked, unlocked }
@@ -20,7 +21,11 @@ class AppSession extends ChangeNotifier {
     required this.screening,
     this.audioCaptureFactory = RecordAudioCapture.new,
     this.classId = 'class-3b',
-  });
+    TeacherProfiles? profiles,
+  }) : profiles = profiles ?? TeacherProfiles(InMemoryPinStore());
+
+  /// The last teacher on this phone (name + email).
+  final TeacherProfiles profiles;
 
   final AuthRepository auth;
   final PinService pins;
@@ -33,8 +38,11 @@ class AppSession extends ChangeNotifier {
   SessionStage _stage = SessionStage.signedOut;
   SessionStage get stage => _stage;
 
-  String? _teacherEmail;
-  String? get teacherEmail => _teacherEmail;
+  TeacherProfile? _teacher;
+
+  /// The signed-in teacher, or null when signed out.
+  TeacherProfile? get teacher => _teacher;
+  String? get teacherEmail => _teacher?.email;
 
   /// Returns null on success or an AppStrings error key.
   Future<String?> signIn(String email, String password) =>
@@ -42,12 +50,24 @@ class AppSession extends ChangeNotifier {
 
   /// Creates the account, then continues like [signIn] (PIN set-up next).
   Future<String?> signUp(String name, String email, String password) =>
-      _enter(email, () => auth.signUp(name, email, password));
+      _enter(email, () => auth.signUp(name, email, password), name: name);
 
-  Future<String?> _enter(String email, Future<String?> Function() call) async {
+  Future<String?> _enter(
+    String email,
+    Future<String?> Function() call, {
+    String? name,
+  }) async {
     final error = await call();
     if (error != null) return error;
-    _teacherEmail = email.trim();
+    final clean = email.trim();
+    final saved = await profiles.read();
+    final teacherName = name != null && name.trim().isNotEmpty
+        ? name.trim()
+        : saved != null && saved.email == clean
+        ? saved.name
+        : TeacherProfile.nameFromEmail(clean);
+    _teacher = TeacherProfile(name: teacherName, email: clean);
+    await profiles.write(_teacher!);
     _stage = await pins.hasPin() ? SessionStage.locked : SessionStage.createPin;
     notifyListeners();
     return null;
@@ -69,7 +89,7 @@ class AppSession extends ChangeNotifier {
   }
 
   void signOut() {
-    _teacherEmail = null;
+    _teacher = null;
     _go(SessionStage.signedOut);
   }
 

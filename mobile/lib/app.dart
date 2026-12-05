@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'core/l10n/app_strings.dart';
 import 'core/security/pin_service.dart';
 import 'core/session/app_session.dart';
+import 'core/session/teacher_profile.dart';
 import 'core/theme/app_theme.dart';
 import 'data/auth_repository.dart';
 import 'data/screening_repository.dart';
@@ -46,6 +47,7 @@ class _IlmAppState extends State<IlmApp> {
       AppSession(
         auth: const MockAuthRepository(),
         pins: PinService(SecurePinStore()),
+        profiles: TeacherProfiles(SecurePinStore()),
         screening: MockScreeningRepository(),
       );
 

@@ -4,8 +4,8 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/security/pin_service.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
+import '../../shared/widgets/jugnu.dart';
 import '../../shared/widgets/pin_pad.dart';
-import '../../shared/widgets/truck_art.dart';
 
 enum PinMode { create, unlock }
 
@@ -25,6 +25,12 @@ class _PinScreenState extends State<PinScreen> {
   String? _message;
   bool _messageIsError = false;
 
+  /// Digits typed so far; Jugnu's antenna glows brighter with each one.
+  int _typed = 0;
+
+  /// Last unlock result, which decides Jugnu's pose.
+  PinStatus? _status;
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
@@ -35,40 +41,71 @@ class _PinScreenState extends State<PinScreen> {
         ? s.createPin
         : s.confirmPin;
 
+    final teacher = SessionScope.of(context).teacher;
+    final (JugnuPose pose, String label) = switch (_status) {
+      PinStatus.locked => (JugnuPose.sleep, s.mascotNap),
+      PinStatus.wrong => (JugnuPose.curious, s.mascotHmm),
+      _ => (JugnuPose.cover, s.mascotCover),
+    };
+    final mood = switch (_status) {
+      PinStatus.locked => s.pinNap,
+      PinStatus.wrong => s.pinHmm,
+      _ => s.pinNotLooking,
+    };
+
     return Scaffold(
+      backgroundColor: IlmColors.cream,
       body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              color: IlmColors.aubergine,
-              width: double.infinity,
-              padding: const EdgeInsets.all(IlmSpace.lg),
-              child: Text(
-                s.appName,
-                style: theme.textTheme.headlineMedium!.copyWith(
-                  color: IlmColors.marigold,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            IlmSpace.xl,
+            IlmSpace.lg,
+            IlmSpace.xl,
+            IlmSpace.xl,
+          ),
+          child: Column(
+            children: [
+              if (teacher != null) ...[
+                _TeacherChip(
+                  text: s.greetTeacher(teacher.firstName),
+                  initial: teacher.firstName,
+                ),
+                const SizedBox(height: IlmSpace.md),
+              ],
+              Jugnu(
+                key: const Key('pin-jugnu'),
+                pose: pose,
+                size: 140,
+                glow: _status == PinStatus.locked
+                    ? 0.1
+                    : 0.15 + 0.85 * _typed / 4,
+                semanticLabel: label,
+              ),
+              const SizedBox(height: IlmSpace.sm),
+              Text(
+                mood,
+                key: const Key('pin-mood'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium!.copyWith(
+                  color: IlmColors.inkMuted,
                 ),
               ),
-            ),
-            const TruckArtBand(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(IlmSpace.xl),
-                child: PinEntry(
-                  padKey: _pad,
-                  title: title,
-                  help: widget.mode == PinMode.create && _firstEntry == null
-                      ? s.createPinHelp
-                      : null,
-                  message: _message,
-                  messageIsError: _messageIsError,
-                  onCompleted: (pin) => widget.mode == PinMode.create
-                      ? _onCreate(pin)
-                      : _onUnlock(pin),
-                ),
+              const SizedBox(height: IlmSpace.md),
+              PinEntry(
+                padKey: _pad,
+                title: title,
+                help: widget.mode == PinMode.create && _firstEntry == null
+                    ? s.createPinHelp
+                    : null,
+                message: _message,
+                messageIsError: _messageIsError,
+                onChanged: (n) => setState(() => _typed = n),
+                onCompleted: (pin) => widget.mode == PinMode.create
+                    ? _onCreate(pin)
+                    : _onUnlock(pin),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -106,6 +143,7 @@ class _PinScreenState extends State<PinScreen> {
         _message = m;
         _messageIsError = true;
       }),
+      onStatus: (status) => setState(() => _status = status),
     );
     if (!mounted) return;
     if (ok) {
@@ -122,9 +160,11 @@ Future<bool> verifyPinWithFeedback({
   required PinService pins,
   required String pin,
   required ValueChanged<String> onMessage,
+  ValueChanged<PinStatus>? onStatus,
 }) async {
   final s = AppStrings.of(context);
   final result = await pins.verify(pin);
+  onStatus?.call(result.status);
   switch (result.status) {
     case PinStatus.ok:
       return true;
@@ -146,7 +186,10 @@ class PinEntry extends StatelessWidget {
     this.help,
     this.message,
     this.messageIsError = false,
+    this.onChanged,
   });
+
+  final ValueChanged<int>? onChanged;
 
   final GlobalKey<PinPadState> padKey;
   final String title;
@@ -197,8 +240,55 @@ class PinEntry extends StatelessWidget {
                   ),
                 ),
         ),
-        PinPad(key: padKey, onCompleted: onCompleted),
+        PinPad(key: padKey, onCompleted: onCompleted, onChanged: onChanged),
       ],
+    );
+  }
+}
+
+/// "Salaam, Saima!" chip with the teacher's initial.
+class _TeacherChip extends StatelessWidget {
+  const _TeacherChip({required this.text, required this.initial});
+
+  final String text;
+  final String initial;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('teacher-chip'),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 14, 4),
+      decoration: BoxDecoration(
+        color: IlmColors.lavender,
+        borderRadius: BorderRadius.circular(IlmRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: CircleAvatar(
+              radius: 15,
+              backgroundColor: IlmColors.aubergine,
+              child: Text(
+                initial.isEmpty ? '' : initial.substring(0, 1).toUpperCase(),
+                style: const TextStyle(
+                  color: IlmColors.cream,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: IlmSpace.sm),
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium!.copyWith(color: IlmColors.aubergine),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
