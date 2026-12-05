@@ -39,6 +39,7 @@ void main() {
         ),
       ),
       audioCaptureFactory: FakeAudioCapture.new,
+      speaker: FakeSpeaker(),
     );
   });
 
@@ -96,6 +97,23 @@ void main() {
     }
   }
 
+  /// One-at-a-time task: Start, the phone speaks each item (microphone off),
+  /// the child answers and taps Next, then Done.
+  Future<void> answerItems(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('items-start')));
+    await tester.pumpAndSettle();
+    final count = currentPrompt(tester).items.length;
+    for (var i = 1; i <= count; i++) {
+      expect(find.text('$i of $count'), findsOneWidget);
+      expect(find.text('Your turn! Say it out loud.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('items-next')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('All done! Tap Done.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('done')));
+    await tester.pumpAndSettle();
+  }
+
   /// Records and finishes every spoken task, checking the battery order.
   Future<void> recordAll(WidgetTester tester) async {
     const order = [
@@ -117,6 +135,11 @@ void main() {
         (currentPrompt(tester).task, currentPrompt(tester).script),
         (task, script),
       );
+      if (task == PromptTask.phonological ||
+          task == PromptTask.nonWordRepetition) {
+        await answerItems(tester);
+        continue;
+      }
       await tester.ensureVisible(find.byKey(const Key('start-recording')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('start-recording')));
@@ -418,6 +441,7 @@ void main() {
       screening: session.screening,
       audioCaptureFactory: () =>
           FakeAudioCapture(levelsToEmit: const [-58, -52]),
+      speaker: FakeSpeaker(),
     );
     await toRegister(tester);
     await startNext(tester);
@@ -425,6 +449,11 @@ void main() {
     await writeAll(tester);
     await passQuietReminder(tester);
     expect(find.text('Sound games'), findsOneWidget);
+    // Silence is a valid answer in the one-at-a-time tasks.
+    for (var i = 0; i < 4; i++) {
+      await answerItems(tester);
+    }
+    expect(find.text('Say the sound of each letter'), findsOneWidget);
     await tester.tap(find.byKey(const Key('start-recording')));
     await tester.pumpAndSettle();
     expect(find.text('Listening…'), findsOneWidget);
@@ -590,13 +619,14 @@ void main() {
         pins: PinService(InMemoryPinStore()),
         screening: session.screening,
         audioCaptureFactory: () => FakeAudioCapture(permission: false),
+        speaker: FakeSpeaker(),
       );
       await toRegister(tester);
       await startNext(tester);
       await beginTasks(tester);
       await writeAll(tester);
       await passQuietReminder(tester);
-      await tester.tap(find.byKey(const Key('start-recording')));
+      await tester.tap(find.byKey(const Key('items-start')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('mic-off-jugnu')), findsOneWidget);
       expect(

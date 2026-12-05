@@ -142,6 +142,12 @@ components:
         prompt_id:
           type: string
           examples: ["pa-ur-1", "nwr-en-2", "ls-ur-2", "ran-1", "wl-en-3", "r-ur-3", "r-en-5"]
+        item:
+          type: integer
+          minimum: 1
+          description: |
+            Sound games and repeat after me: which item this answer is
+            (one recording per item). Absent for whole-prompt recordings.
         audio:
           type: string
           format: binary
@@ -167,7 +173,7 @@ components:
           items: { $ref: "#/components/schemas/WritingSample" }
         readings:
           type: array
-          maxItems: 11
+          maxItems: 31
           items: { $ref: "#/components/schemas/ReadingSample" }
         teacher_checklist:
           type: object

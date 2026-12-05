@@ -165,7 +165,7 @@ class AppStrings {
       'quietReady': "I'm in a quiet place",
       'listenAndWrite': 'Listen and write',
       'teacherSayWord':
-          'Teacher: hold the button to see the word, then say it twice.',
+          'No sound? Teacher: hold the button to see the word, then say it twice.',
       'holdToSeeWord': 'Hold to see the word',
       'madeUpWord': 'Made-up word',
       'sayLetterSounds': 'Say the sound of each letter',
@@ -178,13 +178,19 @@ class AppStrings {
       'colourYellow': 'yellow',
       'colourBlack': 'black',
       'spelling': 'Spelling',
+      'hearWord': 'Hear the word',
+      'listenAndAnswer': 'Listen to each question and answer out loud.',
+      'listenAndRepeat': 'Listen to each word and say it back.',
+      'itemsStart': 'Tap Start. Listen, then answer out loud.',
+      'itemsListen': 'Listen…',
+      'itemsYourTurn': 'Your turn! Say it out loud.',
+      'itemsDone': 'All done! Tap Done.',
+      'hearAgain': 'Hear again',
+      'next': 'Next',
+      'itemOf': '{n} of {total}',
+      'teacherSeeItem': 'Teacher: hold to see',
       'soundGames': 'Sound games',
-      'teacherAskQuestions':
-          'Teacher: read each question aloud. The child answers out loud.',
       'repeatAfterMe': 'Repeat after me',
-      'teacherSayWords':
-          'Teacher: hold the button to see the words. Say one word, let the child repeat it, then say the next.',
-      'holdToSeeWords': 'Hold to see the words',
       'checklistTitle': 'Before we start',
       'checklistIntro':
           'Six quick questions about {name}. Only teachers see the answers.',
@@ -434,7 +440,7 @@ class AppStrings {
       'quietReady': 'میں خاموش جگہ پر ہوں',
       'listenAndWrite': 'سنیں اور لکھیں',
       'teacherSayWord':
-          'استاد: لفظ دیکھنے کے لیے بٹن دبائے رکھیں، پھر اسے دو بار بولیں۔',
+          'آواز نہیں آئی؟ استاد: لفظ دیکھنے کے لیے بٹن دبائے رکھیں، پھر اسے دو بار بولیں۔',
       'holdToSeeWord': 'لفظ دیکھنے کے لیے دبائے رکھیں',
       'madeUpWord': 'فرضی لفظ',
       'sayLetterSounds': 'ہر حرف کی آواز بولیں',
@@ -447,13 +453,19 @@ class AppStrings {
       'colourYellow': 'پیلا',
       'colourBlack': 'کالا',
       'spelling': 'ہجے',
+      'hearWord': 'لفظ سنیں',
+      'listenAndAnswer': 'ہر سوال سنیں اور بلند آواز سے جواب دیں۔',
+      'listenAndRepeat': 'ہر لفظ سنیں اور اسے دہرائیں۔',
+      'itemsStart': 'شروع دبائیں۔ سنیں، پھر بلند آواز سے جواب دیں۔',
+      'itemsListen': 'سنیں…',
+      'itemsYourTurn': 'آپ کی باری! بلند آواز سے بولیں۔',
+      'itemsDone': 'سب ہو گیا! مکمل دبائیں۔',
+      'hearAgain': 'دوبارہ سنیں',
+      'next': 'اگلا',
+      'itemOf': '{n} از {total}',
+      'teacherSeeItem': 'استاد: دیکھنے کے لیے دبائیں',
       'soundGames': 'آوازوں کے کھیل',
-      'teacherAskQuestions':
-          'استاد: ہر سوال بلند آواز سے پڑھیں۔ بچہ زبانی جواب دے۔',
       'repeatAfterMe': 'میرے بعد دہرائیں',
-      'teacherSayWords':
-          'استاد: الفاظ دیکھنے کے لیے بٹن دبائے رکھیں۔ ایک لفظ بولیں، بچے کو دہرانے دیں، پھر اگلا بولیں۔',
-      'holdToSeeWords': 'الفاظ دیکھنے کے لیے دبائے رکھیں',
       'checklistTitle': 'شروع کرنے سے پہلے',
       'checklistIntro':
           '{name} کے بارے میں چھ مختصر سوال۔ جواب صرف اساتذہ دیکھتے ہیں۔',
@@ -707,11 +719,19 @@ class AppStrings {
   String get colourYellow => text('colourYellow');
   String get colourBlack => text('colourBlack');
   String get spelling => text('spelling');
+  String get hearWord => text('hearWord');
+  String get listenAndAnswer => text('listenAndAnswer');
+  String get listenAndRepeat => text('listenAndRepeat');
+  String get itemsStart => text('itemsStart');
+  String get itemsListen => text('itemsListen');
+  String get itemsYourTurn => text('itemsYourTurn');
+  String get itemsDone => text('itemsDone');
+  String get hearAgain => text('hearAgain');
+  String get next => text('next');
+  String itemOf(int n, int total) => text('itemOf', {'n': n, 'total': total});
+  String get teacherSeeItem => text('teacherSeeItem');
   String get soundGames => text('soundGames');
-  String get teacherAskQuestions => text('teacherAskQuestions');
   String get repeatAfterMe => text('repeatAfterMe');
-  String get teacherSayWords => text('teacherSayWords');
-  String get holdToSeeWords => text('holdToSeeWords');
   String get checklistTitle => text('checklistTitle');
   String checklistIntro(String name) => text('checklistIntro', {'name': name});
   String checkVision(String name) => text('checkVision', {'name': name});
