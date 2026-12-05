@@ -163,6 +163,24 @@ class AppStrings {
       'quietBody':
           'Find a quiet corner. Hold the phone close and read out loud.',
       'quietReady': "I'm in a quiet place",
+      'listenAndWrite': 'Listen and write',
+      'teacherSayWord':
+          'Teacher: hold the button to see the word, then say it twice.',
+      'holdToSeeWord': 'Hold to see the word',
+      'madeUpWord': 'Made-up word',
+      'sayLetterSounds': 'Say the sound of each letter',
+      'nameColours': 'Say the colours, as fast as you can',
+      'readTheseWords': 'Read these words',
+      'madeUpWords': 'Pretend words',
+      'colourRed': 'red',
+      'colourBlue': 'blue',
+      'colourGreen': 'green',
+      'colourYellow': 'yellow',
+      'colourBlack': 'black',
+      'spelling': 'Spelling',
+      'handwritingNoteTitle': 'Handwriting note',
+      'handwritingNoteBody':
+          'Handwriting was slow or hard to read, but spelling was fine. This points to hand control, not reading. Share it with the parents; it does not add to the reading signal.',
       'mascotCover': 'Jugnu covering its eyes so it cannot see your PIN',
       'mascotHmm': 'Jugnu tilting its head',
       'mascotNap': 'Jugnu taking a short nap',
@@ -369,6 +387,24 @@ class AppStrings {
       'quietBody':
           'خاموش جگہ ڈھونڈیں۔ فون قریب رکھیں اور اونچی آواز میں پڑھیں۔',
       'quietReady': 'میں خاموش جگہ پر ہوں',
+      'listenAndWrite': 'سنیں اور لکھیں',
+      'teacherSayWord':
+          'استاد: لفظ دیکھنے کے لیے بٹن دبائے رکھیں، پھر اسے دو بار بولیں۔',
+      'holdToSeeWord': 'لفظ دیکھنے کے لیے دبائے رکھیں',
+      'madeUpWord': 'فرضی لفظ',
+      'sayLetterSounds': 'ہر حرف کی آواز بولیں',
+      'nameColours': 'رنگوں کے نام جتنی جلدی ہو سکے بولیں',
+      'readTheseWords': 'یہ الفاظ پڑھیں',
+      'madeUpWords': 'فرضی الفاظ',
+      'colourRed': 'لال',
+      'colourBlue': 'نیلا',
+      'colourGreen': 'ہرا',
+      'colourYellow': 'پیلا',
+      'colourBlack': 'کالا',
+      'spelling': 'ہجے',
+      'handwritingNoteTitle': 'لکھائی کا نوٹ',
+      'handwritingNoteBody':
+          'لکھائی آہستہ یا مشکل سے پڑھنے والی تھی، لیکن ہجے ٹھیک تھے۔ یہ ہاتھ کے کنٹرول کی علامت ہے، پڑھنے کی نہیں۔ والدین کو بتائیں؛ یہ پڑھنے کے سگنل میں شامل نہیں ہوتا۔',
       'mascotCover': 'جگنو نے آنکھیں ڈھانپ لیں تاکہ آپ کا پن نہ دیکھے',
       'mascotHmm': 'جگنو سر جھکا کر سوچ رہا ہے',
       'mascotNap': 'جگنو تھوڑا سا آرام کر رہا ہے',
@@ -572,6 +608,22 @@ class AppStrings {
   String get quietTitle => text('quietTitle');
   String get quietBody => text('quietBody');
   String get quietReady => text('quietReady');
+  String get listenAndWrite => text('listenAndWrite');
+  String get teacherSayWord => text('teacherSayWord');
+  String get holdToSeeWord => text('holdToSeeWord');
+  String get madeUpWord => text('madeUpWord');
+  String get sayLetterSounds => text('sayLetterSounds');
+  String get nameColours => text('nameColours');
+  String get readTheseWords => text('readTheseWords');
+  String get madeUpWords => text('madeUpWords');
+  String get colourRed => text('colourRed');
+  String get colourBlue => text('colourBlue');
+  String get colourGreen => text('colourGreen');
+  String get colourYellow => text('colourYellow');
+  String get colourBlack => text('colourBlack');
+  String get spelling => text('spelling');
+  String get handwritingNoteTitle => text('handwritingNoteTitle');
+  String get handwritingNoteBody => text('handwritingNoteBody');
   String get mascotCover => text('mascotCover');
   String get mascotHmm => text('mascotHmm');
   String get mascotNap => text('mascotNap');

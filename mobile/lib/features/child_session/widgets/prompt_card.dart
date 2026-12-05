@@ -7,8 +7,15 @@ import '../../../shared/widgets/jugnu.dart';
 import '../prompts.dart';
 import '../reading_controller.dart';
 
-/// White card with the instruction ("Write this" / "Read this aloud") and the
-/// prompt text in the right script: Gulzar for Urdu, Baloo 2 for English.
+/// White card with the instruction and the task content in the right
+/// script: Gulzar for Urdu, Baloo 2 / Atkinson Hyperlegible for English.
+///
+/// * Dictation: the word is hidden from the child; the teacher holds a
+///   button to see it, then says it aloud.
+/// * Letter sounds and word lists: the items in large type, made-up words
+///   under their own label.
+/// * Rapid naming: a 5 x 4 grid of coloured circles.
+/// * Passage: the paragraph.
 class PromptCard extends StatelessWidget {
   const PromptCard({super.key, required this.prompt});
 
@@ -17,20 +24,13 @@ class PromptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final isWriting = prompt.kind == PromptKind.writing;
-    final style = TextStyle(
-      // English passages use Atkinson Hyperlegible (designed for readers who
-      // find text hard); single letters use the bold Baloo 2 headings.
-      fontFamily: prompt.isUrdu
-          ? IlmFonts.urdu
-          : isWriting
-          ? IlmFonts.heading
-          : IlmFonts.body,
-      fontVariations: prompt.isUrdu || !isWriting ? null : AppTheme.headingBold,
-      fontSize: isWriting ? 64 : 24,
-      height: prompt.isUrdu ? 2.0 : 1.3,
-      color: IlmColors.aubergine,
-    );
+    final heading = switch (prompt.task) {
+      PromptTask.dictation => s.listenAndWrite,
+      PromptTask.letterSounds => s.sayLetterSounds,
+      PromptTask.rapidNaming => s.nameColours,
+      PromptTask.wordList => s.readTheseWords,
+      PromptTask.passage => s.readThisAloud,
+    };
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(IlmSpace.lg),
@@ -43,24 +43,309 @@ class PromptCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isWriting ? s.writeThis : s.readThisAloud,
+            heading,
             style: Theme.of(
               context,
             ).textTheme.titleMedium!.copyWith(color: IlmColors.inkMuted),
           ),
           const SizedBox(height: IlmSpace.sm),
-          Center(
-            child: Text(
-              prompt.text,
-              key: Key('prompt-${prompt.id}'),
-              textAlign: TextAlign.center,
-              textDirection: prompt.isUrdu
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
-              style: style,
-            ),
+          KeyedSubtree(
+            key: Key('prompt-${prompt.id}'),
+            child: switch (prompt.task) {
+              PromptTask.dictation => _DictationWord(prompt: prompt),
+              PromptTask.letterSounds => _ItemWrap(
+                prompt: prompt,
+                items: prompt.items,
+                fontSize: 48,
+              ),
+              PromptTask.rapidNaming => _RanGrid(prompt: prompt),
+              PromptTask.wordList => _WordList(prompt: prompt),
+              PromptTask.passage => Center(
+                child: Text(
+                  prompt.text,
+                  textAlign: TextAlign.center,
+                  textDirection: _direction(prompt),
+                  style: _scriptStyle(prompt, 24, bold: false),
+                ),
+              ),
+            },
           ),
         ],
+      ),
+    );
+  }
+}
+
+TextDirection _direction(ScreeningPrompt p) =>
+    p.isUrdu ? TextDirection.rtl : TextDirection.ltr;
+
+/// Urdu in Gulzar; English single items in bold Baloo 2, passages in
+/// Atkinson Hyperlegible (designed for readers who find text hard).
+TextStyle _scriptStyle(ScreeningPrompt p, double size, {required bool bold}) =>
+    TextStyle(
+      fontFamily: p.isUrdu
+          ? IlmFonts.urdu
+          : bold
+          ? IlmFonts.heading
+          : IlmFonts.body,
+      fontVariations: p.isUrdu || !bold ? null : AppTheme.headingBold,
+      fontSize: size,
+      height: p.isUrdu ? 2.0 : 1.3,
+      color: IlmColors.aubergine,
+    );
+
+/// The dictation word, visible only while the teacher holds the button.
+class _DictationWord extends StatefulWidget {
+  const _DictationWord({required this.prompt});
+
+  final ScreeningPrompt prompt;
+
+  @override
+  State<_DictationWord> createState() => _DictationWordState();
+}
+
+class _DictationWordState extends State<_DictationWord> {
+  bool _showing = false;
+
+  void _set(bool value) {
+    if (_showing != value) setState(() => _showing = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    final prompt = widget.prompt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.record_voice_over_rounded,
+              color: IlmColors.peacock,
+            ),
+            const SizedBox(width: IlmSpace.sm),
+            Expanded(
+              child: Text(s.teacherSayWord, style: theme.textTheme.bodyMedium),
+            ),
+          ],
+        ),
+        const SizedBox(height: IlmSpace.sm),
+        Wrap(
+          spacing: IlmSpace.sm,
+          runSpacing: IlmSpace.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              button: true,
+              toggled: _showing,
+              label: s.holdToSeeWord,
+              onTap: () => _set(!_showing),
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: const Key('teacher-word'),
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (_) => _set(true),
+                onTapUp: (_) => _set(false),
+                onTapCancel: () => _set(false),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: IlmSpace.md,
+                    vertical: IlmSpace.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _showing
+                        ? IlmColors.lavenderDeep
+                        : IlmColors.lavender,
+                    borderRadius: BorderRadius.circular(IlmRadius.pill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _showing
+                            ? Icons.visibility_rounded
+                            : Icons.visibility_off_rounded,
+                        size: 20,
+                        color: IlmColors.aubergine,
+                      ),
+                      const SizedBox(width: IlmSpace.xs),
+                      Flexible(
+                        child: Text(
+                          s.holdToSeeWord,
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (prompt.isMadeUp)
+              Container(
+                key: const Key('made-up-badge'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: IlmSpace.sm,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: IlmColors.cream,
+                  borderRadius: BorderRadius.circular(IlmRadius.pill),
+                  border: Border.all(color: IlmColors.sand),
+                ),
+                child: Text(s.madeUpWord, style: theme.textTheme.labelMedium),
+              ),
+          ],
+        ),
+        SizedBox(
+          height: 72,
+          child: Center(
+            child: _showing
+                ? Text(
+                    prompt.text,
+                    key: const Key('dictation-word'),
+                    textDirection: _direction(prompt),
+                    style: _scriptStyle(prompt, 40, bold: true),
+                  )
+                : const ExcludeSemantics(
+                    child: Icon(
+                      Icons.hearing_rounded,
+                      size: 44,
+                      color: IlmColors.lavenderDeep,
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ItemWrap extends StatelessWidget {
+  const _ItemWrap({
+    required this.prompt,
+    required this.items,
+    required this.fontSize,
+  });
+
+  final ScreeningPrompt prompt;
+  final List<String> items;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: _direction(prompt),
+    child: Wrap(
+      alignment: WrapAlignment.center,
+      spacing: IlmSpace.lg,
+      runSpacing: IlmSpace.xs,
+      children: [
+        for (final item in items)
+          Text(item, style: _scriptStyle(prompt, fontSize, bold: true)),
+      ],
+    ),
+  );
+}
+
+class _WordList extends StatelessWidget {
+  const _WordList({required this.prompt});
+
+  final ScreeningPrompt prompt;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Column(
+      children: [
+        _ItemWrap(prompt: prompt, items: prompt.realItems, fontSize: 30),
+        const SizedBox(height: IlmSpace.sm),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: IlmColors.sand)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: IlmSpace.sm),
+              child: Text(
+                s.madeUpWords,
+                key: const Key('made-up-words'),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge!.copyWith(color: IlmColors.inkMuted),
+              ),
+            ),
+            const Expanded(child: Divider(color: IlmColors.sand)),
+          ],
+        ),
+        _ItemWrap(prompt: prompt, items: prompt.madeUpItems, fontSize: 30),
+      ],
+    );
+  }
+}
+
+/// Fill colours for the rapid-naming circles. Yellow gets a dark ring so it
+/// stands out on white.
+const Map<String, Color> ranColours = {
+  'red': Color(0xFFD7263D),
+  'blue': Color(0xFF1E6FD9),
+  'green': Color(0xFF2E9E4F),
+  'yellow': Color(0xFFF2C12E),
+  'black': Color(0xFF222222),
+};
+
+class _RanGrid extends StatelessWidget {
+  const _RanGrid({required this.prompt});
+
+  final ScreeningPrompt prompt;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    String name(String c) => switch (c) {
+      'red' => s.colourRed,
+      'blue' => s.colourBlue,
+      'green' => s.colourGreen,
+      'yellow' => s.colourYellow,
+      _ => s.colourBlack,
+    };
+    const perRow = 5;
+    final rows = [
+      for (var i = 0; i < prompt.items.length; i += perRow)
+        prompt.items.sublist(i, i + perRow),
+    ];
+    return Semantics(
+      label: prompt.items.map(name).join(', '),
+      excludeSemantics: true,
+      // Always read left to right, like a standard RAN card.
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          key: const Key('ran-grid'),
+          children: [
+            for (final row in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: IlmSpace.xs),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    for (final c in row)
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: ranColours[c],
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: IlmColors.aubergine.withValues(alpha: 0.4),
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

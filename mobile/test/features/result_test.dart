@@ -124,9 +124,24 @@ void main() {
     },
   );
 
+  testWidgets('BAT-07 a handwriting note shows apart from the reading signal', (
+    tester,
+  ) async {
+    expect(results['c02']!.handwritingNote, isTrue);
+    expect(results['c01']!.handwritingNote, isFalse);
+    await pumpResult(tester, 'c02');
+    expect(find.byKey(const Key('handwriting-note')), findsOneWidget);
+    expect(find.text('Handwriting note'), findsOneWidget);
+    expect(find.text('Spelling'), findsOneWidget);
+    await pumpResult(tester, 'c01');
+    expect(find.byKey(const Key('handwriting-note')), findsNothing);
+  });
+
   testWidgets('F4-TC-04 rescreen later toggles on and off', (tester) async {
     await pumpResult(tester, 'c02');
     await tester.scrollUntilVisible(find.byKey(const Key('rescreen')), 200);
+    await tester.ensureVisible(find.byKey(const Key('rescreen')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('rescreen')));
     await tester.pumpAndSettle();
     expect(find.text('Rescreen planned'), findsOneWidget);

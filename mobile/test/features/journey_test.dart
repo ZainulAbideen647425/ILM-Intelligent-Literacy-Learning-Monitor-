@@ -63,14 +63,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Completes one full child session: hand-over, five writing prompts
-  /// (a stroke on the canvas each), both readings, then the celebration.
-  Future<void> completeSession(
-    WidgetTester tester, {
-    bool tapContinue = true,
-  }) async {
-    await beginTasks(tester);
-    for (var i = 0; i < 5; i++) {
+  /// Writes on the canvas and taps Done for every dictation word.
+  Future<void> writeAll(WidgetTester tester) async {
+    for (var i = 0; i < PromptPlanner.dictationCount; i++) {
+      expect(currentPrompt(tester).task, PromptTask.dictation);
       await tester.drag(
         find.byKey(const Key('writing-canvas')),
         const Offset(60, 40),
@@ -79,11 +75,27 @@ void main() {
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
     }
-    await passQuietReminder(tester);
-    // Two passages: Urdu, then English.
-    for (final script in [Script.urdu, Script.latin]) {
+  }
+
+  /// Records and finishes every spoken task, checking the battery order.
+  Future<void> recordAll(WidgetTester tester) async {
+    const order = [
+      (PromptTask.letterSounds, Script.urdu),
+      (PromptTask.letterSounds, Script.latin),
+      (PromptTask.rapidNaming, Script.latin),
+      (PromptTask.wordList, Script.urdu),
+      (PromptTask.wordList, Script.latin),
+      (PromptTask.passage, Script.urdu),
+      (PromptTask.passage, Script.latin),
+    ];
+    for (final (task, script) in order) {
       expect(currentPrompt(tester).kind, PromptKind.reading);
-      expect(currentPrompt(tester).script, script);
+      expect(
+        (currentPrompt(tester).task, currentPrompt(tester).script),
+        (task, script),
+      );
+      await tester.ensureVisible(find.byKey(const Key('start-recording')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('start-recording')));
       await tester.pumpAndSettle();
       expect(readingStatus(tester), 'Listening…');
@@ -97,6 +109,19 @@ void main() {
       await tester.tap(find.byKey(const Key('done')));
       await tester.pumpAndSettle();
     }
+  }
+
+  /// Completes one full child session: hand-over, six dictation words
+  /// (a stroke on the canvas each), seven recordings, then the celebration.
+  Future<void> completeSession(
+    WidgetTester tester, {
+    bool tapContinue = true,
+  }) async {
+    await beginTasks(tester);
+    await writeAll(tester);
+    await passQuietReminder(tester);
+    // Seven recordings: letter sounds, RAN, word lists, passages.
+    await recordAll(tester);
     // The "all done" celebration plays once; Continue saves the session.
     expect(find.byKey(const Key('celebrate-title')), findsOneWidget);
     if (!tapContinue) return;
@@ -337,7 +362,7 @@ void main() {
     // Noor (c05) gets her own plan; the first prompt is its first letter.
     final plan = planIds('c05');
     expect(currentPrompt(tester).id, plan[0]);
-    expect(find.text('Write this'), findsOneWidget);
+    expect(find.text('Listen and write'), findsOneWidget);
     await tester.tap(find.byKey(const Key('done')));
     await tester.pumpAndSettle();
     expect(currentPrompt(tester).id, plan[0], reason: 'no ink, no advance');
@@ -379,17 +404,9 @@ void main() {
     await tester.tap(find.byKey(const Key('start-next')));
     await tester.pumpAndSettle();
     await beginTasks(tester);
-    for (var i = 0; i < 5; i++) {
-      await tester.drag(
-        find.byKey(const Key('writing-canvas')),
-        const Offset(60, 40),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('done')));
-      await tester.pumpAndSettle();
-    }
+    await writeAll(tester);
     await passQuietReminder(tester);
-    expect(find.text('Read this aloud'), findsOneWidget);
+    expect(find.text('Say the sound of each letter'), findsOneWidget);
     await tester.tap(find.byKey(const Key('start-recording')));
     await tester.pumpAndSettle();
     expect(find.text('Listening…'), findsOneWidget);
@@ -418,15 +435,10 @@ void main() {
       await beginTasks(tester);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      for (var i = 0; i < 5; i++) {
-        await tester.drag(
-          find.byKey(const Key('writing-canvas')),
-          const Offset(60, 40),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('done')));
-        await tester.pumpAndSettle();
-      }
+      await writeAll(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await passQuietReminder(tester);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       handle.dispose();
@@ -528,15 +540,10 @@ void main() {
       await tester.tap(find.byKey(const Key('start-next')));
       await tester.pumpAndSettle();
       await beginTasks(tester);
-      for (var i = 0; i < 3; i++) {
-        await tester.drag(
-          find.byKey(const Key('writing-canvas')),
-          const Offset(60, 40),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('done')));
-        if (i < 2) await tester.pumpAndSettle();
-      }
+      await writeAll(tester);
+      // Halfway is the first spoken task, right after the quiet reminder.
+      expect(find.byKey(const Key('quiet-reminder')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('quiet-ready')));
       // First frame starts the animation; then move to the "hold" part.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
@@ -552,15 +559,7 @@ void main() {
       await tester.tap(find.byKey(const Key('start-next')));
       await tester.pumpAndSettle();
       await beginTasks(tester);
-      for (var i = 0; i < 5; i++) {
-        await tester.drag(
-          find.byKey(const Key('writing-canvas')),
-          const Offset(60, 40),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('done')));
-        await tester.pumpAndSettle();
-      }
+      await writeAll(tester);
       expect(find.text('Story time! Shhh…'), findsOneWidget);
       expect(
         find.bySemanticsLabel('Jugnu with a finger on its lips'),
@@ -583,15 +582,7 @@ void main() {
       await tester.tap(find.byKey(const Key('start-next')));
       await tester.pumpAndSettle();
       await beginTasks(tester);
-      for (var i = 0; i < 5; i++) {
-        await tester.drag(
-          find.byKey(const Key('writing-canvas')),
-          const Offset(60, 40),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('done')));
-        await tester.pumpAndSettle();
-      }
+      await writeAll(tester);
       await passQuietReminder(tester);
       await tester.tap(find.byKey(const Key('start-recording')));
       await tester.pumpAndSettle();
