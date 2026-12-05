@@ -44,7 +44,9 @@ curl -s localhost:8000/api/v1/classes -H 'Authorization: Token <token>'
 
 **Scoring:** sessions wait as "received" until the ML pipeline scores them. It writes a JSON list and loads it with `python manage.py import_results scores.json` (checked as a whole; nothing is saved if one entry is wrong). There are no made-up results.
 
-**School set-up:** `/school-setup/` (Django admin, superuser only) creates schools, staff accounts (staff profile: school + role) and classes.
+**School set-up:** a school administrator does this on the dashboard: **Teachers** (add, edit, reset password, switch off), **Classes** (add, edit, choose the teacher, remove when empty) and **Children** (paste a list of names, edit consent and hand, move class, remove with all data). `/school-setup/` (Django admin, superuser only) is just for creating new schools and their first administrator.
+
+**Real or sample data:** an administrator with a school account (staff profile, role *school admin*, like `admin@school.pk` after `seed_demo`) sees their real school. An account without one sees the generated sample school, marked "Sample data", and cannot change anything. A scored *follow up* adds the child to the referral list (first step: meet parents).
 
 **Privacy:** children are stored by display name only; recordings get random file names under `ILM_MEDIA_ROOT`, which is never served; removing a child deletes their sessions and audio files.
 

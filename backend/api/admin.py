@@ -39,6 +39,9 @@ class RecordingInline(admin.TabularInline):
 
 @admin.register(ScreeningSession)
 class ScreeningSessionAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request) -> bool:
+        return False
+
     list_display = ["public_id", "child", "status", "started_at", "room_noise_db"]
     list_filter = ["status"]
     readonly_fields = [f.name for f in ScreeningSession._meta.fields]
@@ -48,8 +51,16 @@ class ScreeningSessionAdmin(admin.ModelAdmin):
 
 @admin.register(Result)
 class ResultAdmin(admin.ModelAdmin):
+    """Results only come from `manage.py import_results`."""
+
     list_display = ["session", "signal", "writing_level", "reading_level", "model_version", "scored_at"]
     readonly_fields = [f.name for f in Result._meta.fields]
+
+    def has_add_permission(self, request) -> bool:
+        return False
+
+    def has_change_permission(self, request, obj=None) -> bool:
+        return False
 
 
 @admin.register(Referral)

@@ -1,12 +1,15 @@
 {% extends "dashboard/base.html" %}
 {% block title %}Classes{% endblock %}
 {% block content %}
-<h1 class="page-title">Classes</h1>
+<div class="page-head">
+  <h1 class="page-title">Classes</h1>
+  {% if can_manage %}<a class="button button--primary" href="{% url 'dashboard:class_add' %}">Add a class</a>{% endif %}
+</div>
 <div class="card">
   <table class="table">
     <caption>Screening progress by class</caption>
     <thead>
-      <tr><th scope="col">Class</th><th scope="col">Teacher</th><th scope="col">Screened</th><th scope="col">Follow up</th><th scope="col">Watch</th></tr>
+      <tr><th scope="col">Class</th><th scope="col">Teacher</th><th scope="col">Screened</th><th scope="col">Follow up</th><th scope="col">Watch</th>{% if can_manage %}<th scope="col"><span class="visually-hidden">Actions</span></th>{% endif %}</tr>
     </thead>
     <tbody>
       {% for row in rows %}
@@ -19,7 +22,15 @@
         </td>
         <td>{{ row.follow_up }}</td>
         <td>{{ row.watch }}</td>
+        {% if can_manage %}
+        <td class="actions">
+          <a class="button button--small" href="{% url 'dashboard:children' %}?class={{ row.class.id }}">Children<span class="visually-hidden"> of {{ row.class.name }}</span></a>
+          <a class="button button--small" href="{% url 'dashboard:class_edit' row.class.id %}">Edit<span class="visually-hidden"> {{ row.class.name }}</span></a>
+        </td>
+        {% endif %}
       </tr>
+      {% empty %}
+      <tr><td colspan="{% if can_manage %}6{% else %}5{% endif %}">No classes yet.{% if can_manage %} Add the first one with "Add a class".{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

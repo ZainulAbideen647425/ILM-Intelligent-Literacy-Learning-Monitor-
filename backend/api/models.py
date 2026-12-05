@@ -196,7 +196,8 @@ class Referral(models.Model):
     child = models.OneToOneField(Child, on_delete=models.CASCADE, related_name="referral")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.MEET_PARENTS)
     note = models.TextField(blank=True, max_length=500)
-    updated_by = models.ForeignKey(StaffProfile, on_delete=models.PROTECT, related_name="+")
+    # Empty when the scoring pipeline added the child to the list.
+    updated_by = models.ForeignKey(StaffProfile, on_delete=models.PROTECT, related_name="+", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

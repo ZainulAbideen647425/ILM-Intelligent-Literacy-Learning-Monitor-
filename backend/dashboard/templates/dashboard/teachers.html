@@ -1,21 +1,29 @@
 {% extends "dashboard/base.html" %}
 {% block title %}Teachers{% endblock %}
 {% block content %}
-<h1 class="page-title">Teachers</h1>
+<div class="page-head">
+  <h1 class="page-title">Teachers</h1>
+  {% if can_manage %}<a class="button button--primary" href="{% url 'dashboard:teacher_add' %}">Add a teacher</a>{% endif %}
+</div>
 <div class="card">
   <table class="table">
     <caption>Teachers and their screening progress</caption>
     <thead>
-      <tr><th scope="col">Teacher</th><th scope="col">Classes</th><th scope="col">Screened</th><th scope="col">Last screening</th></tr>
+      <tr><th scope="col">Teacher</th><th scope="col">Classes</th><th scope="col">Screened</th><th scope="col">Last screening</th>{% if can_manage %}<th scope="col"><span class="visually-hidden">Actions</span></th>{% endif %}</tr>
     </thead>
     <tbody>
       {% for row in rows %}
       <tr>
-        <th scope="row">{{ row.teacher.name }}</th>
+        <th scope="row">{{ row.teacher.name }}{% if not row.teacher.active %} <span class="pill pill--closed">Switched off</span>{% endif %}</th>
         <td>{{ row.classes|join:", " }}</td>
         <td>{{ row.screened }} of {{ row.total }}</td>
         <td>{% if row.last_screened %}{{ row.last_screened|date:"j M Y" }}{% else %}Not yet{% endif %}</td>
+        {% if can_manage %}
+        <td class="actions"><a class="button button--small" href="{% url 'dashboard:teacher_edit' row.teacher.id %}">Edit<span class="visually-hidden"> {{ row.teacher.name }}</span></a></td>
+        {% endif %}
       </tr>
+      {% empty %}
+      <tr><td colspan="{% if can_manage %}5{% else %}4{% endif %}">No teachers yet.{% if can_manage %} Add the first one with "Add a teacher".{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

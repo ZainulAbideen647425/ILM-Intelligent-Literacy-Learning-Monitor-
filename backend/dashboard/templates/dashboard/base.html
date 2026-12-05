@@ -26,10 +26,16 @@
       <a href="{% url 'dashboard:referrals' %}" {% if active == 'referrals' %}aria-current="page"{% endif %}>Referrals</a>
       <a href="{% url 'dashboard:classes' %}" {% if active == 'classes' %}aria-current="page"{% endif %}>Classes</a>
       <a href="{% url 'dashboard:teachers' %}" {% if active == 'teachers' %}aria-current="page"{% endif %}>Teachers</a>
+      <a href="{% url 'dashboard:children' %}" {% if active == 'children' %}aria-current="page"{% endif %}>Children</a>
     </nav>
     <div class="truck-band" aria-hidden="true"></div>
   </header>
   <main id="main" class="page" tabindex="-1">
+    {% if messages %}
+    <div class="flash" role="status">
+      {% for message in messages %}<p class="flash__item flash__item--{{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">

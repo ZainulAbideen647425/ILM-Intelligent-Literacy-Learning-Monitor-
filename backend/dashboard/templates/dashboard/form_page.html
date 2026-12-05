@@ -1,0 +1,52 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ form_title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">{{ form_title }}</h1>
+  <a class="button" href="{% url back_url %}">Back</a>
+</div>
+<div class="card">
+  {% if note %}<p class="hint">{{ note }}</p>{% endif %}
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}
+    <div role="alert"><p class="error">Please fix the highlighted fields.</p></div>
+    {% endif %}
+    {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% for field in form %}
+      {% if field.widget_type == "checkbox" %}
+      <div class="check">
+        {{ field }}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      </div>
+      {% else %}
+      <div>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+      </div>
+      {% endif %}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <div class="form__actions">
+      <button type="submit" name="action" value="save" class="button button--primary">{{ submit_label }}</button>
+    </div>
+  </form>
+</div>
+{% if can_delete %}
+<div class="card card--danger">
+  <h2>{{ delete_label }}</h2>
+  {% if delete_warning %}<p>{{ delete_warning }}</p>{% endif %}
+  <form method="post" class="form">
+    {% csrf_token %}
+    <div class="check">
+      <input type="checkbox" id="confirm-delete" name="confirm" value="yes" required>
+      <label for="confirm-delete">I understand this cannot be undone</label>
+    </div>
+    <div class="form__actions">
+      <button type="submit" name="action" value="delete" class="button button--danger">{{ delete_label }}</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
