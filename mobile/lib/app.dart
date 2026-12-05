@@ -13,6 +13,7 @@ import 'data/screening_repository.dart';
 import 'features/auth/pin_screen.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/register/class_register_screen.dart';
+import 'features/splash/splash_screen.dart';
 
 /// Root widget. Holds the current language (Urdu switches the whole app to
 /// right-to-left with Gulzar) and the session, which decides the home screen.
@@ -21,9 +22,14 @@ class IlmApp extends StatefulWidget {
     super.key,
     this.initialLocale = const Locale('en'),
     this.session,
+    this.showSplash = false,
   });
 
   final Locale initialLocale;
+
+  /// Plays the animated Jugnu splash before the first screen. On in
+  /// `main.dart`; off by default so tests start straight on the app.
+  final bool showSplash;
 
   /// Injected in tests; production builds the real dependencies.
   final AppSession? session;
@@ -34,6 +40,7 @@ class IlmApp extends StatefulWidget {
 
 class _IlmAppState extends State<IlmApp> {
   late Locale _locale = widget.initialLocale;
+  late bool _splashing = widget.showSplash;
   late final AppSession _session =
       widget.session ??
       AppSession(
@@ -70,7 +77,9 @@ class _IlmAppState extends State<IlmApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         theme: AppTheme.light(locale: _locale),
-        home: _Home(onToggleLanguage: _toggleLocale),
+        home: _splashing
+            ? SplashScreen(onFinished: () => setState(() => _splashing = false))
+            : _Home(onToggleLanguage: _toggleLocale),
       ),
     );
   }

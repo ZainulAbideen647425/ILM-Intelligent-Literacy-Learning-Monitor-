@@ -12,6 +12,8 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 - **F5** Django 6.1 school dashboard: tiles, grade bars, next-step cards, referrals, classes, teachers, referral PDF; RBAC; Playwright + axe-core WCAG 2.2 AA tests in Chromium and Firefox.
 - **F6** Nightly regression run, usability kit (ISO 9241-11, SUS), acceptance checklist, test completion report (ISO/IEC/IEEE 29119-3, ISO/IEC 25010:2023 evidence).
 
+- **Jugnu mascot and splash:** ILM's own mascot (جگنو, a lavender firefly) drawn in code with five poses; animated splash after a plain aubergine Android launch window; Jugnu on sign-in and the hand-over screen; a one-shot "Shabash! All done!" celebration after the last task (no score, honours reduce-motion). New decor tokens `lavender`, `lavenderDeep`, `glow`. See ADR 0003 and `docs/content/mascot.md`.
+
 ### Changed
 - **Per-child screening content:** a prompt bank (10 Urdu and 5 English letter groups, 8 Urdu and 8 English passages). Each child gets 3 Urdu + 2 English letters and **one Urdu and one English passage**, different from classmates, from their previous screening, and from the child before them on the same phone. Payload now carries `readings[]`; `Child.sessions_count` added to the contract. Content listed for review in `docs/content/prompt-bank.md`.
 - Small "Watch" text uses `marigoldText` (#8A5A00, 5.4:1) because the design's marigold is 2.1:1 on cream (WCAG AA fix).

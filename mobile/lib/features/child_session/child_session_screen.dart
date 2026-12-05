@@ -7,11 +7,13 @@ import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/bead_progress.dart';
 import '../../shared/widgets/ilm_button.dart';
+import '../../shared/widgets/jugnu.dart';
 import '../../shared/widgets/pin_pad.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/pin_screen.dart';
 import 'prompts.dart';
 import 'reading_controller.dart';
+import 'widgets/celebration_view.dart';
 import 'widgets/prompt_card.dart';
 import 'widgets/writing_canvas.dart';
 import 'writing_controller.dart';
@@ -21,7 +23,8 @@ import 'writing_controller.dart';
 ///
 /// Flow: hand-over screen → one writing step per writing prompt (patterned
 /// frame, plain white canvas, Again / Done, beads, no score) → one
-/// reading-aloud step per passage (Urdu, then English) → pops with a
+/// reading-aloud step per passage (Urdu, then English) → the animated
+/// "all done" celebration with Jugnu → Continue pops with a
 /// [SessionCapture]. The prompts are this child's own plan from
 /// [PromptPlanner].
 class ChildSessionScreen extends StatefulWidget {
@@ -48,6 +51,7 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
   late final DateTime _startedAt = DateTime.now();
 
   bool _begun = false;
+  bool _celebrating = false;
   int _step = 0;
 
   ScreeningPrompt get _prompt => widget.prompts[_step];
@@ -95,6 +99,11 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
       _enterStep();
       return;
     }
+    setState(() => _celebrating = true);
+  }
+
+  /// Leaves the celebration and hands the finished session back.
+  void _finish() {
     Navigator.of(context).pop(
       SessionCapture(
         childId: widget.student.id,
@@ -127,16 +136,27 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _requestExit();
+        if (didPop) return;
+        // After the last task, back behaves like Continue: the work is saved.
+        if (_celebrating) {
+          _finish();
+        } else {
+          _requestExit();
+        }
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(IlmSpace.lg),
-            child: _begun ? _stepView(context) : _handOver(context),
-          ),
-        ),
-      ),
+      child: _celebrating
+          ? Scaffold(
+              backgroundColor: IlmColors.aubergine,
+              body: CelebrationView(onContinue: _finish),
+            )
+          : Scaffold(
+              body: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(IlmSpace.lg),
+                  child: _begun ? _stepView(context) : _handOver(context),
+                ),
+              ),
+            ),
     );
   }
 
@@ -162,6 +182,19 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
       children: [
         _topBar(context, beads: false),
         const Spacer(),
+        Flexible(
+          flex: 4,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Jugnu(
+              key: const Key('handover-jugnu'),
+              pose: JugnuPose.curious,
+              size: 180,
+              semanticLabel: s.mascotCurious,
+            ),
+          ),
+        ),
+        const SizedBox(height: IlmSpace.lg),
         Text(
           s.handTo(widget.student.firstName),
           key: const Key('hand-to'),

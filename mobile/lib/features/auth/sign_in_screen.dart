@@ -4,6 +4,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/ilm_button.dart';
+import '../../shared/widgets/jugnu.dart';
 import '../../shared/widgets/truck_art.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -88,6 +89,12 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  Jugnu(
+                    key: const Key('sign-in-jugnu'),
+                    pose: JugnuPose.wave,
+                    size: 76,
+                    semanticLabel: s.mascotHello,
                   ),
                   LanguageButton(onPressed: widget.onToggleLanguage),
                 ],

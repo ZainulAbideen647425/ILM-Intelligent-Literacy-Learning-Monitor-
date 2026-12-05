@@ -113,6 +113,14 @@ class AppStrings {
       'noteHint': 'A short note for the school team',
       'save': 'Save',
       'nextSteps': 'Next steps',
+      'mascotName': 'Jugnu',
+      'mascotHello': 'Jugnu, the ILM firefly, waving hello',
+      'mascotCurious': 'Jugnu, ready to watch you write and read',
+      'mascotCheer': 'Jugnu cheering',
+      'splashLoading': 'Getting ready…',
+      'celebrateTitle': 'Shabash! All done!',
+      'celebrateBody': 'You finished every task. Jugnu is proud of you!',
+      'celebrateContinue': 'Continue',
     },
     'ur': {
       'appName': 'علم',
@@ -193,6 +201,14 @@ class AppStrings {
       'noteHint': 'اسکول ٹیم کے لیے مختصر نوٹ',
       'save': 'محفوظ کریں',
       'nextSteps': 'اگلے اقدامات',
+      'mascotName': 'جگنو',
+      'mascotHello': 'جگنو ہاتھ ہلا کر سلام کر رہا ہے',
+      'mascotCurious': 'جگنو آپ کو لکھتے اور پڑھتے دیکھنے کو تیار ہے',
+      'mascotCheer': 'جگنو خوشی منا رہا ہے',
+      'splashLoading': 'تیاری ہو رہی ہے…',
+      'celebrateTitle': 'شاباش! سب مکمل!',
+      'celebrateBody': 'آپ نے سب کام مکمل کر لیے۔ جگنو کو آپ پر فخر ہے!',
+      'celebrateContinue': 'آگے چلیں',
     },
   };
 
@@ -280,6 +296,14 @@ class AppStrings {
   String pinDigitsEntered(int count) =>
       text('pinDigitsEntered', {'count': count});
   String handTo(String name) => text('handTo', {'name': name});
+  String get mascotName => text('mascotName');
+  String get mascotHello => text('mascotHello');
+  String get mascotCurious => text('mascotCurious');
+  String get mascotCheer => text('mascotCheer');
+  String get splashLoading => text('splashLoading');
+  String get celebrateTitle => text('celebrateTitle');
+  String get celebrateBody => text('celebrateBody');
+  String get celebrateContinue => text('celebrateContinue');
 
   String stepOf(int current, int total) =>
       text('stepOf', {'current': current, 'total': total});

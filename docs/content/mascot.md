@@ -1,0 +1,27 @@
+# Jugnu — mascot guide
+
+Jugnu (جگنو, "firefly") is ILM's friendly guide for children and teachers.
+
+| Pose | Looks like | Used on |
+|---|---|---|
+| `idle` | standing, eyes open | teacher screens, empty states |
+| `wave` | one arm up, happy eyes | splash, sign-in |
+| `curious` | head tilted, looking up | hand-over to the child |
+| `cheer` | both arms up, open smile | "all done" celebration |
+| `sleep` | squashed, eyes closed | offline / idle |
+
+## Always
+- Smiles, encourages, points the way.
+- The antenna glow means "you did it" — never "right" or "wrong".
+- Has a screen-reader label when it carries meaning; decorative copies are hidden.
+
+## Never
+- Sad, disappointed or judging.
+- Shows or reacts to a score.
+- Sits on the writing canvas, the reading text, results or the dashboard.
+
+## Words
+- English: "Shabash! All done!", "You finished every task. Jugnu is proud of you!"
+- Urdu: "شاباش! سب مکمل!", "آپ نے سب کام مکمل کر لیے۔ جگنو کو آپ پر فخر ہے!"
+
+Design mockups: the "ILM × Playful Mascot — UI Mix" canvas (Jugnu rows).
