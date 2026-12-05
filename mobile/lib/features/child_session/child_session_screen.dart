@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/models/models.dart';
+import '../../core/models/session_capture.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/bead_progress.dart';
@@ -9,46 +10,107 @@ import '../../shared/widgets/ilm_button.dart';
 import '../../shared/widgets/pin_pad.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/pin_screen.dart';
+import 'prompts.dart';
+import 'reading_controller.dart';
+import 'widgets/prompt_card.dart';
+import 'widgets/writing_canvas.dart';
+import 'writing_controller.dart';
 
-/// Child mode. The system back button and gestures cannot leave this screen;
-/// only the teacher can, with the PIN (lock icon, top corner).
+/// Child mode (screen 2 of the design). The system back button and gestures
+/// cannot leave; only the teacher can, with the PIN (lock icon).
 ///
-/// F2 delivers the locked shell and step flow. F3 fills each step with the
-/// real writing canvas and reading recorder.
+/// Flow: hand-over screen → one writing step per writing prompt (patterned
+/// frame, plain white canvas, Again / Done, beads, no score) → reading-aloud
+/// step → pops with a [SessionCapture].
 class ChildSessionScreen extends StatefulWidget {
-  const ChildSessionScreen({super.key, required this.student, this.steps = 6});
+  const ChildSessionScreen({
+    super.key,
+    required this.student,
+    this.prompts = ScreeningPrompts.standard,
+  });
 
   final Child student;
-  final int steps;
+  final List<ScreeningPrompt> prompts;
 
   @override
   State<ChildSessionScreen> createState() => _ChildSessionScreenState();
 }
 
 class _ChildSessionScreenState extends State<ChildSessionScreen> {
+  final _writing = WritingController();
+  final _samples = <WritingSample>[];
+  final _canvasKey = GlobalKey();
+  ReadingController? _reading;
+  late final DateTime _startedAt = DateTime.now();
+
+  bool _begun = false;
   int _step = 0;
 
-  void _next() {
-    if (_step < widget.steps - 1) {
-      setState(() => _step++);
+  ScreeningPrompt get _prompt => widget.prompts[_step];
+
+  @override
+  void dispose() {
+    _writing.dispose();
+    _reading?.dispose();
+    super.dispose();
+  }
+
+  void _begin() {
+    setState(() => _begun = true);
+    _enterStep();
+  }
+
+  void _enterStep() {
+    if (_prompt.kind == PromptKind.writing) {
+      _writing.clear();
     } else {
-      Navigator.of(context).pop(true);
+      _reading ??= ReadingController(
+        SessionScope.read(context).audioCaptureFactory(),
+      );
     }
   }
 
+  void _doneWriting() {
+    final size = _canvasKey.currentContext?.size ?? Size.zero;
+    _samples.add(
+      _writing.toSample(_prompt.id, width: size.width, height: size.height),
+    );
+    _advance();
+  }
+
+  void _advance() {
+    if (_step < widget.prompts.length - 1) {
+      setState(() => _step++);
+      _enterStep();
+      return;
+    }
+    final readingPrompt = widget.prompts.where(
+      (p) => p.kind == PromptKind.reading,
+    );
+    Navigator.of(context).pop(
+      SessionCapture(
+        childId: widget.student.id,
+        startedAt: _startedAt,
+        writing: List.of(_samples),
+        readingPromptId: readingPrompt.isEmpty ? null : readingPrompt.first.id,
+        readingAudioPath: _reading?.audioPath,
+      ),
+    );
+  }
+
   Future<void> _requestExit() async {
+    await _reading?.stopRecording();
+    if (!mounted) return;
     final exit = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const _TeacherExitDialog(),
     );
-    if (exit == true && mounted) Navigator.of(context).pop(false);
+    if (exit == true && mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = AppStrings.of(context);
-    final theme = Theme.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -58,73 +120,113 @@ class _ChildSessionScreenState extends State<ChildSessionScreen> {
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(IlmSpace.lg),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    BeadProgress(current: _step, total: widget.steps),
-                    const Spacer(),
-                    IconButton(
-                      key: const Key('teacher-exit'),
-                      tooltip: s.teacherExit,
-                      icon: const Icon(
-                        Icons.lock_outline,
-                        color: IlmColors.inkMuted,
-                      ),
-                      onPressed: _requestExit,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: IlmSpace.md),
-                Text(
-                  s.handTo(widget.student.firstName),
-                  key: const Key('hand-to'),
-                  style: theme.textTheme.titleLarge,
-                ),
-                const SizedBox(height: IlmSpace.md),
-                Expanded(
-                  child: TruckArtFrame(
-                    child: Align(
-                      alignment: AlignmentDirectional.bottomStart,
-                      child: Padding(
-                        padding: const EdgeInsets.all(IlmSpace.md),
-                        child: Text(
-                          s.useYourFinger,
-                          style: theme.textTheme.bodySmall!.copyWith(
-                            color: IlmColors.inkMuted,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: IlmSpace.lg),
-                Row(
-                  children: [
-                    Expanded(
-                      child: IlmButton(
-                        key: const Key('again'),
-                        label: s.again,
-                        variant: IlmButtonVariant.secondary,
-                        onPressed: () {},
-                      ),
-                    ),
-                    const SizedBox(width: IlmSpace.md),
-                    Expanded(
-                      child: IlmButton(
-                        key: const Key('done'),
-                        label: s.done,
-                        icon: Icons.check,
-                        onPressed: _next,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            child: _begun ? _stepView(context) : _handOver(context),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _topBar(BuildContext context, {bool beads = true}) {
+    final s = AppStrings.of(context);
+    return Row(
+      children: [
+        if (beads) BeadProgress(current: _step, total: widget.prompts.length),
+        const Spacer(),
+        IconButton(
+          key: const Key('teacher-exit'),
+          tooltip: s.teacherExit,
+          icon: const Icon(Icons.lock_outline, color: IlmColors.inkMuted),
+          onPressed: _requestExit,
+        ),
+      ],
+    );
+  }
+
+  Widget _handOver(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Column(
+      children: [
+        _topBar(context, beads: false),
+        const Spacer(),
+        Text(
+          s.handTo(widget.student.firstName),
+          key: const Key('hand-to'),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: IlmSpace.xl),
+        const TruckArtBand(),
+        const Spacer(),
+        IlmButton(
+          key: const Key('begin'),
+          label: s.begin,
+          icon: Icons.play_arrow_rounded,
+          onPressed: _begin,
+        ),
+      ],
+    );
+  }
+
+  Widget _stepView(BuildContext context) {
+    final s = AppStrings.of(context);
+    final isWriting = _prompt.kind == PromptKind.writing;
+    return Column(
+      children: [
+        _topBar(context),
+        const SizedBox(height: IlmSpace.sm),
+        PromptCard(key: ValueKey(_prompt.id), prompt: _prompt),
+        const SizedBox(height: IlmSpace.md),
+        Expanded(
+          child: isWriting
+              ? TruckArtFrame(
+                  child: WritingCanvas(key: _canvasKey, controller: _writing),
+                )
+              : Center(
+                  child: SingleChildScrollView(
+                    child: ReadingPanel(
+                      controller: _reading!,
+                      onRecord: () => _reading!.startRecording(
+                        'ilm_${widget.student.id}_${_prompt.id}.wav',
+                      ),
+                      onStop: _reading!.stopRecording,
+                    ),
+                  ),
+                ),
+        ),
+        const SizedBox(height: IlmSpace.lg),
+        ListenableBuilder(
+          listenable: isWriting ? _writing : _reading!,
+          builder: (context, _) {
+            final canFinish = isWriting
+                ? _writing.hasInk
+                : _reading!.hasUsableRecording;
+            return Row(
+              children: [
+                Expanded(
+                  child: IlmButton(
+                    key: const Key('again'),
+                    label: s.again,
+                    variant: IlmButtonVariant.secondary,
+                    onPressed: isWriting ? _writing.clear : _reading!.reset,
+                  ),
+                ),
+                const SizedBox(width: IlmSpace.md),
+                Expanded(
+                  child: IlmButton(
+                    key: const Key('done'),
+                    label: s.done,
+                    icon: Icons.check,
+                    onPressed: canFinish
+                        ? (isWriting ? _doneWriting : _advance)
+                        : null,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

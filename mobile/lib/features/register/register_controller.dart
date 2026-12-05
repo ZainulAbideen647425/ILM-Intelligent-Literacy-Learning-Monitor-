@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/models/models.dart';
+import '../../core/models/session_capture.dart';
 import '../../data/screening_repository.dart';
 
 enum RegisterFilter { everyone, followUp, notYet }
@@ -18,6 +19,10 @@ class RegisterController extends ChangeNotifier {
 
   Object? _error;
   Object? get error => _error;
+
+  /// Sessions recorded on this device and not yet uploaded (sync queue).
+  final List<SessionCapture> _queue = [];
+  List<SessionCapture> get pendingUploads => List.unmodifiable(_queue);
 
   RegisterFilter _filter = RegisterFilter.everyone;
   RegisterFilter get filter => _filter;
@@ -51,9 +56,10 @@ class RegisterController extends ChangeNotifier {
 
   /// Marks [childId]'s session as saved offline and moves "next up" to the
   /// following child who can start.
-  void completeSession(String childId) {
+  void completeSession(String childId, {SessionCapture? capture}) {
     final room = _classRoom;
     if (room == null) return;
+    if (capture != null) _queue.add(capture);
     final updated = [
       for (final c in room.children)
         c.id == childId

@@ -87,6 +87,16 @@ class AppStrings {
       'allScreened': 'Everyone with consent has been screened.',
       'sessionSaved': 'Saved on this phone. It will sync later.',
       'awaitingResult': 'Waiting for result',
+      'begin': 'Start',
+      'readThisAloud': 'Read this aloud',
+      'tapToRecord': 'Tap the microphone, then read.',
+      'listening': 'Listening…',
+      'recorded': 'Recorded. Tap Done.',
+      'tooQuiet': 'We could not hear well. Move closer and read again.',
+      'micDenied': 'The microphone is off. Ask your teacher.',
+      'record': 'Record',
+      'stop': 'Stop',
+      'writingArea': 'Writing area',
     },
     'ur': {
       'appName': 'علم',
@@ -145,6 +155,16 @@ class AppStrings {
       'allScreened': 'اجازت والے سب بچوں کی جانچ ہو چکی ہے۔',
       'sessionSaved': 'اس فون پر محفوظ ہو گیا۔ بعد میں سنک ہوگا۔',
       'awaitingResult': 'نتیجے کا انتظار',
+      'begin': 'شروع',
+      'readThisAloud': 'یہ بلند آواز سے پڑھیں',
+      'tapToRecord': 'مائیک دبائیں، پھر پڑھیں۔',
+      'listening': 'سن رہے ہیں…',
+      'recorded': 'ریکارڈ ہو گیا۔ مکمل دبائیں۔',
+      'tooQuiet': 'آواز صاف نہیں آئی۔ قریب ہو کر دوبارہ پڑھیں۔',
+      'micDenied': 'مائیکروفون بند ہے۔ اپنے استاد سے کہیں۔',
+      'record': 'ریکارڈ',
+      'stop': 'روکیں',
+      'writingArea': 'لکھنے کی جگہ',
     },
   };
 
@@ -206,6 +226,16 @@ class AppStrings {
   String get allScreened => text('allScreened');
   String get sessionSaved => text('sessionSaved');
   String get awaitingResult => text('awaitingResult');
+  String get begin => text('begin');
+  String get readThisAloud => text('readThisAloud');
+  String get tapToRecord => text('tapToRecord');
+  String get listening => text('listening');
+  String get recorded => text('recorded');
+  String get tooQuiet => text('tooQuiet');
+  String get micDenied => text('micDenied');
+  String get record => text('record');
+  String get stop => text('stop');
+  String get writingArea => text('writingArea');
 
   String wrongPin(int left) => text('wrongPin', {'left': left});
   String pinLocked(int seconds) => text('pinLocked', {'seconds': seconds});

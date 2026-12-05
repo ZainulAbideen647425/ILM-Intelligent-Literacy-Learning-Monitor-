@@ -117,23 +117,33 @@ components:
         y: { type: number }
         t: { type: integer, description: Milliseconds since the prompt was shown }
         p: { type: [number, "null"], description: Pressure 0..1 when the device reports it }
-    SessionUpload:
+    WritingSample:
       type: object
-      required: [child_id, strokes]
+      required: [prompt_id, canvas_width, canvas_height, strokes]
       properties:
-        child_id: { type: string }
+        prompt_id: { type: string, examples: ["w-ur-be"] }
+        canvas_width: { type: number, description: Logical pixels }
+        canvas_height: { type: number, description: Logical pixels }
         strokes:
           type: array
-          description: One entry per prompt; each prompt is a list of strokes.
+          description: One entry per stroke (finger down to finger up).
           items:
             type: array
-            items:
-              type: array
-              items: { $ref: "#/components/schemas/StrokePoint" }
+            items: { $ref: "#/components/schemas/StrokePoint" }
+    SessionUpload:
+      type: object
+      required: [child_id, started_at, writing]
+      properties:
+        child_id: { type: string }
+        started_at: { type: string, format: date-time }
+        writing:
+          type: array
+          items: { $ref: "#/components/schemas/WritingSample" }
+        reading_prompt_id: { type: [string, "null"] }
         reading_audio:
           type: string
           format: binary
-          description: 16 kHz mono WAV
+          description: 16 kHz mono WAV, sent as a multipart file part
     Observation:
       type: object
       required: [text_en, text_ur, signal]

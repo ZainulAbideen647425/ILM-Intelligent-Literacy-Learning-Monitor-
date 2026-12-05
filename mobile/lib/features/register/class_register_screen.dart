@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/models/models.dart';
+import '../../core/models/session_capture.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/child_tile.dart';
@@ -45,11 +46,11 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
   }
 
   Future<void> _start(Child child) async {
-    final completed = await Navigator.of(context).push<bool>(
+    final capture = await Navigator.of(context).push<SessionCapture>(
       MaterialPageRoute(builder: (_) => ChildSessionScreen(student: child)),
     );
-    if (!mounted || completed != true) return;
-    _controller!.completeSession(child.id);
+    if (!mounted || capture == null) return;
+    _controller!.completeSession(child.id, capture: capture);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppStrings.of(context).sessionSaved)),
     );
