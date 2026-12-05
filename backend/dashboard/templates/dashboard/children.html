@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Children{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Children</h1>
+  <a class="button button--primary" href="{% url 'dashboard:children_add' %}{% if selected %}?class={{ selected }}{% endif %}">Add children</a>
+</div>
+<div class="card">
+  <form method="get" class="filter">
+    <label for="class-filter">Class</label>
+    <select id="class-filter" name="class">
+      <option value="">All classes</option>
+      {% for klass in classes %}<option value="{{ klass.public_id }}" {% if klass.public_id == selected %}selected{% endif %}>{{ klass.name }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="button button--small">Show</button>
+  </form>
+  <table class="table">
+    <caption>{{ rows|length }} {% if rows|length == 1 %}child{% else %}children{% endif %}</caption>
+    <thead>
+      <tr><th scope="col">Name</th><th scope="col">Class</th><th scope="col">Hand</th><th scope="col">Consent</th><th scope="col">Screening</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr data-testid="child-{{ row.child.public_id }}">
+        <th scope="row">{{ row.child.display_name }}</th>
+        <td>{{ row.child.school_class.name }}</td>
+        <td>{{ row.child.get_writing_hand_display }}</td>
+        <td>{% if row.child.has_consent %}Yes{% else %}<span class="pill pill--meet_parents">Needed</span>{% endif %}</td>
+        <td>{% if row.signal == "follow_up" %}Follow up{% elif row.signal == "watch" %}Watch{% elif row.signal == "all_clear" %}All clear{% else %}Not yet{% endif %}</td>
+        <td class="actions"><a class="button button--small" href="{% url 'dashboard:child_edit' row.child.public_id %}">Edit<span class="visually-hidden"> {{ row.child.display_name }}</span></a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No children yet. Add them with "Add children".</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

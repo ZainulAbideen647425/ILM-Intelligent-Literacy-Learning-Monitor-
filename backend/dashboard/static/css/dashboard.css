@@ -169,3 +169,25 @@ select { font: inherit; min-height: 40px; padding: 0 var(--ilm-space-sm); border
 .field-error { color: var(--ilm-color-rose); font-weight: 700; margin: 0; }
 .hint { color: var(--ilm-color-ink-muted); }
 .notice { display: block; color: var(--ilm-color-ink-muted); font-size: 0.875rem; margin-top: var(--ilm-space-xs); }
+
+/* School set-up forms */
+.form { display: grid; gap: var(--ilm-space-md); max-width: 720px; }
+.form label { display: block; font-weight: 700; margin-bottom: var(--ilm-space-xs); }
+.form input[type="text"], .form input[type="email"], .form input[type="password"], .form select, .form textarea { font: inherit; width: 100%; box-sizing: border-box; min-height: 44px; padding: var(--ilm-space-sm) var(--ilm-space-md); border: 1px solid var(--ilm-color-ink-muted); border-radius: var(--ilm-radius-sm); background: var(--ilm-color-white); color: var(--ilm-color-aubergine); }
+.form textarea { line-height: 1.6; }
+.form .hint { margin: var(--ilm-space-xs) 0 0; font-size: 0.95rem; }
+.form .check { display: flex; align-items: flex-start; gap: var(--ilm-space-sm); }
+.form .check input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; }
+.form .check label { margin: 0; }
+.form__actions { display: flex; flex-wrap: wrap; gap: var(--ilm-space-sm); }
+.urdu-input { font-family: var(--ilm-font-urdu); line-height: 2; }
+.actions { white-space: nowrap; }
+.actions .button + .button { margin-inline-start: var(--ilm-space-xs); }
+.filter { display: flex; align-items: center; gap: var(--ilm-space-sm); flex-wrap: wrap; margin-bottom: var(--ilm-space-md); }
+.filter label { font-weight: 700; }
+.card--danger { margin-top: var(--ilm-space-xl); border-color: var(--ilm-color-rose); }
+.card--danger h2 { margin-top: 0; }
+.button--danger { border-color: var(--ilm-color-rose); color: var(--ilm-color-rose); }
+.flash { margin-bottom: var(--ilm-space-lg); }
+.flash__item { margin: 0 0 var(--ilm-space-sm); padding: var(--ilm-space-md) var(--ilm-space-lg); border-radius: var(--ilm-radius-sm); border-inline-start: 6px solid var(--ilm-color-peacock); background: var(--ilm-color-white); font-weight: 700; }
+.flash__item--error { border-inline-start-color: var(--ilm-color-rose); }

@@ -96,3 +96,24 @@ def test_f7_e2e_01_notify_parent_page_meets_wcag_22_aa(signed_in, live_server):
     page.get_by_role("button", name="Send on WhatsApp").click()
     assert page.get_by_role("alert").is_visible()
     assert_no_axe_violations(page)
+
+
+SETUP_PAGES = ["/teachers/", "/teachers/add/", "/classes/", "/classes/add/", "/children/", "/children/add/"]
+
+
+@pytest.mark.parametrize("path", SETUP_PAGES)
+def test_setup_e2e_01_school_setup_pages_meet_wcag_22_aa(signed_in_real, live_server, path):
+    page = signed_in_real
+    page.goto(f"{live_server.url}{path}")
+    assert_no_axe_violations(page)
+
+
+def test_setup_e2e_02_add_children_by_pasting_a_list(signed_in_real, live_server):
+    page = signed_in_real
+    page.goto(f"{live_server.url}/children/add/")
+    page.get_by_label("Class", exact=True).select_option(label="Class 3-B")
+    page.get_by_label("Children's names, one per line").fill("Areeba Khan\nTaha Javed")
+    page.get_by_role("button", name="Add children").click()
+    assert page.get_by_text("Added 2 children to Class 3-B.").is_visible()
+    assert page.get_by_role("row", name="Taha Javed").is_visible()
+    assert_no_axe_violations(page)
