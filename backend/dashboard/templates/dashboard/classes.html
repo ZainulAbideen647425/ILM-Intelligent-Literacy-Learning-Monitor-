@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<h1 class="page-title">Classes</h1>
+<div class="card">
+  <table class="table">
+    <caption>Screening progress by class</caption>
+    <thead>
+      <tr><th scope="col">Class</th><th scope="col">Teacher</th><th scope="col">Screened</th><th scope="col">Follow up</th><th scope="col">Watch</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr data-testid="class-{{ row.class.id }}">
+        <th scope="row">{{ row.class.name }} <span class="urdu" lang="ur" dir="rtl">{{ row.class.name_ur }}</span></th>
+        <td>{{ row.teacher.name }}</td>
+        <td>
+          <span class="progress" role="img" aria-label="{{ row.screened }} of {{ row.total }} screened"><span style="width: {% widthratio row.screened row.total 100 %}%"></span></span>
+          {{ row.screened }} of {{ row.total }}
+        </td>
+        <td>{{ row.follow_up }}</td>
+        <td>{{ row.watch }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

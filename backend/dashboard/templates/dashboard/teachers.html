@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<h1 class="page-title">Teachers</h1>
+<div class="card">
+  <table class="table">
+    <caption>Teachers and their screening progress</caption>
+    <thead>
+      <tr><th scope="col">Teacher</th><th scope="col">Classes</th><th scope="col">Screened</th><th scope="col">Last screening</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <th scope="row">{{ row.teacher.name }}</th>
+        <td>{{ row.classes|join:", " }}</td>
+        <td>{{ row.screened }} of {{ row.total }}</td>
+        <td>{% if row.last_screened %}{{ row.last_screened|date:"j M Y" }}{% else %}Not yet{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

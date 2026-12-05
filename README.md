@@ -106,8 +106,10 @@ ILM-Intelligent-Literacy-Learning-Monitor/
 │   ├── lib/shared/widgets/     # Direction B component library
 │   ├── lib/features/           # Screens, one folder per feature
 │   └── test/                   # Unit, widget and accessibility tests
-├── backend/
-│   └── dashboard/static/css/   # Generated design tokens for the web dashboard
+├── backend/                    # Django 6.1 school dashboard (see backend/README.md)
+│   ├── dashboard/              # Views, templates, styles, PDF export, sample data
+│   ├── tests/                  # pytest-django: pages, RBAC, PDF, security, performance
+│   └── e2e/                    # Playwright + axe-core (WCAG 2.2 AA), Chromium and Firefox
 ├── design/tokens.json          # Single source of truth for colours, type, spacing
 ├── tools/gen_tokens.py         # Generates Dart + CSS tokens from design/tokens.json
 ├── docs/
@@ -129,7 +131,7 @@ The frontend is built in a 2-week sprint of six phases. Each phase is merged thr
 | F2 · Days 3–4 | Teacher login, PIN, class register | ✅ Gate passed ([report](docs/testing/F2-gate-report.md)) |
 | F3 · Days 5–7 | Child writing and reading screens | ✅ Gate passed ([report](docs/testing/F3-gate-report.md)) |
 | F4 · Days 8–9 | Result screen, referral actions, full Urdu/English | ✅ Gate passed ([report](docs/testing/F4-gate-report.md)) |
-| F5 · Days 10–12 | Admin web dashboard | ⏳ Planned |
+| F5 · Days 10–12 | Admin web dashboard | ✅ Gate passed ([report](docs/testing/F5-gate-report.md)) |
 | F6 · Days 13–14 | Regression, usability, acceptance | ⏳ Planned |
 
 ---

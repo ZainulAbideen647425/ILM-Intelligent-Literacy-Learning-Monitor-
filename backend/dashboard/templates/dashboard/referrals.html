@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Referrals{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Referrals</h1>
+  <a class="button button--primary" href="{% url 'dashboard:referral_pdf' %}">Referral list (PDF)</a>
+</div>
+<div class="card">
+  <table class="table">
+    <caption>Children on the referral list, longest waiting first</caption>
+    <thead>
+      <tr><th scope="col">Child</th><th scope="col">Class</th><th scope="col">Waiting</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr data-testid="referral-{{ row.child.id }}">
+        <th scope="row">{{ row.child.name }}</th>
+        <td>{{ row.class.name }}</td>
+        <td>{{ row.age }}</td>
+        <td>
+          <form method="post" action="{% url 'dashboard:update_referral' row.child.id %}" class="status-form">
+            {% csrf_token %}
+            <label class="visually-hidden" for="status-{{ row.child.id }}">Status for {{ row.child.name }}</label>
+            <select id="status-{{ row.child.id }}" name="status">
+              {% for value, label in statuses %}
+              <option value="{{ value }}" {% if value == row.status %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="button button--small">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No children are on the referral list.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

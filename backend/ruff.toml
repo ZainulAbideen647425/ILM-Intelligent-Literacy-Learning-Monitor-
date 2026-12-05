@@ -1,0 +1,12 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ"]
+ignore = ["S101"]  # assert is how pytest tests work
+
+[lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+"e2e/**" = ["S105", "S106"]
+"dashboard/management/**" = ["S105"]
+"ilm_backend/settings.py" = ["S105"]
