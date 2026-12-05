@@ -3,6 +3,9 @@
 abstract interface class AuthRepository {
   /// Returns null on success, or an AppStrings key describing the problem.
   Future<String?> signIn(String email, String password);
+
+  /// Creates a teacher account. Null on success, or an AppStrings key.
+  Future<String?> signUp(String name, String email, String password);
 }
 
 class MockAuthRepository implements AuthRepository {
@@ -16,5 +19,11 @@ class MockAuthRepository implements AuthRepository {
     if (!_email.hasMatch(email.trim())) return 'invalidEmail';
     if (password.length < minPasswordLength) return 'passwordTooShort';
     return null;
+  }
+
+  @override
+  Future<String?> signUp(String name, String email, String password) async {
+    if (name.trim().isEmpty) return 'nameRequired';
+    return signIn(email, password);
   }
 }

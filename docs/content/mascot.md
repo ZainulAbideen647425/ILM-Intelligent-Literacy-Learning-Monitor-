@@ -5,7 +5,8 @@ Jugnu (جگنو, "firefly") is ILM's friendly guide for children and teachers.
 | Pose | Looks like | Used on |
 |---|---|---|
 | `idle` | standing, eyes open | teacher screens, empty states |
-| `wave` | one arm up, happy eyes | splash, sign-in |
+| `wave` | one arm up, happy eyes | splash, log-in |
+| peek (`JugnuPeek`) | head and big eyes only | welcome, sign-up |
 | `curious` | head tilted, looking up | hand-over to the child |
 | `cheer` | both arms up, open smile | "all done" celebration |
 | `sleep` | squashed, eyes closed | offline / idle |

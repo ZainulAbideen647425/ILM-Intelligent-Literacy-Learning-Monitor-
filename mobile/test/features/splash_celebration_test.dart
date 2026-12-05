@@ -6,7 +6,7 @@ import 'package:ilm_mobile/core/security/pin_service.dart';
 import 'package:ilm_mobile/core/session/app_session.dart';
 import 'package:ilm_mobile/data/auth_repository.dart';
 import 'package:ilm_mobile/data/screening_repository.dart';
-import 'package:ilm_mobile/features/auth/sign_in_screen.dart';
+import 'package:ilm_mobile/features/auth/auth_welcome_screen.dart';
 import 'package:ilm_mobile/features/child_session/widgets/celebration_view.dart';
 import 'package:ilm_mobile/features/splash/splash_screen.dart';
 
@@ -20,17 +20,19 @@ void main() {
   );
 
   group('splash', () {
-    testWidgets('SPLASH-01 plays, then opens sign-in', (tester) async {
+    testWidgets('SPLASH-01 plays, then opens the welcome screen', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(IlmApp(session: newSession(), showSplash: true));
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(SplashScreen), findsOneWidget);
       expect(find.bySemanticsLabel('ILM. Getting ready…'), findsOneWidget);
-      expect(find.byType(SignInScreen), findsNothing);
+      expect(find.byType(AuthWelcomeScreen), findsNothing);
 
       await tester.pumpAndSettle();
       expect(find.byType(SplashScreen), findsNothing);
-      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.byType(AuthWelcomeScreen), findsOneWidget);
       handle.dispose();
     });
 
@@ -55,7 +57,7 @@ void main() {
       // Drawn in its final state straight away.
       expect(find.text('ILM'), findsOneWidget);
       await tester.pumpAndSettle();
-      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.byType(AuthWelcomeScreen), findsOneWidget);
     });
 
     testWidgets('SPLASH-04 Urdu splash shows the Urdu name', (tester) async {
