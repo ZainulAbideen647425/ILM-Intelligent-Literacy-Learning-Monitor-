@@ -31,6 +31,7 @@ class RosterStudent {
     this.hand = WritingHand.notSure,
     this.parentConsent = false,
     this.childAssent = false,
+    this.consent,
   });
 
   final String id;
@@ -44,6 +45,9 @@ class RosterStudent {
   /// The child agreed to take part (asked in their own words).
   final bool childAssent;
 
+  /// The in-app consent record, when the parent agreed on this phone.
+  final ConsentRecord? consent;
+
   /// Screening needs both.
   bool get canScreen => parentConsent && childAssent;
 
@@ -53,6 +57,7 @@ class RosterStudent {
     WritingHand? hand,
     bool? parentConsent,
     bool? childAssent,
+    ConsentRecord? consent,
   }) => RosterStudent(
     id: id,
     name: name ?? this.name,
@@ -60,6 +65,7 @@ class RosterStudent {
     hand: hand ?? this.hand,
     parentConsent: parentConsent ?? this.parentConsent,
     childAssent: childAssent ?? this.childAssent,
+    consent: consent ?? this.consent,
   );
 
   Map<String, Object> toJson() => {
@@ -69,6 +75,7 @@ class RosterStudent {
     'hand': hand.wire,
     'parent_consent': parentConsent,
     'child_assent': childAssent,
+    if (consent case final c?) 'consent': c.toJson(),
   };
 
   factory RosterStudent.fromJson(Map<String, Object?> json) => RosterStudent(
@@ -78,6 +85,10 @@ class RosterStudent {
     hand: WritingHand.fromWire(json['hand'] as String?),
     parentConsent: json['parent_consent'] as bool? ?? false,
     childAssent: json['child_assent'] as bool? ?? false,
+    consent: switch (json['consent']) {
+      final Map<String, Object?> c => ConsentRecord.fromJson(c),
+      _ => null,
+    },
   );
 
   Child toChild() => Child(
@@ -85,6 +96,41 @@ class RosterStudent {
     displayName: name,
     signal: Signal.notYet,
     hasConsent: canScreen,
+  );
+}
+
+/// A parent's agreement given on the teacher's phone, after reading or
+/// hearing the consent text in Urdu or English.
+@immutable
+class ConsentRecord {
+  const ConsentRecord({
+    required this.parentName,
+    required this.relation,
+    required this.language,
+    required this.at,
+  });
+
+  final String parentName;
+
+  /// 'mother', 'father' or 'guardian'.
+  final String relation;
+
+  /// 'ur' or 'en': the language the form was shown in.
+  final String language;
+  final DateTime at;
+
+  Map<String, Object> toJson() => {
+    'parent_name': parentName,
+    'relation': relation,
+    'language': language,
+    'at': at.toUtc().toIso8601String(),
+  };
+
+  factory ConsentRecord.fromJson(Map<String, Object?> json) => ConsentRecord(
+    parentName: json['parent_name']! as String,
+    relation: json['relation']! as String,
+    language: json['language']! as String,
+    at: DateTime.parse(json['at']! as String),
   );
 }
 
@@ -141,6 +187,7 @@ class RosterClass {
     id: id,
     name: name,
     nameUr: nameUr,
+    grade: grade,
     children: [for (final s in students) s.toChild()],
   );
 }

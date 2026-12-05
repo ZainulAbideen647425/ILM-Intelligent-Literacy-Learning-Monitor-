@@ -2,6 +2,7 @@
   "id": "class-3b",
   "name": "Class 3-B",
   "name_ur": "جماعت سوم ب",
+  "grade": 3,
   "saved_offline_count": 7,
   "children": [
     { "id": "c01", "display_name": "Areeba Khan",   "signal": "follow_up", "has_consent": true },

@@ -113,6 +113,7 @@ class ClassRoom {
     required this.nameUr,
     required this.children,
     this.savedOfflineCount = 0,
+    this.grade,
   });
 
   factory ClassRoom.fromJson(Map<String, Object?> json) => ClassRoom(
@@ -120,6 +121,7 @@ class ClassRoom {
     name: json['name']! as String,
     nameUr: json['name_ur']! as String,
     savedOfflineCount: (json['saved_offline_count'] as int?) ?? 0,
+    grade: json['grade'] as int?,
     children: (json['children']! as List<Object?>)
         .cast<Map<String, Object?>>()
         .map(Child.fromJson)
@@ -131,6 +133,9 @@ class ClassRoom {
   final String nameUr;
   final List<Child> children;
   final int savedOfflineCount;
+
+  /// 1–5; sets how long the screening is (Grade 1 reads no passages).
+  final int? grade;
 
   int get total => children.length;
 
@@ -157,6 +162,7 @@ class ClassRoom {
         id: id,
         name: name,
         nameUr: nameUr,
+        grade: grade,
         children: children ?? this.children,
         savedOfflineCount: savedOfflineCount ?? this.savedOfflineCount,
       );

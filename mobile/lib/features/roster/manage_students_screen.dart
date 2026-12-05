@@ -5,6 +5,7 @@ import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../data/roster.dart';
 import '../../shared/widgets/ilm_button.dart';
+import 'consent_form_screen.dart';
 
 /// Add, edit and remove the students of one of the teacher's own classes.
 ///
@@ -387,6 +388,20 @@ class _EditStudentDialogState extends State<_EditStudentDialog> {
   late WritingHand _hand = widget.student.hand;
   late bool _consent = widget.student.parentConsent;
   late bool _assent = widget.student.childAssent;
+  late ConsentRecord? _record = widget.student.consent;
+
+  Future<void> _getConsent() async {
+    final record = await Navigator.of(context).push<ConsentRecord>(
+      MaterialPageRoute(
+        builder: (_) => ConsentFormScreen(childName: _name.text.trim()),
+      ),
+    );
+    if (record == null || !mounted) return;
+    setState(() {
+      _record = record;
+      _consent = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -436,6 +451,26 @@ class _EditStudentDialogState extends State<_EditStudentDialog> {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
             ),
+            if (_record case final r?)
+              Text(
+                s.consentGiven(
+                  r.parentName,
+                  '${r.at.day}/${r.at.month}/${r.at.year}',
+                ),
+                key: const Key('consent-given'),
+                style: Theme.of(context).textTheme.bodySmall,
+              )
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('consent-open'),
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  icon: const Icon(Icons.assignment_turned_in_outlined),
+                  label: Text(s.consentOpen),
+                  onPressed: _getConsent,
+                ),
+              ),
             CheckboxListTile(
               key: const Key('edit-assent'),
               value: _assent,
@@ -469,6 +504,7 @@ class _EditStudentDialogState extends State<_EditStudentDialog> {
                 hand: _hand,
                 parentConsent: _consent,
                 childAssent: _assent,
+                consent: _record,
               ),
             );
             navigator.pop();

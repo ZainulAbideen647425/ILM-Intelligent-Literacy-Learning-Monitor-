@@ -58,7 +58,11 @@ class FakeAudioCapture implements AudioCapture {
 /// Speaks instantly and remembers what was said (and whether the
 /// microphone was recording at the time).
 class FakeSpeaker implements PromptSpeaker {
-  FakeSpeaker({this.recording});
+  FakeSpeaker({this.recording, this.voices = const {true, false}});
+
+  /// Languages with a voice: true = Urdu, false = English.
+  final Set<bool> voices;
+  final clips = <String?>[];
 
   /// When set, records whether a capture was running during each speak.
   final bool Function()? recording;
@@ -67,10 +71,14 @@ class FakeSpeaker implements PromptSpeaker {
   final spokeWhileRecording = <bool>[];
 
   @override
-  Future<void> speak(String text, {required bool urdu}) async {
+  Future<void> speak(String text, {required bool urdu, String? clip}) async {
     spoken.add(text);
+    clips.add(clip);
     spokeWhileRecording.add(recording?.call() ?? false);
   }
+
+  @override
+  Future<bool> hasVoice({required bool urdu}) async => voices.contains(urdu);
 
   @override
   Future<void> stop() async {}

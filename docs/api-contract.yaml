@@ -175,6 +175,11 @@ components:
           type: array
           maxItems: 31
           items: { $ref: "#/components/schemas/ReadingSample" }
+        room_noise_db:
+          type: number
+          description: |
+            Average room level (dBFS) from the 3-second check before the
+            session; about -50 quiet, -30 or louder with talking nearby.
         teacher_checklist:
           type: object
           description: |

@@ -33,6 +33,12 @@ class TeacherProfiles {
 
   static const _nameKey = 'ilm_teacher_name';
   static const _emailKey = 'ilm_teacher_email';
+  static const _tourKey = 'ilm_tour_seen';
+
+  /// Whether the 1-minute tour was taken or closed on this phone.
+  Future<bool> tourSeen() async => await _store.read(_tourKey) == '1';
+
+  Future<void> markTourSeen() => _store.write(_tourKey, '1');
 
   Future<TeacherProfile?> read() async {
     final name = await _store.read(_nameKey);

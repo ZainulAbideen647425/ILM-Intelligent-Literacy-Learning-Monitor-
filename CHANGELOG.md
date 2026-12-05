@@ -29,6 +29,18 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 
 - **The phone does the talking:** dictation words, sound-game questions and repeat-after-me words are spoken by the phone (text-to-speech, `flutter_tts`), not the teacher. Sound games and repeat after me run one item at a time: the phone speaks with the microphone off, then records only the child's answer (one file per item, `item` in the upload), with Next, Hear again and an 8-second auto-advance. Voices never mix and the teacher no longer reads aloud. Teacher fallback: hold to see the item if the phone has no voice.
 
+- **Pilot readiness:**
+  - **Room check** before every sitting: the phone listens for 3 s and says "Quiet enough" or "Too noisy, move or use a headset"; the level is saved with the session (`room_noise_db`).
+  - **Phone check** (Tools): test the English and Urdu voices (with help to install a missing Urdu voice) and the microphone/headset.
+  - **Pause and continue later**: after the teacher PIN, choose Pause (finished steps kept; "Continue with Noor" resumes from the same step, no practice) or Stop without saving.
+  - **Recorded voices**: the app plays `assets/audio/<id>.mp3` when present (`audioplayers`) and falls back to the phone's voice. The 68 files to record are listed in `docs/content/voice-recordings.md`.
+  - **Stretch break** before the letter sounds: Jugnu, a 20-second ring, "I'm ready!".
+  - **Class overview** (Tools): screened, waiting, paused, not yet, needs consent, follow up, watch, rescreen planned.
+  - **Saved and uploads** (Tools): sessions kept on the phone, with recordings and room level.
+  - **Grade-based length**: Grade 1 writes 4 words and reads no passages (13 steps); Grades 2–5 get all 17. Classes carry `grade`.
+  - **Parent consent on the phone**: plain-language form in Urdu or English, read aloud on request, parent name and relation, agree tick; stored with the student and ticks parent consent.
+  - **1-minute tour**: four Jugnu pages, offered by a banner on the register until opened or closed, and always in Tools.
+
 ### Changed
 - **Per-child screening content:** a prompt bank (10 Urdu and 5 English letter groups, 8 Urdu and 8 English passages). Each child gets 3 Urdu + 2 English letters and **one Urdu and one English passage**, different from classmates, from their previous screening, and from the child before them on the same phone. Payload now carries `readings[]`; `Child.sessions_count` added to the contract. Content listed for review in `docs/content/prompt-bank.md`.
 - Small "Watch" text uses `marigoldText` (#8A5A00, 5.4:1) because the design's marigold is 2.1:1 on cream (WCAG AA fix).

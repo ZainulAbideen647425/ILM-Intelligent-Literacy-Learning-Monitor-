@@ -42,6 +42,26 @@ class RegisterController extends ChangeNotifier {
   final Map<String, String> _notes = {};
   final Map<String, ParentNotice> _notices = {};
   final Map<String, TeacherChecklist> _checklists = {};
+  final Map<String, double> _roomNoise = {};
+  final Map<String, SessionProgress> _paused = {};
+
+  /// Room level from the check before this child's session (dBFS).
+  void setRoomNoise(String childId, double? db) {
+    if (db == null) {
+      _roomNoise.remove(childId);
+    } else {
+      _roomNoise[childId] = db;
+    }
+  }
+
+  /// A session the teacher paused, to continue later.
+  SessionProgress? pausedOf(String childId) => _paused[childId];
+  Map<String, SessionProgress> get paused => Map.unmodifiable(_paused);
+
+  void pause(SessionProgress progress) {
+    _paused[progress.childId] = progress;
+    notifyListeners();
+  }
 
   /// The teacher's checklist for a child, once answered.
   TeacherChecklist? checklistOf(String childId) => _checklists[childId];
@@ -120,7 +140,13 @@ class RegisterController extends ChangeNotifier {
     final room = _classRoom;
     if (room == null) return;
     if (capture != null) {
-      _queue.add(capture.withChecklist(_checklists[childId]));
+      _queue.add(
+        capture.copyWith(
+          checklist: _checklists[childId],
+          roomNoiseDb: _roomNoise[childId],
+        ),
+      );
+      _paused.remove(childId);
       _lastPromptIds = capture.promptIds;
     }
     final updated = [

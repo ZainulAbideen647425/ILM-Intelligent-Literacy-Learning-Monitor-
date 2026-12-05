@@ -120,7 +120,11 @@ class ItemTaskController extends ChangeNotifier {
   Future<void> _ask() async {
     final run = ++_run;
     _set(ItemTaskState.speaking);
-    await speaker.speak(prompt.items[_index], urdu: prompt.isUrdu);
+    await speaker.speak(
+      prompt.items[_index],
+      urdu: prompt.isUrdu,
+      clip: '${prompt.id}-${_index + 1}',
+    );
     if (_disposed || run != _run) return;
     await _reader.startRecording(
       'ilm_${childId}_${prompt.id}_${_index + 1}.wav',
