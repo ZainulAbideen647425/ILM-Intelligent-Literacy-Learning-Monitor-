@@ -24,6 +24,36 @@ class RegisterController extends ChangeNotifier {
   final List<SessionCapture> _queue = [];
   List<SessionCapture> get pendingUploads => List.unmodifiable(_queue);
 
+  /// Teacher actions from the result screen (kept offline until sync).
+  final Map<String, ReferralStatus> _referrals = {};
+  final Set<String> _rescreen = {};
+  final Map<String, String> _notes = {};
+
+  ReferralStatus? referralOf(String childId) => _referrals[childId];
+  bool isRescreenPlanned(String childId) => _rescreen.contains(childId);
+  String? noteOf(String childId) => _notes[childId];
+  Map<String, ReferralStatus> get referrals => Map.unmodifiable(_referrals);
+
+  void addToReferralList(String childId) {
+    _referrals.putIfAbsent(childId, () => ReferralStatus.meetParents);
+    notifyListeners();
+  }
+
+  void toggleRescreen(String childId) {
+    if (!_rescreen.remove(childId)) _rescreen.add(childId);
+    notifyListeners();
+  }
+
+  void setNote(String childId, String note) {
+    final trimmed = note.trim();
+    if (trimmed.isEmpty) {
+      _notes.remove(childId);
+    } else {
+      _notes[childId] = trimmed;
+    }
+    notifyListeners();
+  }
+
   RegisterFilter _filter = RegisterFilter.everyone;
   RegisterFilter get filter => _filter;
 

@@ -33,3 +33,26 @@ Future<void> pumpIlm(
   );
   await tester.pumpAndSettle();
 }
+
+/// Pumps a full screen (it brings its own Scaffold) in a themed, localised app.
+Future<void> pumpIlmScreen(
+  WidgetTester tester,
+  Widget screen, {
+  Locale locale = const Locale('en'),
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      supportedLocales: AppStrings.supportedLocales,
+      localizationsDelegates: const [
+        AppStrings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: AppTheme.light(locale: locale),
+      home: screen,
+    ),
+  );
+  await tester.pumpAndSettle();
+}

@@ -157,3 +157,68 @@ class ClassRoom {
 extension on String {
   Iterable<String> get characters => runes.map(String.fromCharCode);
 }
+
+/// One plain-language observation, in both languages.
+class Observation {
+  const Observation({
+    required this.textEn,
+    required this.textUr,
+    required this.signal,
+  });
+
+  factory Observation.fromJson(Map<String, Object?> json) => Observation(
+    textEn: json['text_en']! as String,
+    textUr: json['text_ur']! as String,
+    signal: Signal.fromWire(json['signal']! as String),
+  );
+
+  final String textEn;
+  final String textUr;
+  final Signal signal;
+
+  String text({required bool urdu}) => urdu ? textUr : textEn;
+}
+
+/// Screening result for one child (teacher only). Levels are words, never
+/// numbers; at most three observations are shown.
+class ScreeningResult {
+  const ScreeningResult({
+    required this.childId,
+    required this.signal,
+    required this.writingLevel,
+    required this.readingLevel,
+    required this.observations,
+  });
+
+  factory ScreeningResult.fromJson(Map<String, Object?> json) =>
+      ScreeningResult(
+        childId: json['child_id']! as String,
+        signal: Signal.fromWire(json['signal']! as String),
+        writingLevel: Level.fromWire(json['writing_level']! as String),
+        readingLevel: Level.fromWire(json['reading_level']! as String),
+        observations: (json['observations']! as List<Object?>)
+            .cast<Map<String, Object?>>()
+            .map(Observation.fromJson)
+            .take(3)
+            .toList(),
+      );
+
+  final String childId;
+  final Signal signal;
+  final Level writingLevel;
+  final Level readingLevel;
+  final List<Observation> observations;
+}
+
+/// Referral workflow status (API contract `Referral.status`).
+enum ReferralStatus {
+  meetParents('meet_parents'),
+  sendReferral('send_referral'),
+  chaseClinic('chase_clinic'),
+  gettingHelp('getting_help'),
+  closed('closed');
+
+  const ReferralStatus(this.wire);
+
+  final String wire;
+}

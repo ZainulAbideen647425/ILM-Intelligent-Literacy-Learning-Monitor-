@@ -26,7 +26,11 @@ class AppStrings {
   }
 
   /// Keys whose text may contain the word "diagnosis".
-  static const Set<String> disclaimerKeys = {'screeningNotDiagnosis'};
+  static const Set<String> disclaimerKeys = {
+    'screeningNotDiagnosis',
+    'watchNote',
+    'allClearNote',
+  };
 
   static const Map<String, Map<String, String>> values = {
     'en': {
@@ -97,6 +101,18 @@ class AppStrings {
       'record': 'Record',
       'stop': 'Stop',
       'writingArea': 'Writing area',
+      'watchNote':
+          'Keep an eye on this and screen again later. A screening, not a diagnosis.',
+      'allClearNote':
+          'Nothing that needs follow-up right now. A screening, not a diagnosis.',
+      'whatWeNoticed': 'What we noticed',
+      'nothingNoticed': 'Nothing stood out in this session.',
+      'onReferralList': 'On the referral list',
+      'rescreenPlanned': 'Rescreen planned',
+      'teacherNote': 'Teacher note',
+      'noteHint': 'A short note for the school team',
+      'save': 'Save',
+      'nextSteps': 'Next steps',
     },
     'ur': {
       'appName': 'علم',
@@ -165,6 +181,18 @@ class AppStrings {
       'record': 'ریکارڈ',
       'stop': 'روکیں',
       'writingArea': 'لکھنے کی جگہ',
+      'watchNote':
+          'اس پر نظر رکھیں اور بعد میں دوبارہ جانچ کریں۔ یہ اسکریننگ ہے، تشخیص نہیں۔',
+      'allClearNote':
+          'ابھی مزید جانچ کی ضرورت نہیں۔ یہ اسکریننگ ہے، تشخیص نہیں۔',
+      'whatWeNoticed': 'ہم نے کیا دیکھا',
+      'nothingNoticed': 'اس جانچ میں کوئی خاص بات سامنے نہیں آئی۔',
+      'onReferralList': 'ریفرل فہرست میں شامل',
+      'rescreenPlanned': 'دوبارہ جانچ طے ہے',
+      'teacherNote': 'استاد کا نوٹ',
+      'noteHint': 'اسکول ٹیم کے لیے مختصر نوٹ',
+      'save': 'محفوظ کریں',
+      'nextSteps': 'اگلے اقدامات',
     },
   };
 
@@ -236,6 +264,16 @@ class AppStrings {
   String get record => text('record');
   String get stop => text('stop');
   String get writingArea => text('writingArea');
+  String get watchNote => text('watchNote');
+  String get allClearNote => text('allClearNote');
+  String get whatWeNoticed => text('whatWeNoticed');
+  String get nothingNoticed => text('nothingNoticed');
+  String get onReferralList => text('onReferralList');
+  String get rescreenPlanned => text('rescreenPlanned');
+  String get teacherNote => text('teacherNote');
+  String get noteHint => text('noteHint');
+  String get save => text('save');
+  String get nextSteps => text('nextSteps');
 
   String wrongPin(int left) => text('wrongPin', {'left': left});
   String pinLocked(int seconds) => text('pinLocked', {'seconds': seconds});

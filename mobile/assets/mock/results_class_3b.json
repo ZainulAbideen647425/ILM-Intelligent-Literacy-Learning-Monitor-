@@ -1,0 +1,48 @@
+[
+  {
+    "child_id": "c01",
+    "signal": "follow_up",
+    "writing_level": "many",
+    "reading_level": "some",
+    "observations": [
+      { "text_en": "Mixed up ب and پ in several letters", "text_ur": "کئی حروف میں ب اور پ آپس میں ملا دیے", "signal": "follow_up" },
+      { "text_en": "Wrote d as b more than once", "text_ur": "d کو کئی بار b لکھا", "signal": "follow_up" },
+      { "text_en": "Paused often while reading aloud", "text_ur": "بلند آواز سے پڑھتے ہوئے بار بار رکے", "signal": "watch" }
+    ]
+  },
+  {
+    "child_id": "c02",
+    "signal": "watch",
+    "writing_level": "some",
+    "reading_level": "few",
+    "observations": [
+      { "text_en": "Uneven spacing between letters", "text_ur": "حروف کے درمیان فاصلہ ایک جیسا نہیں", "signal": "watch" }
+    ]
+  },
+  {
+    "child_id": "c03",
+    "signal": "all_clear",
+    "writing_level": "few",
+    "reading_level": "few",
+    "observations": [
+      { "text_en": "Read the passage smoothly", "text_ur": "عبارت روانی سے پڑھی", "signal": "all_clear" }
+    ]
+  },
+  {
+    "child_id": "c04",
+    "signal": "all_clear",
+    "writing_level": "few",
+    "reading_level": "few",
+    "observations": []
+  },
+  {
+    "child_id": "c07",
+    "signal": "follow_up",
+    "writing_level": "some",
+    "reading_level": "many",
+    "observations": [
+      { "text_en": "Skipped several words while reading", "text_ur": "پڑھتے ہوئے کئی الفاظ چھوڑ دیے", "signal": "follow_up" },
+      { "text_en": "Read slowly for this grade", "text_ur": "اس جماعت کے لحاظ سے آہستہ پڑھا", "signal": "watch" }
+    ]
+  }
+]
