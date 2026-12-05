@@ -6,6 +6,7 @@ import '../../data/screening_repository.dart';
 import '../security/pin_service.dart';
 import '../parents/parent_notice.dart';
 import '../platform/external_links.dart';
+import '../../data/roster.dart';
 import 'teacher_profile.dart';
 
 /// Where the teacher is in the sign-in flow.
@@ -20,14 +21,24 @@ class AppSession extends ChangeNotifier {
   AppSession({
     required this.auth,
     required this.pins,
-    required this.screening,
+    required ScreeningRepository screening,
     this.audioCaptureFactory = RecordAudioCapture.new,
-    this.classId = 'class-3b',
+    String classId = sampleClassId,
     TeacherProfiles? profiles,
     ParentContacts? parents,
+    Roster? roster,
     this.openExternal = openInOtherApp,
   }) : profiles = profiles ?? TeacherProfiles(InMemoryPinStore()),
-       parents = parents ?? ParentContacts(InMemoryPinStore());
+       parents = parents ?? ParentContacts(InMemoryPinStore()),
+       roster = roster ?? Roster(InMemoryPinStore()),
+       _baseScreening = screening,
+       _classId = classId;
+
+  /// The sample class that ships with the demo build.
+  static const sampleClassId = 'class-3b';
+
+  /// Classes and students the teacher added on this phone.
+  final Roster roster;
 
   /// Parent contacts, encrypted on the phone, kept only with consent.
   final ParentContacts parents;
@@ -40,11 +51,27 @@ class AppSession extends ChangeNotifier {
 
   final AuthRepository auth;
   final PinService pins;
-  final ScreeningRepository screening;
+  final ScreeningRepository _baseScreening;
+
+  /// Sample data plus the teacher's own classes from [roster].
+  late final ScreeningRepository screening = RosterAwareRepository(
+    _baseScreening,
+    roster,
+  );
 
   /// Creates a microphone recorder for the reading step (faked in tests).
   final AudioCapture Function() audioCaptureFactory;
-  final String classId;
+  String _classId;
+
+  /// The class shown in the register.
+  String get classId => _classId;
+
+  /// Switch the register to another class (sample or the teacher's own).
+  void selectClass(String classId) {
+    if (classId == _classId) return;
+    _classId = classId;
+    notifyListeners();
+  }
 
   SessionStage _stage = SessionStage.signedOut;
   SessionStage get stage => _stage;

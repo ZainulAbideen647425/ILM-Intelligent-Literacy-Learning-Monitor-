@@ -195,6 +195,49 @@ class AppStrings {
       'parentNotified': 'Parent notified on {date} via {channel}',
       'channelWhatsApp': 'WhatsApp',
       'channelEmail': 'email',
+      'switchClass': 'Change class',
+      'manageStudents': 'Students',
+      'myClasses': 'My classes',
+      'sampleClassTag': 'Sample class',
+      'addClass': 'Add a class',
+      'grade': 'Grade',
+      'section': 'Section',
+      'medium': 'Medium',
+      'mediumUrdu': 'Urdu',
+      'mediumEnglish': 'English',
+      'saveClass': 'Create class',
+      'classExists': 'This class is already on your phone.',
+      'addStudent': 'Add a student',
+      'studentName': "Student's name",
+      'rollNumber': 'Roll number (optional)',
+      'writingHand': 'Writes with',
+      'handRight': 'Right hand',
+      'handLeft': 'Left hand',
+      'handNotSure': 'Not sure',
+      'parentConsent': 'Parent consent form received',
+      'childAssent': 'Child agreed to take part',
+      'addStudentButton': 'Add student',
+      'studentNameRequired': "Enter the student's name.",
+      'addMany': 'Add many at once',
+      'addManyHint': 'One name per line',
+      'addManyButton': 'Add all',
+      'readyToScreen': 'Ready to screen',
+      'editStudent': 'Edit student',
+      'removeStudent': 'Remove student',
+      'removeClass': 'Remove this class',
+      'remove': 'Remove',
+      'emptyClassTitle': 'No students yet',
+      'emptyClassBody': 'Add your class list to start screening.',
+      'privacyNote':
+          'Only names and roll numbers. No date of birth, ID numbers or photos.',
+      'consentForAll':
+          'Consent and agreement received for everyone in the list',
+      'studentsCount': '{count} students',
+      'studentsTitle': 'Students · {name}',
+      'addedCount': 'Added {count} students',
+      'inThisClass': 'In this class ({count})',
+      'rollShort': 'Roll {roll}',
+      'removeClassConfirm': 'Remove {name} and its students from this phone?',
     },
     'ur': {
       'appName': 'علم',
@@ -358,6 +401,48 @@ class AppStrings {
       'parentNotified': 'والدین کو {date} کو {channel} سے اطلاع دی گئی',
       'channelWhatsApp': 'واٹس ایپ',
       'channelEmail': 'ای میل',
+      'switchClass': 'کلاس بدلیں',
+      'manageStudents': 'طلبہ',
+      'myClasses': 'میری کلاسیں',
+      'sampleClassTag': 'نمونہ کلاس',
+      'addClass': 'نئی کلاس بنائیں',
+      'grade': 'جماعت',
+      'section': 'سیکشن',
+      'medium': 'ذریعہ تعلیم',
+      'mediumUrdu': 'اردو',
+      'mediumEnglish': 'انگریزی',
+      'saveClass': 'کلاس بنائیں',
+      'classExists': 'یہ کلاس پہلے سے فون میں موجود ہے۔',
+      'addStudent': 'طالب علم شامل کریں',
+      'studentName': 'طالب علم کا نام',
+      'rollNumber': 'رول نمبر (اختیاری)',
+      'writingHand': 'کس ہاتھ سے لکھتا ہے',
+      'handRight': 'دایاں ہاتھ',
+      'handLeft': 'بایاں ہاتھ',
+      'handNotSure': 'معلوم نہیں',
+      'parentConsent': 'والدین کا رضامندی فارم مل گیا',
+      'childAssent': 'بچے نے حصہ لینے پر رضامندی دی',
+      'addStudentButton': 'شامل کریں',
+      'studentNameRequired': 'طالب علم کا نام لکھیں۔',
+      'addMany': 'ایک ساتھ کئی شامل کریں',
+      'addManyHint': 'ہر سطر میں ایک نام',
+      'addManyButton': 'سب شامل کریں',
+      'readyToScreen': 'جانچ کے لیے تیار',
+      'editStudent': 'طالب علم میں ترمیم',
+      'removeStudent': 'طالب علم نکالیں',
+      'removeClass': 'یہ کلاس ختم کریں',
+      'remove': 'ہٹائیں',
+      'emptyClassTitle': 'ابھی کوئی طالب علم نہیں',
+      'emptyClassBody': 'جانچ شروع کرنے کے لیے کلاس کی فہرست شامل کریں۔',
+      'privacyNote':
+          'صرف نام اور رول نمبر۔ تاریخ پیدائش، شناختی نمبر یا تصویر نہیں۔',
+      'consentForAll': 'فہرست میں سب کے لیے رضامندی اور اجازت مل گئی',
+      'studentsCount': '{count} طلبہ',
+      'studentsTitle': 'طلبہ · {name}',
+      'addedCount': '{count} طلبہ شامل ہو گئے',
+      'inThisClass': 'اس کلاس میں ({count})',
+      'rollShort': 'رول {roll}',
+      'removeClassConfirm': '{name} اور اس کے طلبہ اس فون سے ہٹائیں؟',
     },
   };
 
@@ -524,6 +609,48 @@ class AppStrings {
   String get resetMessage => text('resetMessage');
   String get channelWhatsApp => text('channelWhatsApp');
   String get channelEmail => text('channelEmail');
+  String get switchClass => text('switchClass');
+  String get manageStudents => text('manageStudents');
+  String get myClasses => text('myClasses');
+  String get sampleClassTag => text('sampleClassTag');
+  String get addClass => text('addClass');
+  String get grade => text('grade');
+  String get section => text('section');
+  String get medium => text('medium');
+  String get mediumUrdu => text('mediumUrdu');
+  String get mediumEnglish => text('mediumEnglish');
+  String get saveClass => text('saveClass');
+  String get classExists => text('classExists');
+  String get addStudent => text('addStudent');
+  String get studentName => text('studentName');
+  String get rollNumber => text('rollNumber');
+  String get writingHand => text('writingHand');
+  String get handRight => text('handRight');
+  String get handLeft => text('handLeft');
+  String get handNotSure => text('handNotSure');
+  String get parentConsent => text('parentConsent');
+  String get childAssent => text('childAssent');
+  String get addStudentButton => text('addStudentButton');
+  String get studentNameRequired => text('studentNameRequired');
+  String get addMany => text('addMany');
+  String get addManyHint => text('addManyHint');
+  String get addManyButton => text('addManyButton');
+  String get readyToScreen => text('readyToScreen');
+  String get editStudent => text('editStudent');
+  String get removeStudent => text('removeStudent');
+  String get removeClass => text('removeClass');
+  String get remove => text('remove');
+  String get emptyClassTitle => text('emptyClassTitle');
+  String get emptyClassBody => text('emptyClassBody');
+  String get privacyNote => text('privacyNote');
+  String get consentForAll => text('consentForAll');
+  String studentsCount(int count) => text('studentsCount', {'count': '$count'});
+  String studentsTitle(String name) => text('studentsTitle', {'name': name});
+  String addedCount(int count) => text('addedCount', {'count': '$count'});
+  String inThisClass(int count) => text('inThisClass', {'count': '$count'});
+  String rollShort(String roll) => text('rollShort', {'roll': roll});
+  String removeClassConfirm(String name) =>
+      text('removeClassConfirm', {'name': name});
   String parentNotified(String date, String channel) =>
       text('parentNotified', {'date': date, 'channel': channel});
 
