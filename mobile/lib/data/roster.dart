@@ -6,6 +6,7 @@ import '../core/models/models.dart';
 import '../core/security/pin_service.dart';
 import 'screening_repository.dart';
 import 'server/api_client.dart';
+import 'server/api_repository.dart';
 
 /// Which hand a child writes with. Stored for the handwriting model's
 /// fairness checks (left-handed writers), never shown to the child.
@@ -374,6 +375,11 @@ class ServerRoster extends Roster {
         final detail = ((await api.get('classes/$id'))! as Map)
             .cast<String, Object?>();
         classes.add(_fromServer(detail));
+        // The register opens from this copy when there is no Wi-Fi.
+        await _store.write(
+          ApiScreeningRepository.cacheKey(id),
+          jsonEncode(detail),
+        );
       }
       _classes = classes;
       lastError = null;

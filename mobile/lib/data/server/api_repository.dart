@@ -13,17 +13,18 @@ class ApiScreeningRepository implements ScreeningRepository {
   final ApiClient api;
   final PinStore _cache;
 
-  static String _key(String classId) => 'ilm_class_$classId';
+  /// Where the last copy of a class is kept (also written at sign-in).
+  static String cacheKey(String classId) => 'ilm_class_$classId';
 
   @override
   Future<ClassRoom> getClass(String classId) async {
     try {
       final json = await api.get('classes/$classId');
-      await _cache.write(_key(classId), jsonEncode(json));
+      await _cache.write(cacheKey(classId), jsonEncode(json));
       return ClassRoom.fromJson((json! as Map).cast<String, Object?>());
     } on ApiException catch (e) {
       if (!e.offline) rethrow;
-      final cached = await _cache.read(_key(classId));
+      final cached = await _cache.read(cacheKey(classId));
       if (cached == null) rethrow;
       return ClassRoom.fromJson(
         (jsonDecode(cached) as Map).cast<String, Object?>(),
