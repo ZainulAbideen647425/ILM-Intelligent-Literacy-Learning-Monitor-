@@ -181,8 +181,8 @@ class RosterClass {
     'section': section,
     'medium': medium,
     'students': [for (final s in students) s.toJson()],
-    if (label != null) 'label': label,
-    if (labelUr != null) 'label_ur': labelUr,
+    if (label case final l?) 'label': l,
+    if (labelUr case final l?) 'label_ur': l,
   };
 
   factory RosterClass.fromJson(Map<String, Object?> json) => RosterClass(
