@@ -112,7 +112,10 @@ class FakeServer {
     if (path == 'sessions') {
       uploads.add(request);
       return sessionStatus == 409
-          ? json({'detail': 'Parent consent and the child\'s agreement are needed first.'}, 409)
+          ? json({
+              'detail':
+                  'Parent consent and the child\'s agreement are needed first.',
+            }, 409)
           : json({'session_id': 'u-1'}, sessionStatus);
     }
     return json({'detail': 'Not found'}, 404);
@@ -131,52 +134,80 @@ AppSession sessionFor(FakeServer server, {InMemoryPinStore? secure}) =>
 
 void main() {
   test('SYNC-01 server addresses: LAN http, internet https only', () {
-    expect(ServerSettings.normalise('192.168.1.5:8000'), 'http://192.168.1.5:8000');
-    expect(ServerSettings.normalise(' http://10.0.0.7:8000/ '), 'http://10.0.0.7:8000');
-    expect(ServerSettings.normalise('https://ilm.school.pk'), 'https://ilm.school.pk');
-    expect(ServerSettings.normalise('ilm.school.pk'), isNull, reason: 'http on the internet');
+    expect(
+      ServerSettings.normalise('192.168.1.5:8000'),
+      'http://192.168.1.5:8000',
+    );
+    expect(
+      ServerSettings.normalise(' http://10.0.0.7:8000/ '),
+      'http://10.0.0.7:8000',
+    );
+    expect(
+      ServerSettings.normalise('https://ilm.school.pk'),
+      'https://ilm.school.pk',
+    );
+    expect(
+      ServerSettings.normalise('ilm.school.pk'),
+      isNull,
+      reason: 'http on the internet',
+    );
     expect(ServerSettings.normalise('http://8.8.8.8'), isNull);
     expect(ServerSettings.normalise(''), isNull);
     expect(ServerSettings.isLocalHost('172.20.1.1'), isTrue);
     expect(ServerSettings.isLocalHost('172.40.1.1'), isFalse);
   });
 
-  test('SYNC-02 sign in to the server: token, name, classes, first class', () async {
-    final server = FakeServer();
-    final session = sessionFor(server);
-    expect(await session.setServer('192.168.1.5:8000'), isNull);
-    expect(await session.signIn('Saima@School.pk', 'wrong'), 'serverWrongLogin');
-    expect(session.connected, isFalse);
-    expect(await session.signIn('saima@school.pk', 'classroom1'), isNull);
-    expect(session.connected, isTrue);
-    expect(session.teacher!.name, 'Saima Rehman');
-    expect(session.classId, 'cls_a');
-    expect(session.roster.classes.single.name, 'Class 2-A');
-    expect(session.roster.classes.single.nameUr, 'جماعت دوم الف');
-    final room = await session.screening.getClass('cls_a');
-    expect(room.children.single.displayName, 'Noor Fatima');
-    expect(await session.signUp('X', 'x@school.pk', 'classroom1'), 'serverNoSignUp');
-    session.dispose();
-  });
+  test(
+    'SYNC-02 sign in to the server: token, name, classes, first class',
+    () async {
+      final server = FakeServer();
+      final session = sessionFor(server);
+      expect(await session.setServer('192.168.1.5:8000'), isNull);
+      expect(
+        await session.signIn('Saima@School.pk', 'wrong'),
+        'serverWrongLogin',
+      );
+      expect(session.connected, isFalse);
+      expect(await session.signIn('saima@school.pk', 'classroom1'), isNull);
+      expect(session.connected, isTrue);
+      expect(session.teacher!.name, 'Saima Rehman');
+      expect(session.classId, 'cls_a');
+      expect(session.roster.classes.single.name, 'Class 2-A');
+      expect(session.roster.classes.single.nameUr, 'جماعت دوم الف');
+      final room = await session.screening.getClass('cls_a');
+      expect(room.children.single.displayName, 'Noor Fatima');
+      expect(
+        await session.signUp('X', 'x@school.pk', 'classroom1'),
+        'serverNoSignUp',
+      );
+      session.dispose();
+    },
+  );
 
-  test('SYNC-03 without Wi-Fi the last teacher can carry on from the copy', () async {
-    final server = FakeServer();
-    final secure = InMemoryPinStore();
-    final first = sessionFor(server, secure: secure);
-    await first.setServer('192.168.1.5:8000');
-    await first.signIn('saima@school.pk', 'classroom1');
-    first.dispose();
+  test(
+    'SYNC-03 without Wi-Fi the last teacher can carry on from the copy',
+    () async {
+      final server = FakeServer();
+      final secure = InMemoryPinStore();
+      final first = sessionFor(server, secure: secure);
+      await first.setServer('192.168.1.5:8000');
+      await first.signIn('saima@school.pk', 'classroom1');
+      first.dispose();
 
-    server.down = true;
-    final later = sessionFor(server, secure: secure);
-    expect(await later.signIn('other@school.pk', 'classroom1'), 'serverOffline');
-    expect(await later.signIn('saima@school.pk', 'anything'), isNull);
-    expect(later.connected, isTrue);
-    expect(later.roster.classes.single.id, 'cls_a', reason: 'cached classes');
-    final room = await later.screening.getClass('cls_a');
-    expect(room.children, hasLength(1), reason: 'cached register');
-    later.dispose();
-  });
+      server.down = true;
+      final later = sessionFor(server, secure: secure);
+      expect(
+        await later.signIn('other@school.pk', 'classroom1'),
+        'serverOffline',
+      );
+      expect(await later.signIn('saima@school.pk', 'anything'), isNull);
+      expect(later.connected, isTrue);
+      expect(later.roster.classes.single.id, 'cls_a', reason: 'cached classes');
+      final room = await later.screening.getClass('cls_a');
+      expect(room.children, hasLength(1), reason: 'cached register');
+      later.dispose();
+    },
+  );
 
   test('SYNC-04 saved and paused sessions survive closing the app', () async {
     final files = MemoryFiles();
@@ -205,44 +236,58 @@ void main() {
     expect(reopened.paused['chd_2']!.step, 1);
   });
 
-  test('SYNC-05 upload: sent sessions leave the phone with their audio', () async {
-    final server = FakeServer();
-    final files = MemoryFiles();
-    final store = SessionStore(files);
-    await store.add('cls_a', capture('chd_1'));
-    final sync = SyncService(
-      store,
-      () => ApiClient('http://192.168.1.5:8000', token: 'tok123', client: server.client),
-    );
-    expect(await sync.syncNow(), SyncOutcome.done);
-    expect(sync.lastUploaded, 1);
-    expect(store.saved, isEmpty);
-    expect(files.removed, ['/tmp/a1.wav', '/tmp/ran.wav']);
-    final body = utf8.decode(server.uploads.single.bodyBytes);
-    expect(body, contains('name="session"'));
-    expect(body, contains('"client_id"'));
-    expect(body, contains('"w-ur-ghar"'));
-  });
+  test(
+    'SYNC-05 upload: sent sessions leave the phone with their audio',
+    () async {
+      final server = FakeServer();
+      final files = MemoryFiles();
+      final store = SessionStore(files);
+      await store.add('cls_a', capture('chd_1'));
+      final sync = SyncService(
+        store,
+        () => ApiClient(
+          'http://192.168.1.5:8000',
+          token: 'tok123',
+          client: server.client,
+        ),
+      );
+      expect(await sync.syncNow(), SyncOutcome.done);
+      expect(sync.lastUploaded, 1);
+      expect(store.saved, isEmpty);
+      expect(files.removed, ['/tmp/a1.wav', '/tmp/ran.wav']);
+      final body = utf8.decode(server.uploads.single.bodyBytes);
+      expect(body, contains('name="session"'));
+      expect(body, contains('"client_id"'));
+      expect(body, contains('"w-ur-ghar"'));
+    },
+  );
 
-  test('SYNC-06 no Wi-Fi: sessions wait; refused ones are kept with the reason', () async {
-    final server = FakeServer()..down = true;
-    final store = SessionStore(MemoryFiles());
-    await store.add('cls_a', capture('chd_1'));
-    final sync = SyncService(
-      store,
-      () => ApiClient('http://192.168.1.5:8000', token: 'tok123', client: server.client),
-    );
-    expect(await sync.syncNow(), SyncOutcome.offline);
-    expect(store.waiting, hasLength(1));
+  test(
+    'SYNC-06 no Wi-Fi: sessions wait; refused ones are kept with the reason',
+    () async {
+      final server = FakeServer()..down = true;
+      final store = SessionStore(MemoryFiles());
+      await store.add('cls_a', capture('chd_1'));
+      final sync = SyncService(
+        store,
+        () => ApiClient(
+          'http://192.168.1.5:8000',
+          token: 'tok123',
+          client: server.client,
+        ),
+      );
+      expect(await sync.syncNow(), SyncOutcome.offline);
+      expect(store.waiting, hasLength(1));
 
-    server
-      ..down = false
-      ..sessionStatus = 409;
-    expect(await sync.syncNow(), SyncOutcome.done);
-    expect(store.waiting, isEmpty);
-    expect(store.saved.single.state, UploadState.refused);
-    expect(store.saved.single.message, contains('consent'));
-  });
+      server
+        ..down = false
+        ..sessionStatus = 409;
+      expect(await sync.syncNow(), SyncOutcome.done);
+      expect(store.waiting, isEmpty);
+      expect(store.saved.single.state, UploadState.refused);
+      expect(store.saved.single.message, contains('consent'));
+    },
+  );
 
   test('SYNC-07 a retried upload is sent with the same client id', () async {
     final server = FakeServer(sessionStatus: 200);
@@ -250,10 +295,17 @@ void main() {
     await store.add('cls_a', capture('chd_1', clientId: 'abc'));
     final sync = SyncService(
       store,
-      () => ApiClient('http://192.168.1.5:8000', token: 'tok123', client: server.client),
+      () => ApiClient(
+        'http://192.168.1.5:8000',
+        token: 'tok123',
+        client: server.client,
+      ),
     );
     await sync.syncNow();
-    expect(utf8.decode(server.uploads.single.bodyBytes), contains('"client_id":"abc"'));
+    expect(
+      utf8.decode(server.uploads.single.bodyBytes),
+      contains('"client_id":"abc"'),
+    );
     expect(store.saved, isEmpty, reason: '200 = the server already had it');
   });
 
@@ -263,7 +315,11 @@ void main() {
     await store.add('cls_a', capture('chd_1'));
     final sync = SyncService(
       store,
-      () => ApiClient('http://192.168.1.5:8000', token: 'old', client: server.client),
+      () => ApiClient(
+        'http://192.168.1.5:8000',
+        token: 'old',
+        client: server.client,
+      ),
     );
     expect(await sync.syncNow(), SyncOutcome.signInNeeded);
     expect(store.waiting, hasLength(1));
@@ -287,10 +343,10 @@ void main() {
       'parent_consent': true,
       'child_assent': true,
     });
-    expect(
-      session.roster.classById('cls_a')!.students.map((s) => s.name),
-      ['Noor Fatima', 'Ali Raza'],
-    );
+    expect(session.roster.classById('cls_a')!.students.map((s) => s.name), [
+      'Noor Fatima',
+      'Ali Raza',
+    ]);
     session.dispose();
   });
 }

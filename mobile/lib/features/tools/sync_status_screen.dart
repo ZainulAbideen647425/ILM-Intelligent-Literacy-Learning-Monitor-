@@ -51,8 +51,9 @@ class SyncStatusScreen extends StatelessWidget {
               : switch (sync.lastOutcome) {
                   SyncOutcome.offline => s.syncOfflineNow,
                   SyncOutcome.signInNeeded => s.syncSignInAgain,
-                  SyncOutcome.done when sync.lastUploaded > 0 =>
-                    s.syncUploaded(sync.lastUploaded),
+                  SyncOutcome.done when sync.lastUploaded > 0 => s.syncUploaded(
+                    sync.lastUploaded,
+                  ),
                   _ => s.syncServerNote,
                 };
           final earlier = room.savedOfflineCount - queue.length;

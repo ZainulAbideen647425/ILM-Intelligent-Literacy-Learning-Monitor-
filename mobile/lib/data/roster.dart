@@ -161,8 +161,9 @@ class RosterClass {
   final List<RosterStudent> students;
 
   String get name => label ?? 'Class $grade-$section';
-  String get nameUr =>
-      labelUr != null && labelUr!.isNotEmpty ? labelUr! : 'جماعت $grade-$section';
+  String get nameUr => labelUr != null && labelUr!.isNotEmpty
+      ? labelUr!
+      : 'جماعت $grade-$section';
 
   RosterClass copyWith({List<RosterStudent>? students}) => RosterClass(
     id: id,
@@ -404,8 +405,9 @@ class ServerRoster extends Roster {
       label: name,
       labelUr: json['name_ur'] as String?,
       students: [
-        for (final c in (json['children'] as List<Object?>? ?? const [])
-            .cast<Map<String, Object?>>())
+        for (final c
+            in (json['children'] as List<Object?>? ?? const [])
+                .cast<Map<String, Object?>>())
           RosterStudent(
             id: c['id']! as String,
             name: c['display_name']! as String,
@@ -431,7 +433,8 @@ class ServerRoster extends Roster {
 
   @override
   bool hasClass(int grade, String section) => _classes.any(
-    (c) => c.name.toLowerCase() == 'class $grade-${section.trim()}'.toLowerCase(),
+    (c) =>
+        c.name.toLowerCase() == 'class $grade-${section.trim()}'.toLowerCase(),
   );
 
   @override
@@ -441,11 +444,13 @@ class ServerRoster extends Roster {
     String medium = 'ur',
   }) async {
     final s = section.trim().toUpperCase();
-    final made = (await api.post('classes', {
-      'name': 'Class $grade-$s',
-      'name_ur': 'جماعت $grade-$s',
-      'grade': grade,
-    }))! as Map;
+    final made =
+        (await api.post('classes', {
+              'name': 'Class $grade-$s',
+              'name_ur': 'جماعت $grade-$s',
+              'grade': grade,
+            }))!
+            as Map;
     await load();
     return classById(made['id']! as String) ??
         RosterClass(id: made['id']! as String, grade: grade, section: s);
@@ -473,10 +478,9 @@ class ServerRoster extends Roster {
       parentConsent: parentConsent,
       childAssent: childAssent,
     );
-    final made = (await api.post(
-      'classes/$classId/children',
-      _childJson(student),
-    ))! as Map;
+    final made =
+        (await api.post('classes/$classId/children', _childJson(student)))!
+            as Map;
     await load();
     return RosterStudent(
       id: made['id']! as String,

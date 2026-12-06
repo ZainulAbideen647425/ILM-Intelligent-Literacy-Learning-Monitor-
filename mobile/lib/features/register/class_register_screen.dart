@@ -54,13 +54,11 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     final classId = session.classId;
     _controller = _controllers.putIfAbsent(
       classId,
-      () =>
-          RegisterController(
-            repository: session.screening,
-            classId: classId,
-            store: session.store,
-          )
-            ..load(),
+      () => RegisterController(
+        repository: session.screening,
+        classId: classId,
+        store: session.store,
+      )..load(),
     );
     _roster ??= session.roster..addListener(_rosterChanged);
     _sync ??= session.sync..addListener(_syncChanged);

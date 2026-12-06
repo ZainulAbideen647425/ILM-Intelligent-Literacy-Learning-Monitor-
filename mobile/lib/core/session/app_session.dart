@@ -162,11 +162,14 @@ class AppSession extends ChangeNotifier {
     final url = await server.url();
     if (url == null) return _enter(email, () => auth.signIn(email, password));
     String? serverName;
-    final error = await _serverSignIn(url, email.trim().toLowerCase(), password, (
-      name,
-    ) {
-      serverName = name;
-    });
+    final error = await _serverSignIn(
+      url,
+      email.trim().toLowerCase(),
+      password,
+      (name) {
+        serverName = name;
+      },
+    );
     if (error != null) return error;
     return _enter(email, () async => null, name: serverName);
   }
@@ -179,11 +182,11 @@ class AppSession extends ChangeNotifier {
   ) async {
     try {
       final json =
-          (await ApiClient(url, client: _httpClient).post('auth/login', {
-                    'email': email,
-                    'password': password,
-                  }))!
-                  as Map;
+          (await ApiClient(
+                url,
+                client: _httpClient,
+              ).post('auth/login', {'email': email, 'password': password}))!
+              as Map;
       await server.saveToken(json['token']! as String, email);
       onName(json['name'] as String? ?? '');
       await _connect(url, json['token']! as String);
@@ -210,8 +213,7 @@ class AppSession extends ChangeNotifier {
     final roster = ServerRoster(api, _secure);
     _serverRoster = roster;
     await roster.load();
-    if (roster.classes.isNotEmpty &&
-        roster.classById(_classId) == null) {
+    if (roster.classes.isNotEmpty && roster.classById(_classId) == null) {
       _classId = roster.classes.first.id;
     }
     unawaited(sync.syncNow());

@@ -63,7 +63,8 @@ class ServerSettings {
     if (!text.contains('://')) text = 'http://$text';
     final uri = Uri.tryParse(text);
     if (uri == null || uri.host.isEmpty) return null;
-    if (uri.scheme != 'https' && !(uri.scheme == 'http' && isLocalHost(uri.host))) {
+    if (uri.scheme != 'https' &&
+        !(uri.scheme == 'http' && isLocalHost(uri.host))) {
       return null;
     }
     final port = uri.hasPort ? ':${uri.port}' : '';

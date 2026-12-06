@@ -180,24 +180,32 @@ class AppStrings {
       'colourBlack': 'black',
       'spelling': 'Spelling',
       'serverWrongLogin': 'Email or password is not right.',
-      'serverProblem': 'The school server had a problem. Try again in a minute.',
-      'serverOffline': 'Can\'t reach the school server. Check the Wi-Fi and the address.',
-      'serverBadAddress': 'Enter an address like 192.168.1.5:8000, or one starting with https://',
+      'serverProblem':
+          'The school server had a problem. Try again in a minute.',
+      'serverOffline':
+          'Can\'t reach the school server. Check the Wi-Fi and the address.',
+      'serverBadAddress':
+          'Enter an address like 192.168.1.5:8000, or one starting with https://',
       'serverNotSet': 'No school server (demo)',
       'serverConnectedTo': 'School server: {url}',
       'schoolServer': 'School server',
-      'serverExplain': 'Type the address your school gave you. On a laptop over Wi-Fi it looks like 192.168.1.5:8000. Leave it empty to try ILM without a server.',
+      'serverExplain':
+          'Type the address your school gave you. On a laptop over Wi-Fi it looks like 192.168.1.5:8000. Leave it empty to try ILM without a server.',
       'serverAddress': 'Server address',
       'serverSave': 'Save',
       'serverClear': 'Use without a server',
-      'serverSignInHint': 'Use the email and password your school admin made for you.',
-      'serverNoSignUp': 'Your school admin creates teacher accounts on the dashboard. Sign in with the details they gave you.',
+      'serverSignInHint':
+          'Use the email and password your school admin made for you.',
+      'serverNoSignUp':
+          'Your school admin creates teacher accounts on the dashboard. Sign in with the details they gave you.',
       'syncNow': 'Upload now',
       'syncUploading': 'Uploading…',
       'syncUploaded': 'Uploaded {n} sessions.',
-      'syncOfflineNow': 'Can\'t reach the school server. Sessions stay on this phone and upload later.',
+      'syncOfflineNow':
+          'Can\'t reach the school server. Sessions stay on this phone and upload later.',
       'syncSignInAgain': 'Sign in again to upload.',
-      'syncNotConnected': 'Not connected to a school server. Sessions stay on this phone.',
+      'syncNotConnected':
+          'Not connected to a school server. Sessions stay on this phone.',
       'syncRefused': 'Not accepted: {why}',
       'sessionPaused': 'Paused. Continue later from the same step.',
       'breakTitle': 'Stretch time!',
@@ -567,21 +575,27 @@ class AppStrings {
       'spelling': 'ہجے',
       'serverWrongLogin': 'ای میل یا پاس ورڈ درست نہیں۔',
       'serverProblem': 'اسکول سرور میں مسئلہ ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔',
-      'serverOffline': 'اسکول سرور تک رسائی نہیں ہو رہی۔ وائی فائی اور پتا چیک کریں۔',
-      'serverBadAddress': '192.168.1.5:8000 جیسا پتا لکھیں، یا https:// سے شروع ہونے والا۔',
+      'serverOffline':
+          'اسکول سرور تک رسائی نہیں ہو رہی۔ وائی فائی اور پتا چیک کریں۔',
+      'serverBadAddress':
+          '192.168.1.5:8000 جیسا پتا لکھیں، یا https:// سے شروع ہونے والا۔',
       'serverNotSet': 'اسکول سرور نہیں (ڈیمو)',
       'serverConnectedTo': 'اسکول سرور: {url}',
       'schoolServer': 'اسکول سرور',
-      'serverExplain': 'اسکول کا دیا ہوا پتا لکھیں۔ وائی فائی پر لیپ ٹاپ کا پتا 192.168.1.5:8000 جیسا ہوتا ہے۔ سرور کے بغیر آزمانے کے لیے خالی چھوڑ دیں۔',
+      'serverExplain':
+          'اسکول کا دیا ہوا پتا لکھیں۔ وائی فائی پر لیپ ٹاپ کا پتا 192.168.1.5:8000 جیسا ہوتا ہے۔ سرور کے بغیر آزمانے کے لیے خالی چھوڑ دیں۔',
       'serverAddress': 'سرور کا پتا',
       'serverSave': 'محفوظ کریں',
       'serverClear': 'سرور کے بغیر استعمال کریں',
-      'serverSignInHint': 'اسکول ایڈمن کا بنایا ہوا ای میل اور پاس ورڈ استعمال کریں۔',
-      'serverNoSignUp': 'اساتذہ کے اکاؤنٹ اسکول ایڈمن ڈیش بورڈ پر بناتے ہیں۔ ان کی دی ہوئی تفصیلات سے سائن ان کریں۔',
+      'serverSignInHint':
+          'اسکول ایڈمن کا بنایا ہوا ای میل اور پاس ورڈ استعمال کریں۔',
+      'serverNoSignUp':
+          'اساتذہ کے اکاؤنٹ اسکول ایڈمن ڈیش بورڈ پر بناتے ہیں۔ ان کی دی ہوئی تفصیلات سے سائن ان کریں۔',
       'syncNow': 'ابھی اپ لوڈ کریں',
       'syncUploading': 'اپ لوڈ ہو رہا ہے…',
       'syncUploaded': '{n} سیشن اپ لوڈ ہو گئے۔',
-      'syncOfflineNow': 'اسکول سرور تک رسائی نہیں۔ سیشن اسی فون پر رہیں گے اور بعد میں اپ لوڈ ہوں گے۔',
+      'syncOfflineNow':
+          'اسکول سرور تک رسائی نہیں۔ سیشن اسی فون پر رہیں گے اور بعد میں اپ لوڈ ہوں گے۔',
       'syncSignInAgain': 'اپ لوڈ کے لیے دوبارہ سائن ان کریں۔',
       'syncNotConnected': 'اسکول سرور سے جڑا نہیں۔ سیشن اسی فون پر رہیں گے۔',
       'syncRefused': 'قبول نہیں ہوا: {why}',
@@ -947,7 +961,8 @@ class AppStrings {
   String get serverOffline => text('serverOffline');
   String get serverBadAddress => text('serverBadAddress');
   String get serverNotSet => text('serverNotSet');
-  String serverConnectedTo(String url) => text('serverConnectedTo', {'url': url});
+  String serverConnectedTo(String url) =>
+      text('serverConnectedTo', {'url': url});
   String get schoolServer => text('schoolServer');
   String get serverExplain => text('serverExplain');
   String get serverAddress => text('serverAddress');
