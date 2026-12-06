@@ -179,6 +179,34 @@ class AppStrings {
       'colourYellow': 'yellow',
       'colourBlack': 'black',
       'spelling': 'Spelling',
+      'serverWrongLogin': 'Email or password is not right.',
+      'serverProblem':
+          'The school server had a problem. Try again in a minute.',
+      'serverOffline':
+          'Can\'t reach the school server. Check the Wi-Fi and the address.',
+      'serverBadAddress':
+          'Enter an address like 192.168.1.5:8000, or one starting with https://',
+      'serverNotSet': 'No school server (demo)',
+      'serverConnectedTo': 'School server: {url}',
+      'schoolServer': 'School server',
+      'serverExplain':
+          'Type the address your school gave you. On a laptop over Wi-Fi it looks like 192.168.1.5:8000. Leave it empty to try ILM without a server.',
+      'serverAddress': 'Server address',
+      'serverSave': 'Save',
+      'serverClear': 'Use without a server',
+      'serverSignInHint':
+          'Use the email and password your school admin made for you.',
+      'serverNoSignUp':
+          'Your school admin creates teacher accounts on the dashboard. Sign in with the details they gave you.',
+      'syncNow': 'Upload now',
+      'syncUploading': 'Uploading…',
+      'syncUploaded': 'Uploaded {n} sessions.',
+      'syncOfflineNow':
+          'Can\'t reach the school server. Sessions stay on this phone and upload later.',
+      'syncSignInAgain': 'Sign in again to upload.',
+      'syncNotConnected':
+          'Not connected to a school server. Sessions stay on this phone.',
+      'syncRefused': 'Not accepted: {why}',
       'sessionPaused': 'Paused. Continue later from the same step.',
       'breakTitle': 'Stretch time!',
       'breakBody':
@@ -239,7 +267,7 @@ class AppStrings {
       'syncWaiting': '{n} sessions saved on this phone',
       'syncNone': 'Nothing waiting. Everything is uploaded.',
       'syncServerNote':
-          'Uploading starts when the school server is connected. Until then, sessions stay safe and encrypted on this phone.',
+          'Sessions stay in ILM\'s private storage on this phone until the school server has them.',
       'syncCounts': '{w} writing, {r} recordings',
       'syncEarlier': '{n} earlier sessions are also saved on this phone.',
       'tourSkip': 'Skip',
@@ -545,6 +573,32 @@ class AppStrings {
       'colourYellow': 'پیلا',
       'colourBlack': 'کالا',
       'spelling': 'ہجے',
+      'serverWrongLogin': 'ای میل یا پاس ورڈ درست نہیں۔',
+      'serverProblem': 'اسکول سرور میں مسئلہ ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔',
+      'serverOffline':
+          'اسکول سرور تک رسائی نہیں ہو رہی۔ وائی فائی اور پتا چیک کریں۔',
+      'serverBadAddress':
+          '192.168.1.5:8000 جیسا پتا لکھیں، یا https:// سے شروع ہونے والا۔',
+      'serverNotSet': 'اسکول سرور نہیں (ڈیمو)',
+      'serverConnectedTo': 'اسکول سرور: {url}',
+      'schoolServer': 'اسکول سرور',
+      'serverExplain':
+          'اسکول کا دیا ہوا پتا لکھیں۔ وائی فائی پر لیپ ٹاپ کا پتا 192.168.1.5:8000 جیسا ہوتا ہے۔ سرور کے بغیر آزمانے کے لیے خالی چھوڑ دیں۔',
+      'serverAddress': 'سرور کا پتا',
+      'serverSave': 'محفوظ کریں',
+      'serverClear': 'سرور کے بغیر استعمال کریں',
+      'serverSignInHint':
+          'اسکول ایڈمن کا بنایا ہوا ای میل اور پاس ورڈ استعمال کریں۔',
+      'serverNoSignUp':
+          'اساتذہ کے اکاؤنٹ اسکول ایڈمن ڈیش بورڈ پر بناتے ہیں۔ ان کی دی ہوئی تفصیلات سے سائن ان کریں۔',
+      'syncNow': 'ابھی اپ لوڈ کریں',
+      'syncUploading': 'اپ لوڈ ہو رہا ہے…',
+      'syncUploaded': '{n} سیشن اپ لوڈ ہو گئے۔',
+      'syncOfflineNow':
+          'اسکول سرور تک رسائی نہیں۔ سیشن اسی فون پر رہیں گے اور بعد میں اپ لوڈ ہوں گے۔',
+      'syncSignInAgain': 'اپ لوڈ کے لیے دوبارہ سائن ان کریں۔',
+      'syncNotConnected': 'اسکول سرور سے جڑا نہیں۔ سیشن اسی فون پر رہیں گے۔',
+      'syncRefused': 'قبول نہیں ہوا: {why}',
       'sessionPaused': 'روک دیا گیا۔ بعد میں اسی مرحلے سے جاری رکھیں۔',
       'breakTitle': 'تھوڑا آرام!',
       'breakBody':
@@ -605,7 +659,7 @@ class AppStrings {
       'syncWaiting': 'اس فون پر {n} سیشن محفوظ ہیں',
       'syncNone': 'کچھ باقی نہیں۔ سب اپ لوڈ ہو چکا۔',
       'syncServerNote':
-          'اسکول سرور جڑنے پر اپ لوڈ شروع ہوگا۔ تب تک سیشن اس فون پر محفوظ اور خفیہ رہیں گے۔',
+          'سیشن اس فون پر علم کی نجی جگہ میں رہیں گے جب تک اسکول سرور انہیں وصول نہ کر لے۔',
       'syncCounts': '{w} لکھائی، {r} ریکارڈنگ',
       'syncEarlier': '{n} پرانے سیشن بھی اس فون پر محفوظ ہیں۔',
       'tourSkip': 'چھوڑیں',
@@ -902,6 +956,27 @@ class AppStrings {
   String get colourYellow => text('colourYellow');
   String get colourBlack => text('colourBlack');
   String get spelling => text('spelling');
+  String get serverWrongLogin => text('serverWrongLogin');
+  String get serverProblem => text('serverProblem');
+  String get serverOffline => text('serverOffline');
+  String get serverBadAddress => text('serverBadAddress');
+  String get serverNotSet => text('serverNotSet');
+  String serverConnectedTo(String url) =>
+      text('serverConnectedTo', {'url': url});
+  String get schoolServer => text('schoolServer');
+  String get serverExplain => text('serverExplain');
+  String get serverAddress => text('serverAddress');
+  String get serverSave => text('serverSave');
+  String get serverClear => text('serverClear');
+  String get serverSignInHint => text('serverSignInHint');
+  String get serverNoSignUp => text('serverNoSignUp');
+  String get syncNow => text('syncNow');
+  String get syncUploading => text('syncUploading');
+  String syncUploaded(int n) => text('syncUploaded', {'n': n});
+  String get syncOfflineNow => text('syncOfflineNow');
+  String get syncSignInAgain => text('syncSignInAgain');
+  String get syncNotConnected => text('syncNotConnected');
+  String syncRefused(String why) => text('syncRefused', {'why': why});
   String get sessionPaused => text('sessionPaused');
   String get breakTitle => text('breakTitle');
   String get breakBody => text('breakBody');

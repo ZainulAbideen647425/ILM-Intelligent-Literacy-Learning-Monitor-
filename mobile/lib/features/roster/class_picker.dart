@@ -55,13 +55,16 @@ class _ClassPicker extends StatelessWidget {
                           selected: session.classId == c.id,
                           onTap: () => _pick(context, c.id),
                         ),
-                      _ClassTile(
-                        key: const Key('pick-${AppSession.sampleClassId}'),
-                        title: 'Class 3-B',
-                        subtitle: s.sampleClassTag,
-                        selected: session.classId == AppSession.sampleClassId,
-                        onTap: () => _pick(context, AppSession.sampleClassId),
-                      ),
+                      // The sample class is only for trying ILM without a
+                      // school server.
+                      if (!session.connected)
+                        _ClassTile(
+                          key: const Key('pick-${AppSession.sampleClassId}'),
+                          title: 'Class 3-B',
+                          subtitle: s.sampleClassTag,
+                          selected: session.classId == AppSession.sampleClassId,
+                          onTap: () => _pick(context, AppSession.sampleClassId),
+                        ),
                     ],
                   ),
                 ),

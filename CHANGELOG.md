@@ -45,6 +45,11 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 
 - **Dashboard on real data + school set-up:** administrators with a school account now see their real school (overview, referrals with saved status changes, PDF, classes, teachers) instead of sample data. New set-up pages: **Teachers** (add with password, edit, reset password, switch off and sign out of the app), **Classes** (add, edit, change teacher, remove when empty), **Children** (new tab: paste a list of names, edit consent/hand, move class, remove with all screening data, confirm tick). A scored follow-up joins the referral list automatically. Django admin can no longer add or edit results. 10 new tests and axe checks for every set-up page.
 
+- **App ↔ school server:** a *School server* setting on the sign-in screen (a laptop on the school Wi-Fi such as `192.168.1.5:8000`, or an `https://` server; plain http only on private networks). With a server: real sign-in (token in encrypted storage), classes and children from the server (adding or editing them in the app saves to the server), sessions upload automatically with retries (same `client_id`), "Upload now" and reasons for refused sessions on *Saved and uploads*, results from the server, and the register still opens without Wi-Fi from the last copy. The same teacher can sign in offline on the phone they last used. Without a server the app works as before (demo).
+- **Nothing lost when the app closes:** finished and paused sessions, and their recordings, are kept in the app's private storage until the server has them.
+- **App icon:** Jugnu (`tools/gen_icon.py`).
+- Backend: writing hand "not sure yet"; any host allowed in local testing (`ILM_DEBUG=1`) so phones can reach a laptop.
+
 ### Changed
 - **Per-child screening content:** a prompt bank (10 Urdu and 5 English letter groups, 8 Urdu and 8 English passages). Each child gets 3 Urdu + 2 English letters and **one Urdu and one English passage**, different from classmates, from their previous screening, and from the child before them on the same phone. Payload now carries `readings[]`; `Child.sessions_count` added to the contract. Content listed for review in `docs/content/prompt-bank.md`.
 - Small "Watch" text uses `marigoldText` (#8A5A00, 5.4:1) because the design's marigold is 2.1:1 on cream (WCAG AA fix).

@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.g.dart';
+import '../../core/session/app_session.dart';
+import '../../data/server/sync_service.dart';
+import '../../data/session_store.dart';
+import '../../shared/widgets/ilm_button.dart';
 import '../../shared/widgets/jugnu.dart';
 import '../register/register_controller.dart';
 
@@ -25,10 +29,33 @@ class SyncStatusScreen extends StatelessWidget {
         ),
       ),
       body: ListenableBuilder(
-        listenable: controller,
+        listenable: Listenable.merge([
+          controller,
+          controller.store,
+          SessionScope.of(context).sync,
+        ]),
         builder: (context, _) {
+          final session = SessionScope.of(context);
+          final sync = session.sync;
           final room = controller.classRoom!;
           final queue = controller.pendingUploads;
+          final refused = {
+            for (final saved in controller.store.saved)
+              if (saved.state == UploadState.refused)
+                saved.capture.clientId: saved.message ?? '',
+          };
+          final status = !session.connected
+              ? s.syncNotConnected
+              : sync.busy
+              ? s.syncUploading
+              : switch (sync.lastOutcome) {
+                  SyncOutcome.offline => s.syncOfflineNow,
+                  SyncOutcome.signInNeeded => s.syncSignInAgain,
+                  SyncOutcome.done when sync.lastUploaded > 0 => s.syncUploaded(
+                    sync.lastUploaded,
+                  ),
+                  _ => s.syncServerNote,
+                };
           final earlier = room.savedOfflineCount - queue.length;
           String nameOf(String id) => room.children
               .firstWhere((c) => c.id == id, orElse: () => room.children.first)
@@ -56,20 +83,37 @@ class SyncStatusScreen extends StatelessWidget {
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: IlmSpace.sm),
-              Text(
-                s.syncServerNote,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium,
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  status,
+                  key: const Key('sync-status-text'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
+              if (session.connected && queue.isNotEmpty) ...[
+                const SizedBox(height: IlmSpace.md),
+                IlmButton(
+                  key: const Key('sync-now'),
+                  label: s.syncNow,
+                  icon: Icons.cloud_upload_rounded,
+                  onPressed: sync.busy ? null : sync.syncNow,
+                ),
+              ],
               const SizedBox(height: IlmSpace.lg),
               for (final c in queue.reversed)
                 Card(
                   key: Key('sync-${c.childId}'),
                   margin: const EdgeInsets.only(bottom: IlmSpace.sm),
                   child: ListTile(
-                    leading: const Icon(
-                      Icons.cloud_queue_rounded,
-                      color: IlmColors.peacock,
+                    leading: Icon(
+                      refused.containsKey(c.clientId)
+                          ? Icons.error_outline_rounded
+                          : Icons.cloud_queue_rounded,
+                      color: refused.containsKey(c.clientId)
+                          ? IlmColors.rose
+                          : IlmColors.peacock,
                     ),
                     title: Text(nameOf(c.childId)),
                     subtitle: Text(
@@ -78,6 +122,8 @@ class SyncStatusScreen extends StatelessWidget {
                         s.syncCounts(c.writing.length, c.readings.length),
                         if (c.roomNoiseDb case final db?)
                           s.roomLevel(db.round()),
+                        if (refused[c.clientId] case final why?)
+                          s.syncRefused(why),
                       ].join(' · '),
                     ),
                   ),

@@ -11,7 +11,9 @@ import 'core/parents/parent_notice.dart';
 import 'core/session/teacher_profile.dart';
 import 'core/theme/app_theme.dart';
 import 'data/auth_repository.dart';
+import 'core/storage/local_files.dart';
 import 'data/roster.dart';
+import 'data/session_store.dart';
 import 'data/screening_repository.dart';
 import 'features/auth/pin_screen.dart';
 import 'features/auth/auth_welcome_screen.dart';
@@ -53,13 +55,17 @@ class _IlmAppState extends State<IlmApp> {
         parents: ParentContacts(SecurePinStore()),
         roster: Roster(SecurePinStore()),
         screening: MockScreeningRepository(),
+        store: SessionStore(DeviceFiles()),
+        secureStore: SecurePinStore(),
       );
 
   @override
   void initState() {
     super.initState();
-    // Teacher-made classes are read from the phone once, at start.
+    // Teacher-made classes and saved sessions are read from the phone once,
+    // at start.
     if (!_session.roster.isLoaded) _session.roster.load();
+    _session.store.load();
   }
 
   @override

@@ -78,6 +78,14 @@ class TeacherChecklist {
     ];
   }
 
+  factory TeacherChecklist.fromJson(Map<String, Object?> json) =>
+      TeacherChecklist({
+        for (final q in ChecklistQuestion.values)
+          if (ChecklistAnswer.values.where((a) => a.wire == json[q.wire])
+              case final match when match.isNotEmpty)
+            q: match.first,
+      });
+
   Map<String, String> toJson() => {
     for (final e in answers.entries) e.key.wire: e.value.wire,
   };

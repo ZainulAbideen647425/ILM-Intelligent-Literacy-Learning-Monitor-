@@ -28,11 +28,17 @@ class _SignInScreenState extends State<SignInScreen> {
   TeacherProfile? _remembered;
   bool _lookedUp = false;
 
+  /// The school server address, or null for the demo without a server.
+  String? _server;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_lookedUp) return;
     _lookedUp = true;
+    SessionScope.read(context).server.url().then((url) {
+      if (mounted) setState(() => _server = url);
+    });
     SessionScope.read(context).profiles.read().then((profile) {
       if (!mounted || profile == null) return;
       setState(() {
@@ -49,6 +55,17 @@ class _SignInScreenState extends State<SignInScreen> {
       _remembered = null;
       _email.clear();
     });
+  }
+
+  Future<void> _editServer() async {
+    final session = SessionScope.read(context);
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _ServerDialog(current: _server),
+    );
+    if (changed != true || !mounted) return;
+    final url = await session.server.url();
+    if (mounted) setState(() => _server = url);
   }
 
   @override
@@ -257,8 +274,29 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                 ),
                 const SizedBox(height: IlmSpace.sm),
+                Center(
+                  child: TextButton.icon(
+                    key: const Key('server-settings'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: IlmColors.aubergine,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: Icon(
+                      _server == null
+                          ? Icons.cloud_off_rounded
+                          : Icons.cloud_done_rounded,
+                    ),
+                    label: Text(
+                      _server == null
+                          ? s.serverNotSet
+                          : s.serverConnectedTo(_server!),
+                    ),
+                    onPressed: _editServer,
+                  ),
+                ),
+                const SizedBox(height: IlmSpace.sm),
                 Text(
-                  s.signInHint,
+                  _server == null ? s.signInHint : s.serverSignInHint,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall!.copyWith(
                     color: IlmColors.inkMuted,
@@ -304,6 +342,79 @@ class LanguageButton extends StatelessWidget {
           color: color,
         ),
       ),
+    );
+  }
+}
+
+/// School server address: a laptop on the school Wi-Fi
+/// (192.168.1.5:8000) or a hosted server (https://...).
+class _ServerDialog extends StatefulWidget {
+  const _ServerDialog({this.current});
+
+  final String? current;
+
+  @override
+  State<_ServerDialog> createState() => _ServerDialogState();
+}
+
+class _ServerDialogState extends State<_ServerDialog> {
+  late final _address = TextEditingController(text: widget.current ?? '');
+  String? _error;
+
+  @override
+  void dispose() {
+    _address.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(String? value) async {
+    final error = await SessionScope.read(context).setServer(value);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return AlertDialog(
+      title: Text(s.schoolServer),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s.serverExplain),
+          const SizedBox(height: IlmSpace.md),
+          TextField(
+            key: const Key('server-address'),
+            controller: _address,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: s.serverAddress,
+              hintText: '192.168.1.5:8000',
+              errorText: _error == null ? null : s.text(_error!),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        if (widget.current != null)
+          TextButton(
+            key: const Key('server-clear'),
+            onPressed: () => _save(null),
+            child: Text(s.serverClear),
+          ),
+        TextButton(
+          key: const Key('server-save'),
+          onPressed: () => _save(_address.text),
+          child: Text(s.serverSave),
+        ),
+      ],
     );
   }
 }

@@ -90,11 +90,12 @@ class Child(models.Model):
     class Hand(models.TextChoices):
         RIGHT = "right", "Right"
         LEFT = "left", "Left"
+        NOT_SURE = "not_sure", "Not sure yet"
 
     public_id = models.CharField(max_length=32, unique=True, default=new_child_id, editable=False)
     school_class = models.ForeignKey(SchoolClass, on_delete=models.CASCADE, related_name="children")
     display_name = models.CharField(max_length=80)
-    writing_hand = models.CharField(max_length=5, choices=Hand.choices, default=Hand.RIGHT)
+    writing_hand = models.CharField(max_length=8, choices=Hand.choices, default=Hand.NOT_SURE)
     parent_consent = models.BooleanField(default=False)
     child_assent = models.BooleanField(default=False)
     # In-app consent record (parent name, relation, language, time).

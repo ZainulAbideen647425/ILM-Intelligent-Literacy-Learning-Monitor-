@@ -29,6 +29,13 @@ class StrokePoint {
     't': t,
     'p': p == null ? null : double.parse(p!.toStringAsFixed(3)),
   };
+
+  factory StrokePoint.fromJson(Map<String, Object?> json) => StrokePoint(
+    x: (json['x']! as num).toDouble(),
+    y: (json['y']! as num).toDouble(),
+    t: (json['t']! as num).toInt(),
+    p: (json['p'] as num?)?.toDouble(),
+  );
 }
 
 /// Handwriting for one prompt: a list of strokes (finger down to finger up).
@@ -56,6 +63,19 @@ class WritingSample {
         [for (final point in stroke) point.toJson()],
     ],
   };
+
+  factory WritingSample.fromJson(Map<String, Object?> json) => WritingSample(
+    promptId: json['prompt_id']! as String,
+    canvasWidth: (json['canvas_width']! as num).toDouble(),
+    canvasHeight: (json['canvas_height']! as num).toDouble(),
+    strokes: [
+      for (final stroke in json['strokes']! as List<Object?>)
+        [
+          for (final point in stroke! as List<Object?>)
+            StrokePoint.fromJson((point! as Map).cast<String, Object?>()),
+        ],
+    ],
+  );
 }
 
 /// One reading-aloud recording.
@@ -80,6 +100,18 @@ class ReadingSample {
     if (item != null) 'item': item,
     'audio_path': audioPath,
   };
+
+  factory ReadingSample.fromJson(Map<String, Object?> json) => ReadingSample(
+    promptId: json['prompt_id']! as String,
+    item: (json['item'] as num?)?.toInt(),
+    audioPath: json['audio_path']! as String,
+  );
+
+  ReadingSample withPath(String path) =>
+      ReadingSample(promptId: promptId, audioPath: path, item: item);
+
+  /// Multipart part name for the upload (`reading_<prompt>[_<item>]`).
+  String get partName => 'reading_$promptId${item == null ? '' : '_$item'}';
 }
 
 class SessionCapture {
@@ -90,9 +122,14 @@ class SessionCapture {
     this.readings = const [],
     this.checklist,
     this.roomNoiseDb,
+    this.clientId = '',
   });
 
   final String childId;
+
+  /// Made on this phone when the session is saved; the server stores a
+  /// retried upload with the same id only once.
+  final String clientId;
   final DateTime startedAt;
   final List<WritingSample> writing;
 
@@ -110,15 +147,20 @@ class SessionCapture {
   SessionCapture withChecklist(TeacherChecklist? value) =>
       copyWith(checklist: value);
 
-  SessionCapture copyWith({TeacherChecklist? checklist, double? roomNoiseDb}) =>
-      SessionCapture(
-        childId: childId,
-        startedAt: startedAt,
-        writing: writing,
-        readings: readings,
-        checklist: checklist ?? this.checklist,
-        roomNoiseDb: roomNoiseDb ?? this.roomNoiseDb,
-      );
+  SessionCapture copyWith({
+    TeacherChecklist? checklist,
+    double? roomNoiseDb,
+    String? clientId,
+    List<ReadingSample>? readings,
+  }) => SessionCapture(
+    childId: childId,
+    startedAt: startedAt,
+    writing: writing,
+    readings: readings ?? this.readings,
+    checklist: checklist ?? this.checklist,
+    roomNoiseDb: roomNoiseDb ?? this.roomNoiseDb,
+    clientId: clientId ?? this.clientId,
+  );
 
   /// Every prompt this session used (for "don't repeat for the next child").
   Set<String> get promptIds => {
@@ -128,6 +170,7 @@ class SessionCapture {
 
   Map<String, Object?> toJson() => {
     'child_id': childId,
+    if (clientId.isNotEmpty) 'client_id': clientId,
     'started_at': startedAt.toUtc().toIso8601String(),
     'writing': [for (final w in writing) w.toJson()],
     'readings': [for (final r in readings) r.toJson()],
@@ -135,6 +178,27 @@ class SessionCapture {
     if (roomNoiseDb case final db?)
       'room_noise_db': double.parse(db.toStringAsFixed(1)),
   };
+
+  factory SessionCapture.fromJson(Map<String, Object?> json) => SessionCapture(
+    childId: json['child_id']! as String,
+    clientId: json['client_id'] as String? ?? '',
+    startedAt: DateTime.parse(json['started_at']! as String),
+    writing: [
+      for (final w in json['writing']! as List<Object?>)
+        WritingSample.fromJson((w! as Map).cast<String, Object?>()),
+    ],
+    readings: [
+      for (final r in json['readings'] as List<Object?>? ?? const [])
+        ReadingSample.fromJson((r! as Map).cast<String, Object?>()),
+    ],
+    checklist: switch (json['teacher_checklist']) {
+      final Map<Object?, Object?> c => TeacherChecklist.fromJson(
+        c.cast<String, Object?>(),
+      ),
+      _ => null,
+    },
+    roomNoiseDb: (json['room_noise_db'] as num?)?.toDouble(),
+  );
 }
 
 /// A child's session paused by the teacher (bell, tired child, phone call).
@@ -161,4 +225,38 @@ class SessionProgress {
   /// Recordings of finished spoken steps (one per item for one-at-a-time
   /// tasks).
   final List<ReadingSample> readings;
+
+  SessionProgress withReadings(List<ReadingSample> value) => SessionProgress(
+    childId: childId,
+    promptIds: promptIds,
+    step: step,
+    startedAt: startedAt,
+    writing: writing,
+    readings: value,
+  );
+
+  Map<String, Object?> toJson() => {
+    'child_id': childId,
+    'prompt_ids': promptIds,
+    'step': step,
+    'started_at': startedAt.toUtc().toIso8601String(),
+    'writing': [for (final w in writing) w.toJson()],
+    'readings': [for (final r in readings) r.toJson()],
+  };
+
+  factory SessionProgress.fromJson(Map<String, Object?> json) =>
+      SessionProgress(
+        childId: json['child_id']! as String,
+        promptIds: (json['prompt_ids']! as List<Object?>).cast<String>(),
+        step: (json['step']! as num).toInt(),
+        startedAt: DateTime.parse(json['started_at']! as String),
+        writing: [
+          for (final w in json['writing']! as List<Object?>)
+            WritingSample.fromJson((w! as Map).cast<String, Object?>()),
+        ],
+        readings: [
+          for (final r in json['readings']! as List<Object?>)
+            ReadingSample.fromJson((r! as Map).cast<String, Object?>()),
+        ],
+      );
 }

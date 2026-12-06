@@ -47,7 +47,7 @@ class NotifyParentForm(forms.Form):
 # ---- School set-up (administrators, real school only) ----------------------
 
 GRADE_CHOICES = [("", "Choose a grade")] + [(str(g), f"Grade {g}") for g in range(1, 6)]
-HAND_CHOICES = [("right", "Right"), ("left", "Left")]
+HAND_CHOICES = [("right", "Right"), ("left", "Left"), ("not_sure", "Not sure yet")]
 
 
 def _check_password(value: str, user=None) -> str:
