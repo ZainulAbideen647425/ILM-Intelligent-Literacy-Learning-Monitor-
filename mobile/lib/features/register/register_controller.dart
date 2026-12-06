@@ -5,25 +5,30 @@ import '../../core/models/session_capture.dart';
 import '../../core/models/teacher_checklist.dart';
 import '../../core/parents/parent_notice.dart';
 import '../../data/screening_repository.dart';
+import '../../data/session_store.dart';
 
 enum RegisterFilter { everyone, followUp, notYet }
 
 /// State for the class register: the class, the active filter and
 /// recording finished sessions while offline.
 class RegisterController extends ChangeNotifier {
-  RegisterController({required this.repository, required this.classId});
+  RegisterController({
+    required this.repository,
+    required this.classId,
+    SessionStore? store,
+  }) : store = store ?? SessionStore.memory();
 
   final ScreeningRepository repository;
   final String classId;
+
+  /// Finished and paused sessions, kept on the phone until they upload.
+  final SessionStore store;
 
   ClassRoom? _classRoom;
   ClassRoom? get classRoom => _classRoom;
 
   Object? _error;
   Object? get error => _error;
-
-  /// Sessions recorded on this device and not yet uploaded (sync queue).
-  final List<SessionCapture> _queue = [];
 
   /// Prompts used in the last session on this phone. The next child's plan
   /// avoids them, so children screened one after another never get the same
@@ -33,8 +38,11 @@ class RegisterController extends ChangeNotifier {
 
   /// 0 for a child's first screening, 1 for the first rescreen, and so on.
   int attemptFor(Child child) =>
-      child.sessionsCount + _queue.where((c) => c.childId == child.id).length;
-  List<SessionCapture> get pendingUploads => List.unmodifiable(_queue);
+      child.sessionsCount +
+      pendingUploads.where((c) => c.childId == child.id).length;
+
+  /// This class's sessions saved on the phone and not yet uploaded.
+  List<SessionCapture> get pendingUploads => store.capturesFor(classId);
 
   /// Teacher actions from the result screen (kept offline until sync).
   final Map<String, ReferralStatus> _referrals = {};
@@ -43,7 +51,6 @@ class RegisterController extends ChangeNotifier {
   final Map<String, ParentNotice> _notices = {};
   final Map<String, TeacherChecklist> _checklists = {};
   final Map<String, double> _roomNoise = {};
-  final Map<String, SessionProgress> _paused = {};
 
   /// Room level from the check before this child's session (dBFS).
   void setRoomNoise(String childId, double? db) {
@@ -55,11 +62,11 @@ class RegisterController extends ChangeNotifier {
   }
 
   /// A session the teacher paused, to continue later.
-  SessionProgress? pausedOf(String childId) => _paused[childId];
-  Map<String, SessionProgress> get paused => Map.unmodifiable(_paused);
+  SessionProgress? pausedOf(String childId) => store.paused[childId];
+  Map<String, SessionProgress> get paused => store.paused;
 
   void pause(SessionProgress progress) {
-    _paused[progress.childId] = progress;
+    store.pause(progress);
     notifyListeners();
   }
 
@@ -109,7 +116,21 @@ class RegisterController extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      _classRoom = await repository.getClass(classId);
+      final room = await repository.getClass(classId);
+      // Sessions still on this phone count as saved offline, after a
+      // restart too.
+      final waiting = {for (final c in pendingUploads) c.childId};
+      _classRoom = waiting.isEmpty
+          ? room
+          : room.copyWith(
+              savedOfflineCount: room.savedOfflineCount + pendingUploads.length,
+              children: [
+                for (final c in room.children)
+                  waiting.contains(c.id)
+                      ? c.copyWith(hasPendingSession: true)
+                      : c,
+              ],
+            );
       _error = null;
     } catch (e) {
       _error = e;
@@ -140,13 +161,13 @@ class RegisterController extends ChangeNotifier {
     final room = _classRoom;
     if (room == null) return;
     if (capture != null) {
-      _queue.add(
+      store.add(
+        classId,
         capture.copyWith(
           checklist: _checklists[childId],
           roomNoiseDb: _roomNoise[childId],
         ),
       );
-      _paused.remove(childId);
       _lastPromptIds = capture.promptIds;
     }
     final updated = [

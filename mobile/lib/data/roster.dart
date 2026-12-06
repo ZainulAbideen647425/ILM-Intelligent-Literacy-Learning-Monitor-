@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../core/models/models.dart';
 import '../core/security/pin_service.dart';
 import 'screening_repository.dart';
+import 'server/api_client.dart';
 
 /// Which hand a child writes with. Stored for the handwriting model's
 /// fairness checks (left-handed writers), never shown to the child.
@@ -143,18 +144,25 @@ class RosterClass {
     required this.section,
     this.medium = 'ur',
     this.students = const [],
+    this.label,
+    this.labelUr,
   });
 
   final String id;
   final int grade;
   final String section;
 
+  /// The class name from the school server, when it is not "Class 3-B".
+  final String? label;
+  final String? labelUr;
+
   /// 'ur' (Urdu-medium) or 'en' (English-medium).
   final String medium;
   final List<RosterStudent> students;
 
-  String get name => 'Class $grade-$section';
-  String get nameUr => 'جماعت $grade-$section';
+  String get name => label ?? 'Class $grade-$section';
+  String get nameUr =>
+      labelUr != null && labelUr!.isNotEmpty ? labelUr! : 'جماعت $grade-$section';
 
   RosterClass copyWith({List<RosterStudent>? students}) => RosterClass(
     id: id,
@@ -162,6 +170,8 @@ class RosterClass {
     section: section,
     medium: medium,
     students: students ?? this.students,
+    label: label,
+    labelUr: labelUr,
   );
 
   Map<String, Object> toJson() => {
@@ -170,6 +180,8 @@ class RosterClass {
     'section': section,
     'medium': medium,
     'students': [for (final s in students) s.toJson()],
+    if (label != null) 'label': label,
+    if (labelUr != null) 'label_ur': labelUr,
   };
 
   factory RosterClass.fromJson(Map<String, Object?> json) => RosterClass(
@@ -177,6 +189,8 @@ class RosterClass {
     grade: json['grade']! as int,
     section: json['section']! as String,
     medium: json['medium'] as String? ?? 'ur',
+    label: json['label'] as String?,
+    labelUr: json['label_ur'] as String?,
     students: [
       for (final s in (json['students'] as List<Object?>? ?? const []))
         RosterStudent.fromJson((s! as Map).cast<String, Object?>()),
@@ -333,6 +347,181 @@ class Roster extends ChangeNotifier {
 
   void _update(String classId, RosterClass Function(RosterClass) change) {
     _classes = [for (final c in _classes) c.id == classId ? change(c) : c];
+  }
+}
+
+/// The teacher's classes and children on the school server. Same interface
+/// as [Roster], so the class picker and student screens work unchanged; every
+/// change goes to the server, then the list is fetched again. The last copy
+/// is kept (encrypted) for opening without Wi-Fi.
+class ServerRoster extends Roster {
+  ServerRoster(this.api, PinStore store) : super(store);
+
+  final ApiClient api;
+  static const _cacheKey = 'ilm_server_roster';
+
+  /// The last problem talking to the server (null when fine).
+  ApiException? lastError;
+
+  @override
+  Future<void> load() async {
+    try {
+      final list = (await api.get('classes'))! as List<Object?>;
+      final classes = <RosterClass>[];
+      for (final summary in list.cast<Map<String, Object?>>()) {
+        final id = summary['id']! as String;
+        final detail = ((await api.get('classes/$id'))! as Map)
+            .cast<String, Object?>();
+        classes.add(_fromServer(detail));
+      }
+      _classes = classes;
+      lastError = null;
+      await _store.write(
+        _cacheKey,
+        jsonEncode([for (final c in _classes) c.toJson()]),
+      );
+    } on ApiException catch (e) {
+      lastError = e;
+      final cached = await _store.read(_cacheKey);
+      if (cached != null) {
+        _classes = [
+          for (final c in jsonDecode(cached) as List<Object?>)
+            RosterClass.fromJson((c! as Map).cast<String, Object?>()),
+        ];
+      }
+    }
+    _loaded = true;
+    notifyListeners();
+  }
+
+  static RosterClass _fromServer(Map<String, Object?> json) {
+    final name = json['name']! as String;
+    final section = RegExp(r'-\s*([A-Za-z])\s*$').firstMatch(name)?.group(1);
+    return RosterClass(
+      id: json['id']! as String,
+      grade: json['grade'] as int? ?? 0,
+      section: (section ?? '').toUpperCase(),
+      label: name,
+      labelUr: json['name_ur'] as String?,
+      students: [
+        for (final c in (json['children'] as List<Object?>? ?? const [])
+            .cast<Map<String, Object?>>())
+          RosterStudent(
+            id: c['id']! as String,
+            name: c['display_name']! as String,
+            hand: WritingHand.fromWire(c['writing_hand'] as String?),
+            parentConsent: c['parent_consent'] as bool? ?? false,
+            childAssent: c['child_assent'] as bool? ?? false,
+            consent: switch (c['consent_record']) {
+              final Map<String, Object?> r => ConsentRecord.fromJson(r),
+              _ => null,
+            },
+          ),
+      ],
+    );
+  }
+
+  static Map<String, Object?> _childJson(RosterStudent s) => {
+    'display_name': s.name,
+    'writing_hand': s.hand.wire,
+    'parent_consent': s.parentConsent,
+    'child_assent': s.childAssent,
+    if (s.consent case final c?) 'consent_record': c.toJson(),
+  };
+
+  @override
+  bool hasClass(int grade, String section) => _classes.any(
+    (c) => c.name.toLowerCase() == 'class $grade-${section.trim()}'.toLowerCase(),
+  );
+
+  @override
+  Future<RosterClass> addClass({
+    required int grade,
+    required String section,
+    String medium = 'ur',
+  }) async {
+    final s = section.trim().toUpperCase();
+    final made = (await api.post('classes', {
+      'name': 'Class $grade-$s',
+      'name_ur': 'جماعت $grade-$s',
+      'grade': grade,
+    }))! as Map;
+    await load();
+    return classById(made['id']! as String) ??
+        RosterClass(id: made['id']! as String, grade: grade, section: s);
+  }
+
+  @override
+  Future<void> removeClass(String classId) async {
+    await api.delete('classes/$classId');
+    await load();
+  }
+
+  @override
+  Future<RosterStudent> addStudent(
+    String classId, {
+    required String name,
+    String rollNumber = '',
+    WritingHand hand = WritingHand.notSure,
+    bool parentConsent = false,
+    bool childAssent = false,
+  }) async {
+    final student = RosterStudent(
+      id: '',
+      name: name.trim().replaceAll(RegExp(r'\s+'), ' '),
+      hand: hand,
+      parentConsent: parentConsent,
+      childAssent: childAssent,
+    );
+    final made = (await api.post(
+      'classes/$classId/children',
+      _childJson(student),
+    ))! as Map;
+    await load();
+    return RosterStudent(
+      id: made['id']! as String,
+      name: student.name,
+      hand: hand,
+      parentConsent: parentConsent,
+      childAssent: childAssent,
+    );
+  }
+
+  @override
+  Future<int> addMany(
+    String classId,
+    String names, {
+    bool parentConsent = false,
+    bool childAssent = false,
+  }) async {
+    final list = Roster.splitNames(names);
+    for (final n in list) {
+      await api.post(
+        'classes/$classId/children',
+        _childJson(
+          RosterStudent(
+            id: '',
+            name: n,
+            parentConsent: parentConsent,
+            childAssent: childAssent,
+          ),
+        ),
+      );
+    }
+    await load();
+    return list.length;
+  }
+
+  @override
+  Future<void> updateStudent(String classId, RosterStudent student) async {
+    await api.patch('children/${student.id}', _childJson(student));
+    await load();
+  }
+
+  @override
+  Future<void> removeStudent(String classId, String studentId) async {
+    await api.delete('children/$studentId');
+    await load();
   }
 }
 

@@ -9,6 +9,7 @@ import '../../core/models/teacher_checklist.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../data/roster.dart';
+import '../../data/server/sync_service.dart';
 import '../../shared/widgets/child_tile.dart';
 import '../../shared/widgets/filter_bar.dart';
 import '../../shared/widgets/ilm_button.dart';
@@ -43,6 +44,7 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
   final Map<String, RegisterController> _controllers = {};
   RegisterController? _controller;
   Roster? _roster;
+  SyncService? _sync;
 
   @override
   void didChangeDependencies() {
@@ -53,10 +55,15 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     _controller = _controllers.putIfAbsent(
       classId,
       () =>
-          RegisterController(repository: session.screening, classId: classId)
+          RegisterController(
+            repository: session.screening,
+            classId: classId,
+            store: session.store,
+          )
             ..load(),
     );
     _roster ??= session.roster..addListener(_rosterChanged);
+    _sync ??= session.sync..addListener(_syncChanged);
     if (!_tourLoaded) {
       _tourLoaded = true;
       _loadTour();
@@ -69,9 +76,21 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     if (id != null && _roster?.classById(id) != null) _controller!.load();
   }
 
+  /// Sessions reached the school server: show the server's view (waiting
+  /// for scoring, or results).
+  void _syncChanged() {
+    final sync = _sync!;
+    if (!sync.busy && sync.lastUploaded > 0) {
+      for (final c in _controllers.values) {
+        c.load();
+      }
+    }
+  }
+
   @override
   void dispose() {
     _roster?.removeListener(_rosterChanged);
+    _sync?.removeListener(_syncChanged);
     for (final c in _controllers.values) {
       c.dispose();
     }

@@ -19,6 +19,18 @@ python manage.py runserver
 
 Open <http://127.0.0.1:8000> and sign in with **admin@school.pk / classroom1**. The teacher account (teacher@school.pk) is refused on purpose: teachers use the app, not the dashboard.
 
+## Connect the phone to your laptop (same Wi-Fi)
+
+1. Find the laptop's address: in PowerShell run `ipconfig` and copy the **IPv4 Address** of the Wi-Fi adapter (for example `192.168.1.5`).
+2. Start the server so other devices can reach it:
+   ```
+   $env:ILM_DEBUG="1"
+   python manage.py runserver 0.0.0.0:8000
+   ```
+   If Windows asks, allow Python through the firewall on **private networks**.
+3. On the phone (same Wi-Fi), on the sign-in screen tap **No school server (demo)**, enter `192.168.1.5:8000`, **Save**, then sign in with a teacher account (`teacher@school.pk` / `classroom1` after `seed_demo`, or one added on the dashboard).
+4. Screen a child: the session uploads by itself (check *Tools → Saved and uploads*). It appears on `/school-setup/` under *Screening sessions*, with its recordings in `ILM_MEDIA_ROOT`.
+
 ## REST API for the app (`/api/v1/`)
 
 The app talks to `api/` (Django REST Framework). The full contract is `docs/api-contract.yaml`.

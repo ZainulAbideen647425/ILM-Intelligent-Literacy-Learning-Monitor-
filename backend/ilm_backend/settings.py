@@ -20,7 +20,11 @@ if not SECRET_KEY:
     else:
         raise RuntimeError("Set ILM_SECRET_KEY (or ILM_DEBUG=1 for local development).")
 
-ALLOWED_HOSTS = [h for h in os.environ.get("ILM_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
+# Local testing (ILM_DEBUG=1) accepts any address, so the phone can reach the
+# laptop over Wi-Fi (python manage.py runserver 0.0.0.0:8000). Production
+# lists its real host names in ILM_ALLOWED_HOSTS.
+_hosts = os.environ.get("ILM_ALLOWED_HOSTS", "")
+ALLOWED_HOSTS = [h for h in _hosts.split(",") if h] or (["*"] if DEBUG else ["localhost", "127.0.0.1"])
 
 INSTALLED_APPS = [
     "django.contrib.admin",
