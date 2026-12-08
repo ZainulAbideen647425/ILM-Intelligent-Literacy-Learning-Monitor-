@@ -25,6 +25,11 @@ if not SECRET_KEY:
 # lists its real host names in ILM_ALLOWED_HOSTS.
 _hosts = os.environ.get("ILM_ALLOWED_HOSTS", "")
 ALLOWED_HOSTS = [h for h in _hosts.split(",") if h] or (["*"] if DEBUG else ["localhost", "127.0.0.1"])
+# Render sets RENDER_EXTERNAL_HOSTNAME (e.g. ilm-dashboard.onrender.com).
+RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("*", "localhost", "127.0.0.1")]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -41,6 +46,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves the dashboard's CSS/JS in production (no separate web server).
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -61,6 +68,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "dashboard.context.screening_model",
             ],
         },
     },
@@ -109,6 +117,16 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Compressed, cache-busted static files after `collectstatic` (Render build).
+if os.environ.get("ILM_COMPRESS_STATIC") == "1":
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+
+# Screening model (ml/train.py writes it); scored right after each upload.
+ILM_MODEL_PATH = os.environ.get("ILM_MODEL_PATH", str(BASE_DIR / "ilm_ml" / "model.json"))
+ILM_AUTO_SCORE = os.environ.get("ILM_AUTO_SCORE", "1") == "1"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -126,6 +144,8 @@ SESSION_COOKIE_SECURE = not DEBUG and os.environ.get("ILM_HTTPS", "1") == "1"
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30 if SESSION_COOKIE_SECURE else 0
+# Behind Render's (or any) HTTPS proxy.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Children's data: never log personal details.
 LOGGING = {

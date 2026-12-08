@@ -1,0 +1,267 @@
+{
+ "version": "ilm-lr-syn-20261208",
+ "trained_on": "synthetic",
+ "trained_at": "2026-12-08T18:15:34+00:00",
+ "features": [
+  "grade",
+  "w_secs",
+  "w_strokes",
+  "w_air_ratio",
+  "w_long_gaps",
+  "w_speed_cv",
+  "w_size_cv",
+  "w_blank",
+  "ran_secs",
+  "wl_pause_rate",
+  "ps_pause_rate",
+  "ps_voiced",
+  "item_latency",
+  "item_missing"
+ ],
+ "models": {
+  "composite": {
+   "features": [
+    "grade",
+    "w_secs",
+    "w_strokes",
+    "w_air_ratio",
+    "w_long_gaps",
+    "w_speed_cv",
+    "w_size_cv",
+    "w_blank",
+    "ran_secs",
+    "wl_pause_rate",
+    "ps_pause_rate",
+    "ps_voiced",
+    "item_latency",
+    "item_missing"
+   ],
+   "median": [
+    3.0,
+    3.789833,
+    4.5,
+    0.488545,
+    0.333333,
+    0.527825,
+    0.164085,
+    0.0,
+    9.33,
+    0.194175,
+    0.222058,
+    0.681863,
+    0.914706,
+    0.1
+   ],
+   "mean": [
+    2.952222,
+    4.096333,
+    4.535907,
+    0.497504,
+    0.440241,
+    0.541279,
+    0.182319,
+    0.045,
+    9.549778,
+    0.195488,
+    0.22,
+    0.687701,
+    0.92502,
+    0.101611
+   ],
+   "scale": [
+    1.398787,
+    1.609751,
+    0.480164,
+    0.082698,
+    0.340951,
+    0.060045,
+    0.071747,
+    0.086315,
+    2.162621,
+    0.141693,
+    0.11053,
+    0.100709,
+    0.229701,
+    0.071997
+   ],
+   "coef": [
+    0.819017,
+    -0.250492,
+    0.015882,
+    0.028008,
+    0.467346,
+    -0.364594,
+    0.408103,
+    0.175475,
+    -0.095498,
+    0.175056,
+    0.537341,
+    0.092851,
+    1.277141,
+    0.452996
+   ],
+   "intercept": -2.316807
+  },
+  "writing": {
+   "features": [
+    "grade",
+    "w_secs",
+    "w_strokes",
+    "w_air_ratio",
+    "w_long_gaps",
+    "w_speed_cv",
+    "w_size_cv",
+    "w_blank"
+   ],
+   "median": [
+    3.0,
+    3.789833,
+    4.5,
+    0.488545,
+    0.333333,
+    0.527825,
+    0.164085,
+    0.0
+   ],
+   "mean": [
+    2.952222,
+    4.096333,
+    4.535907,
+    0.497504,
+    0.440241,
+    0.541279,
+    0.182319,
+    0.045
+   ],
+   "scale": [
+    1.398787,
+    1.609751,
+    0.480164,
+    0.082698,
+    0.340951,
+    0.060045,
+    0.071747,
+    0.086315
+   ],
+   "coef": [
+    -0.033269,
+    -0.313686,
+    0.079753,
+    -0.002208,
+    1.020673,
+    -0.184757,
+    0.306061,
+    0.270745
+   ],
+   "intercept": -1.909343
+  },
+  "reading": {
+   "features": [
+    "grade",
+    "ran_secs",
+    "wl_pause_rate",
+    "ps_pause_rate",
+    "ps_voiced",
+    "item_latency",
+    "item_missing"
+   ],
+   "median": [
+    3.0,
+    9.33,
+    0.194175,
+    0.222058,
+    0.681863,
+    0.914706,
+    0.1
+   ],
+   "mean": [
+    2.952222,
+    9.549778,
+    0.195488,
+    0.22,
+    0.687701,
+    0.92502,
+    0.101611
+   ],
+   "scale": [
+    1.398787,
+    2.162621,
+    0.141693,
+    0.11053,
+    0.100709,
+    0.229701,
+    0.071997
+   ],
+   "coef": [
+    1.035126,
+    -0.050981,
+    0.214127,
+    0.518724,
+    0.062852,
+    1.441917,
+    0.463464
+   ],
+   "intercept": -2.275459
+  }
+ },
+ "thresholds": {
+  "follow_up": 0.2215,
+  "watch": 0.0903
+ },
+ "levels": {
+  "many": 0.2215,
+  "some": 0.0903
+ },
+ "metrics": {
+  "split": {
+   "train": 900,
+   "validation": 300,
+   "test": 300,
+   "follow_up_share": 0.161
+  },
+  "roc_auc": {
+   "composite": 0.839,
+   "writing": 0.726,
+   "reading": 0.829
+  },
+  "at_follow_up": {
+   "sensitivity": 0.694,
+   "specificity": 0.869,
+   "flagged_share": 0.223,
+   "tp": 34,
+   "fn": 15,
+   "tn": 218,
+   "fp": 33
+  },
+  "at_watch_or_above": {
+   "sensitivity": 0.837,
+   "specificity": 0.629,
+   "flagged_share": 0.447,
+   "tp": 41,
+   "fn": 8,
+   "tn": 158,
+   "fp": 93
+  },
+  "by_hand_at_follow_up": {
+   "left": {
+    "sensitivity": 0.75,
+    "specificity": 0.903,
+    "flagged_share": 0.171,
+    "tp": 3,
+    "fn": 1,
+    "tn": 28,
+    "fp": 3
+   },
+   "right": {
+    "sensitivity": 0.689,
+    "specificity": 0.864,
+    "flagged_share": 0.23,
+    "tp": 31,
+    "fn": 14,
+    "tn": 190,
+    "fp": 30
+   }
+  },
+  "motor_only_children_flagged_follow_up": 0.2
+ }
+}

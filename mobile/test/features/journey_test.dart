@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilm_mobile/app.dart';
+import 'package:ilm_mobile/core/audio/voice_library.dart';
 import 'package:ilm_mobile/core/models/teacher_checklist.dart';
 import 'package:ilm_mobile/core/security/pin_service.dart';
 import 'package:ilm_mobile/core/session/app_session.dart';
@@ -782,6 +783,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('tools-badge')), findsNothing);
       expect(await session.profiles.tourSeen(), isTrue);
+    });
+
+    testWidgets('VOICES-01 a teacher records a word; children hear it', (
+      tester,
+    ) async {
+      final voices = MemoryVoiceLibrary();
+      final speaker = FakeSpeaker();
+      session = AppSession(
+        auth: const MockAuthRepository(),
+        pins: PinService(InMemoryPinStore()),
+        screening: session.screening,
+        audioCaptureFactory: FakeAudioCapture.new,
+        speaker: speaker,
+        voices: voices,
+      );
+      await toRegister(tester);
+      await tester.tap(find.byKey(const Key('tools')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tool-voices')));
+      await tester.pumpAndSettle();
+
+      final urdu = allVoiceClips().where((c) => c.urdu).toList();
+      final first = urdu.first;
+      expect(find.text('0 of ${urdu.length} recorded'), findsOneWidget);
+      // Tap to record, tap again to stop and keep it.
+      await tester.tap(find.byKey(Key('voice-record-${first.id}')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('voice-record-${first.id}')));
+      await tester.pumpAndSettle();
+      expect(voices.clips[first.id], '/tmp/ilm_voice_${first.id}.wav');
+      expect(find.text('1 of ${urdu.length} recorded'), findsOneWidget);
+      await tester.tap(find.byKey(Key('voice-play-${first.id}')));
+      await tester.pumpAndSettle();
+      expect(speaker.clips.last, first.id);
+    });
+
+    test('VOICES-02 every spoken word has a clip id the session uses', () {
+      final clips = allVoiceClips();
+      expect(clips.map((c) => c.id).toSet().length, clips.length);
+      // Dictation, sound games and repeat-after-me, in both languages.
+      expect(clips.where((c) => c.urdu), isNotEmpty);
+      expect(clips.where((c) => !c.urdu), isNotEmpty);
+      expect(clips.any((c) => c.id.startsWith('pa-ur-')), isTrue);
+      expect(clips.any((c) => c.id.startsWith('nwr-en-')), isTrue);
     });
 
     testWidgets('ROOM-01 the room level travels with the session', (

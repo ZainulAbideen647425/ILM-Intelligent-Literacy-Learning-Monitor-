@@ -16,3 +16,9 @@ def teacher_client(client, django_user_model):
     user.groups.add(Group.objects.get_or_create(name="teacher")[0])
     client.force_login(user)
     return client
+
+
+@pytest.fixture(autouse=True)
+def _no_auto_scoring(settings):
+    """Most tests check the upload itself; test_scoring turns scoring on."""
+    settings.ILM_AUTO_SCORE = False

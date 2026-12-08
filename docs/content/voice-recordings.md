@@ -1,6 +1,11 @@
 # Voice recordings to make
 
-One native Urdu/English speaker records every item once, in a quiet room, with the same microphone. Save each as `mobile/assets/audio/<file>.mp3` (mono, 44.1 kHz, about -16 LUFS, half a second of silence at each end). The app plays a recording when it exists and uses the phone's voice otherwise.
+Children follow a real voice much better than the phone's Urdu text-to-speech, so every word the phone says should be recorded by a person. Two ways:
+
+1. **On the phone (easiest):** Tools → Record voices. A teacher who speaks clearly taps the microphone next to each word, says it, taps again. Do it once per phone, in a quiet room. Recordings stay on that phone and are played instead of the phone's voice.
+2. **Shipped with the app:** one native Urdu/English speaker records every item once with the same microphone. Save each as `mobile/assets/audio/<file>.mp3` (mono, 44.1 kHz, about -16 LUFS, half a second of silence at each end). Every phone then gets the same voice.
+
+Order of preference in the app: phone recording, then shipped clip, then the phone's text-to-speech.
 
 Read words slowly and clearly, once. Read made-up words exactly as the diacritics show. Say sound-game questions in a friendly voice.
 

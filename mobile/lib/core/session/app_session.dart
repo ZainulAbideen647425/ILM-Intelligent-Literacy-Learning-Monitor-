@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../data/auth_repository.dart';
 import '../audio/audio_capture.dart';
 import '../audio/prompt_speaker.dart';
+import '../audio/voice_library.dart';
 import '../../data/screening_repository.dart';
 import '../security/pin_service.dart';
 import '../parents/parent_notice.dart';
@@ -32,6 +33,7 @@ class AppSession extends ChangeNotifier {
     required ScreeningRepository screening,
     this.audioCaptureFactory = RecordAudioCapture.new,
     PromptSpeaker? speaker,
+    VoiceLibrary? voices,
     String classId = sampleClassId,
     TeacherProfiles? profiles,
     ParentContacts? parents,
@@ -48,6 +50,7 @@ class AppSession extends ChangeNotifier {
        _httpClient = httpClient,
        _baseScreening = screening,
        _speaker = speaker,
+       _voices = voices,
        _classId = classId {
     server = ServerSettings(_secure);
     sync = SyncService(this.store, () => _api);
@@ -132,8 +135,12 @@ class AppSession extends ChangeNotifier {
 
   /// Says the dictation words, sound-game questions and repeat-after-me
   /// words.
-  late final PromptSpeaker speaker = _speaker ?? DeviceSpeaker();
+  late final PromptSpeaker speaker = _speaker ?? DeviceSpeaker(voices: voices);
   final PromptSpeaker? _speaker;
+
+  /// Voices recorded on this phone (Tools -> Record voices).
+  late final VoiceLibrary voices = _voices ?? DeviceVoiceLibrary();
+  final VoiceLibrary? _voices;
   String _classId;
 
   /// The class shown in the register.
