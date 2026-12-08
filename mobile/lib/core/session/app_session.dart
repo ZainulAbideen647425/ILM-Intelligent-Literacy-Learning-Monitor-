@@ -135,8 +135,7 @@ class AppSession extends ChangeNotifier {
 
   /// Says the dictation words, sound-game questions and repeat-after-me
   /// words.
-  late final PromptSpeaker speaker =
-      _speaker ?? DeviceSpeaker(voices: voices);
+  late final PromptSpeaker speaker = _speaker ?? DeviceSpeaker(voices: voices);
   final PromptSpeaker? _speaker;
 
   /// Voices recorded on this phone (Tools -> Record voices).

@@ -54,9 +54,9 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
     if (!await capture.hasPermission()) {
       await capture.dispose();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.of(context).voicesNoMic)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.of(context).voicesNoMic)),
+      );
       return;
     }
     await capture.start('ilm_voice_${clip.id}.wav');
