@@ -132,6 +132,10 @@ class ScreeningSession(models.Model):
     teacher_checklist = models.JSONField(default=dict, blank=True)
     # Dictation strokes, exactly as uploaded (WritingSample[] in the contract).
     writing = models.JSONField(default=list)
+    # Timing and fluency measures (ilm_ml.features), kept so the session can
+    # be re-scored or used for training after the audio files are gone.
+    features = models.JSONField(default=dict, blank=True)
+    expected_items = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ["-started_at"]

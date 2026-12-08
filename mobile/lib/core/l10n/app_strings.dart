@@ -237,6 +237,20 @@ class AppStrings {
       'toolSyncSub': 'What is kept on this phone',
       'toolTour': 'How ILM works',
       'toolTourSub': 'A 1-minute tour',
+      'toolVoices': 'Record voices',
+      'toolVoicesSub': 'A real voice for the words children hear',
+      'voicesTitle': 'Record voices',
+      'voicesIntro':
+          'Children follow a real voice better than the phone voice. A teacher who speaks clearly records each word once, in a quiet room. Children then hear these recordings.',
+      'voicesProgress': '{n} of {total} recorded',
+      'voicesUrdu': 'Urdu',
+      'voicesEnglish': 'English',
+      'voicesRecord': 'Record',
+      'voicesStop': 'Stop',
+      'voicesPlay': 'Listen',
+      'voicesDelete': 'Delete recording',
+      'voicesRecorded': 'Recorded',
+      'voicesNoMic': 'Allow the microphone to record voices.',
       'phoneCheckTitle': 'Phone check',
       'phoneCheckIntro':
           'Do this once on each phone before screening, with the headset plugged in if you use one.',
@@ -629,6 +643,20 @@ class AppStrings {
       'toolSyncSub': 'اس فون پر کیا محفوظ ہے',
       'toolTour': 'علم کیسے کام کرتا ہے',
       'toolTourSub': '1 منٹ کا تعارف',
+      'toolVoices': 'آوازیں ریکارڈ کریں',
+      'toolVoicesSub': 'بچوں کے لیے الفاظ اصل آواز میں',
+      'voicesTitle': 'آوازیں ریکارڈ کریں',
+      'voicesIntro':
+          'بچے فون کی آواز کے بجائے اصل آواز بہتر سمجھتے ہیں۔ صاف بولنے والی استاد ہر لفظ ایک بار پرسکون کمرے میں ریکارڈ کریں۔ پھر بچے یہی ریکارڈنگ سنیں گے۔',
+      'voicesProgress': '{total} میں سے {n} ریکارڈ ہو گئیں',
+      'voicesUrdu': 'اردو',
+      'voicesEnglish': 'انگریزی',
+      'voicesRecord': 'ریکارڈ',
+      'voicesStop': 'روکیں',
+      'voicesPlay': 'سنیں',
+      'voicesDelete': 'ریکارڈنگ مٹائیں',
+      'voicesRecorded': 'ریکارڈ ہو گئی',
+      'voicesNoMic': 'آوازیں ریکارڈ کرنے کے لیے مائیک کی اجازت دیں۔',
       'phoneCheckTitle': 'فون چیک',
       'phoneCheckIntro':
           'اسکریننگ سے پہلے ہر فون پر ایک بار کریں، اگر ہیڈسیٹ استعمال کرتے ہیں تو اسے لگا کر۔',
@@ -1005,6 +1033,20 @@ class AppStrings {
   String get toolSyncSub => text('toolSyncSub');
   String get toolTour => text('toolTour');
   String get toolTourSub => text('toolTourSub');
+  String get toolVoices => text('toolVoices');
+  String get toolVoicesSub => text('toolVoicesSub');
+  String get voicesTitle => text('voicesTitle');
+  String get voicesIntro => text('voicesIntro');
+  String voicesProgress(int n, int total) =>
+      text('voicesProgress', {'n': n, 'total': total});
+  String get voicesUrdu => text('voicesUrdu');
+  String get voicesEnglish => text('voicesEnglish');
+  String get voicesRecord => text('voicesRecord');
+  String get voicesStop => text('voicesStop');
+  String get voicesPlay => text('voicesPlay');
+  String get voicesDelete => text('voicesDelete');
+  String get voicesRecorded => text('voicesRecorded');
+  String get voicesNoMic => text('voicesNoMic');
   String get phoneCheckTitle => text('phoneCheckTitle');
   String get phoneCheckIntro => text('phoneCheckIntro');
   String get voiceEnglish => text('voiceEnglish');

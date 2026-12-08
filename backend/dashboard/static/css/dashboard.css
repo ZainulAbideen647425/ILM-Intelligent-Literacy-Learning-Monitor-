@@ -191,3 +191,4 @@ select { font: inherit; min-height: 40px; padding: 0 var(--ilm-space-sm); border
 .flash { margin-bottom: var(--ilm-space-lg); }
 .flash__item { margin: 0 0 var(--ilm-space-sm); padding: var(--ilm-space-md) var(--ilm-space-lg); border-radius: var(--ilm-radius-sm); border-inline-start: 6px solid var(--ilm-color-peacock); background: var(--ilm-color-white); font-weight: 700; }
 .flash__item--error { border-inline-start-color: var(--ilm-color-rose); }
+.flash__item--warning { border-inline-start-color: var(--ilm-color-marigold); font-weight: 400; margin-bottom: var(--ilm-space-lg); }

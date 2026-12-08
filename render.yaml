@@ -1,0 +1,35 @@
+# Render Blueprint: Django API + school dashboard + PostgreSQL.
+# Render dashboard -> New -> Blueprint -> pick this repository.
+# See backend/DEPLOY.md for the free-plan limits and the steps.
+services:
+  - type: web
+    name: ilm-dashboard
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn ilm_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: ILM_DEBUG
+        value: "0"
+      - key: ILM_SECRET_KEY
+        generateValue: true
+      - key: ILM_COMPRESS_STATIC
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ilm-db
+          property: connectionString
+      # Set in the Render dashboard to create the demo school with
+      # made-up scored screenings; leave empty for a real school.
+      - key: ILM_DEMO_PASSWORD
+        sync: false
+
+databases:
+  - name: ilm-db
+    plan: free
+    databaseName: ilm
+    user: ilm

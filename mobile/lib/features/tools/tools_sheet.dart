@@ -7,9 +7,10 @@ import 'class_overview_screen.dart';
 import 'phone_check_screen.dart';
 import 'sync_status_screen.dart';
 import 'tour_screen.dart';
+import 'voice_recording_screen.dart';
 
-/// Teacher tools from the register: phone check, class overview, uploads
-/// and the tour.
+/// Teacher tools from the register: phone check, recorded voices, class
+/// overview, uploads and the tour.
 Future<void> showToolsSheet(
   BuildContext context,
   RegisterController controller, {
@@ -26,7 +27,8 @@ Future<void> showToolsSheet(
     backgroundColor: IlmColors.cream,
     showDragHandle: true,
     builder: (context) => SafeArea(
-      child: Column(
+      child: SingleChildScrollView(
+        child: Column(
         key: const Key('tools-sheet'),
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -59,6 +61,13 @@ Future<void> showToolsSheet(
               s.toolTourSub,
               const TourScreen(),
             ),
+            (
+              'tool-voices',
+              Icons.record_voice_over_rounded,
+              s.toolVoices,
+              s.toolVoicesSub,
+              const VoiceRecordingScreen(),
+            ),
           ])
             ListTile(
               key: Key(key),
@@ -75,6 +84,7 @@ Future<void> showToolsSheet(
             ),
           const SizedBox(height: IlmSpace.md),
         ],
+      ),
       ),
     ),
   );

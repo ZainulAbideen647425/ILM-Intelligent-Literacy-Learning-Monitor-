@@ -1,0 +1,52 @@
+{
+ "split": {
+  "train": 900,
+  "validation": 300,
+  "test": 300,
+  "follow_up_share": 0.161
+ },
+ "roc_auc": {
+  "composite": 0.839,
+  "writing": 0.726,
+  "reading": 0.829
+ },
+ "at_follow_up": {
+  "sensitivity": 0.694,
+  "specificity": 0.869,
+  "flagged_share": 0.223,
+  "tp": 34,
+  "fn": 15,
+  "tn": 218,
+  "fp": 33
+ },
+ "at_watch_or_above": {
+  "sensitivity": 0.837,
+  "specificity": 0.629,
+  "flagged_share": 0.447,
+  "tp": 41,
+  "fn": 8,
+  "tn": 158,
+  "fp": 93
+ },
+ "by_hand_at_follow_up": {
+  "left": {
+   "sensitivity": 0.75,
+   "specificity": 0.903,
+   "flagged_share": 0.171,
+   "tp": 3,
+   "fn": 1,
+   "tn": 28,
+   "fp": 3
+  },
+  "right": {
+   "sensitivity": 0.689,
+   "specificity": 0.864,
+   "flagged_share": 0.23,
+   "tp": 31,
+   "fn": 14,
+   "tn": 190,
+   "fp": 30
+  }
+ },
+ "motor_only_children_flagged_follow_up": 0.2
+}

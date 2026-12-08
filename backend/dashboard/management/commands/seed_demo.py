@@ -1,17 +1,33 @@
 """Creates demo accounts for trying the dashboard locally.
 
-    python manage.py seed_demo
+    python manage.py seed_demo                    # accounts, class, children
+    python manage.py seed_demo --with-screenings  # + made-up scored sessions
 
-admin@school.pk / classroom1  -> school administrator (dashboard access)
-teacher@school.pk / classroom1 -> teacher (no dashboard access; uses the app)
+admin@school.pk  -> school administrator (dashboard access)
+teacher@school.pk -> teacher (no dashboard access; uses the app)
+
+Password: classroom1 locally, or ILM_DEMO_PASSWORD when set (always set it
+on a server that is on the internet).
+
+--with-screenings gives each consenting child a synthetic session (made-up
+strokes and audio, ilm_ml.synthetic) scored by the real pipeline, so the
+dashboard shows signals, levels and the referral list. NOT real children.
 """
 
+import os
+from datetime import timedelta
+
+import numpy as np
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
-from api.models import Child, Role, School, SchoolClass, StaffProfile
+from api.models import Child, Recording, Role, School, SchoolClass, ScreeningSession, StaffProfile
+from api.scoring import score
 from dashboard.views import ADMIN_GROUP
+from ilm_ml.synthetic import make_child
 
 DEMO_CHILDREN = [
     ("Areeba Khan", True),
@@ -24,13 +40,20 @@ DEMO_CHILDREN = [
     ("Taha Javed", True),
 ]
 
-DEMO_PASSWORD = "classroom1"
+DEMO_PASSWORD = os.environ.get("ILM_DEMO_PASSWORD") or "classroom1"
+# Which demo children get an at-risk synthetic session (a mix of signals).
+DEMO_AT_RISK = {"Faraz Malik", "Imran Siddiq", "Taha Javed"}
 
 
 class Command(BaseCommand):
     help = "Create demo administrator and teacher accounts (local development only)."
 
-    def handle(self, *args, **options):
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--with-screenings", action="store_true", help="add made-up scored sessions for the demo children"
+        )
+
+    def handle(self, *args, with_screenings: bool = False, **options):
         User = get_user_model()
         admins, _ = Group.objects.get_or_create(name=ADMIN_GROUP)
         Group.objects.get_or_create(name="teacher")
@@ -65,4 +88,33 @@ class Command(BaseCommand):
                 )
         count = school_class.children.count()
         self.stdout.write(f"class {school_class.name}: {count} children ({school_class.public_id})")
-        self.stdout.write(self.style.WARNING("Demo accounts are for local testing only."))
+        if with_screenings:
+            self._screenings(school_class, teacher)
+        self.stdout.write(self.style.WARNING("Demo accounts and data are made up, for trying the system only."))
+
+    def _screenings(self, school_class: SchoolClass, teacher: StaffProfile) -> None:
+        rng = np.random.default_rng(16)
+        made = 0
+        for i, child in enumerate(school_class.children.order_by("display_name")):
+            if not child.has_consent or child.sessions.filter(client_id="demo-seed").exists():
+                continue
+            fake = make_child(rng, grade=school_class.grade or 3, at_risk=child.display_name in DEMO_AT_RISK)
+            child.writing_hand = "left" if fake.left_handed else "right"
+            child.save(update_fields=["writing_hand"])
+            session = ScreeningSession.objects.create(
+                child=child,
+                uploaded_by=teacher,
+                client_id="demo-seed",
+                started_at=timezone.now() - timedelta(days=i),
+                room_noise_db=-48.0,
+                writing=fake.writing,
+                expected_items=fake.expected_items,
+            )
+            for prompt_id, item, data in fake.recordings:
+                rec = Recording(session=session, prompt_id=prompt_id, item=item, size_bytes=len(data))
+                rec.audio.save("a.wav", ContentFile(data), save=False)
+                rec.save()
+            result = score(session)
+            made += 1
+            self.stdout.write(f"  {child.display_name}: {result.signal}")
+        self.stdout.write(f"scored {made} demo sessions")

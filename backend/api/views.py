@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from .models import Child, Recording, Referral, Result, SchoolClass, ScreeningSession
 from .permissions import IsSchoolAdmin, IsStaff, child_for, class_for, staff_of, visible_children, visible_classes
+from .scoring import score_quietly
 from .serializers import (
     ITEM_TASKS,
     ChildSerializer,
@@ -234,6 +235,7 @@ class SessionUploadView(APIView):
                     room_noise_db=data.get("room_noise_db"),
                     teacher_checklist=data.get("teacher_checklist", {}),
                     writing=payload["writing"],
+                    expected_items=sum(r["prompt_id"].startswith(ITEM_TASKS) for r in data["readings"]),
                 )
                 for (prompt_id, item), upload in files.items():
                     Recording.objects.create(
@@ -246,6 +248,8 @@ class SessionUploadView(APIView):
         except IntegrityError:
             existing = child.sessions.get(client_id=client_id)
             return Response({"session_id": str(existing.public_id)}, status=status.HTTP_200_OK)
+        # Score now, so the result is ready on the phone and the dashboard.
+        score_quietly(session)
         return Response({"session_id": str(session.public_id)}, status=status.HTTP_202_ACCEPTED)
 
 

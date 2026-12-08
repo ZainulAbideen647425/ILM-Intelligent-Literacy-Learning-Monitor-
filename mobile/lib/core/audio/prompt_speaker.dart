@@ -2,13 +2,17 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import 'voice_library.dart';
+
 /// Says screening words and questions out loud, so the teacher does not
 /// have to, and so only the child's voice is recorded: the microphone is
 /// off while the phone speaks and turns on when it has finished.
 ///
-/// Production uses [DeviceSpeaker]: a recorded clip by a native speaker
-/// when the app has one (`assets/audio/<clip>.mp3`), otherwise the phone's
-/// text-to-speech. Tests use a fake.
+/// Production uses [DeviceSpeaker], which prefers, in order:
+/// 1. a voice recorded on this phone (Tools -> Record voices);
+/// 2. a clip shipped with the app (`assets/audio/<clip>.mp3`);
+/// 3. the phone's text-to-speech.
+/// Tests use a fake.
 abstract interface class PromptSpeaker {
   /// Speaks [text] and completes when speech has finished. [clip] names a
   /// recording to prefer (for example `nwr-ur-1-3`).
@@ -24,11 +28,12 @@ abstract interface class PromptSpeaker {
 String clipAsset(String clip) => 'assets/audio/$clip.mp3';
 
 class DeviceSpeaker implements PromptSpeaker {
-  DeviceSpeaker({FlutterTts? tts, AssetBundle? bundle})
+  DeviceSpeaker({FlutterTts? tts, AssetBundle? bundle, this.voices})
     : _tts = tts ?? FlutterTts(),
       _bundle = bundle ?? rootBundle;
 
   final FlutterTts _tts;
+  final VoiceLibrary? voices;
   final AssetBundle _bundle;
   AudioPlayer? _player;
   Set<String>? _clips;
@@ -51,6 +56,18 @@ class DeviceSpeaker implements PromptSpeaker {
 
   @override
   Future<void> speak(String text, {required bool urdu, String? clip}) async {
+    final recorded = clip == null ? null : await voices?.pathFor(clip);
+    if (recorded != null) {
+      try {
+        final player = _player ??= AudioPlayer();
+        final done = player.onPlayerComplete.first;
+        await player.play(DeviceFileSource(recorded));
+        await done.timeout(const Duration(seconds: 15));
+        return;
+      } catch (_) {
+        // Fall through to the shipped clip or the phone's voice.
+      }
+    }
     if (clip != null && (await _availableClips()).contains(clipAsset(clip))) {
       try {
         final player = _player ??= AudioPlayer();
