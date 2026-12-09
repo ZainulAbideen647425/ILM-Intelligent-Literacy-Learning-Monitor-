@@ -189,14 +189,10 @@ class AppSession extends ChangeNotifier {
   ) async {
     try {
       final json =
-          (await ApiClient(
-                url,
-                client: _httpClient,
-              ).post(
-                'auth/login',
-                {'email': email, 'password': password},
-                ApiClient.wakeTimeout,
-              ))!
+          (await ApiClient(url, client: _httpClient).post('auth/login', {
+                'email': email,
+                'password': password,
+              }, ApiClient.wakeTimeout))!
               as Map;
       await server.saveToken(json['token']! as String, email);
       onName(json['name'] as String? ?? '');
