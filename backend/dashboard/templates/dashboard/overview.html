@@ -3,28 +3,79 @@
 {% block content %}
 <h1 class="page-title">Overview</h1>
 
+<section class="hello" aria-labelledby="hello-heading">
+  <div class="hello__text">
+    <h2 id="hello-heading" class="hello__title">Assalam-o-Alaikum, {{ me_first }}</h2>
+    <p class="hello__lead">
+      {{ screened }} of {{ total }} children at {{ school.name }} have been screened.
+      {% if follow_up %}{{ follow_up }} {% if follow_up == 1 %}needs{% else %}need{% endif %} a follow-up with parents.{% else %}No child needs a follow-up right now.{% endif %}
+    </p>
+    <a class="button button--primary" href="{% url 'dashboard:referral_pdf' %}" data-testid="pdf-link">Referral list (PDF)</a>
+  </div>
+  <svg class="hello__art" viewBox="0 0 220 160" aria-hidden="true" focusable="false">
+    <rect x="18" y="22" width="130" height="86" rx="10" fill="#2B1838"/>
+    <rect x="18" y="22" width="130" height="86" rx="10" fill="none" stroke="#8A5A2B" stroke-width="7"/>
+    <text x="83" y="62" text-anchor="middle" font-size="28" fill="#FFF4DE" font-family="Gulzar, serif">ا ب پ</text>
+    <text x="83" y="95" text-anchor="middle" font-size="22" fill="#FFF4DE" font-family="Baloo2, sans-serif">A B C</text>
+    <path d="M70 150 Q110 132 150 150 L150 124 Q110 108 70 124 Z" fill="#FFFFFF"/>
+    <path d="M150 150 Q190 132 214 150 L214 124 Q190 108 150 124 Z" fill="#F1E3C6"/>
+    <g transform="translate(172 52)">
+      <circle r="26" fill="#FFD27A" opacity="0.35"/>
+      <ellipse cx="-11" cy="-8" rx="11" ry="6" fill="#FFFFFF" opacity="0.9" transform="rotate(-30 -11 -8)"/>
+      <ellipse cx="11" cy="-8" rx="11" ry="6" fill="#FFFFFF" opacity="0.9" transform="rotate(30 11 -8)"/>
+      <circle cy="10" r="10" fill="#FFD27A"/>
+      <circle cy="10" r="5" fill="#FFF4DE"/>
+      <ellipse cy="-4" rx="9" ry="11" fill="#9A80D8"/>
+      <circle cy="-14" r="7" fill="#2B1838"/>
+      <circle cx="-2.5" cy="-15" r="1.6" fill="#FFFFFF"/>
+      <circle cx="2.5" cy="-15" r="1.6" fill="#FFFFFF"/>
+    </g>
+  </svg>
+</section>
+
 <section aria-labelledby="kpi-heading">
   <h2 id="kpi-heading" class="visually-hidden">Key numbers</h2>
   <ul class="kpis">
-    <li class="kpi kpi--rose" data-testid="kpi-follow-up">
-      <span class="kpi__value">{{ follow_up }}</span>
-      <span class="kpi__label"><span class="shape shape--follow_up" aria-hidden="true"></span>Follow up</span>
+    <li class="kpi" data-testid="kpi-screened">
+      <span class="kpi__icon kpi__icon--peacock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>
+      <span class="kpi__body">
+        <span class="kpi__label">Screened</span>
+        <span class="kpi__value">{{ screened }}<span class="kpi__of"> of {{ total }}</span></span>
+        <span class="kpi__meter" aria-hidden="true"><span style="width: {% widthratio screened total 100 %}%"></span></span>
+      </span>
     </li>
-    <li class="kpi kpi--peacock" data-testid="kpi-screened">
-      <span class="kpi__value">{{ screened }}<span class="kpi__of"> of {{ total }}</span></span>
-      <span class="kpi__label">Screened</span>
+    <li class="kpi" data-testid="kpi-follow-up">
+      <span class="kpi__icon kpi__icon--rose" aria-hidden="true"><span class="shape shape--follow_up"></span></span>
+      <span class="kpi__body">
+        <span class="kpi__label">Follow up</span>
+        <span class="kpi__value">{{ follow_up }}</span>
+        <span class="kpi__sub">Meet parents, then refer</span>
+      </span>
     </li>
-    <li class="kpi kpi--marigold" data-testid="kpi-help">
-      <span class="kpi__value">{{ getting_help }}</span>
-      <span class="kpi__label">Getting specialist help</span>
-      <span class="kpi__sub">{{ referred }} referred · {{ waiting }} waiting</span>
+    <li class="kpi" data-testid="kpi-watch">
+      <span class="kpi__icon kpi__icon--marigold" aria-hidden="true"><span class="swatch swatch--watch"></span></span>
+      <span class="kpi__body">
+        <span class="kpi__label">Watch</span>
+        <span class="kpi__value">{{ watch }}</span>
+        <span class="kpi__sub">Screen again next term</span>
+      </span>
+    </li>
+    <li class="kpi" data-testid="kpi-help">
+      <span class="kpi__icon kpi__icon--lavender" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span>
+      <span class="kpi__body">
+        <span class="kpi__label">Getting specialist help</span>
+        <span class="kpi__value">{{ getting_help }}</span>
+        <span class="kpi__sub">{{ referred }} referred · {{ waiting }} waiting</span>
+      </span>
     </li>
   </ul>
 </section>
 
-<div class="grid-2">
+<div class="grid-main">
   <section class="card" aria-labelledby="grades-heading">
-    <h2 id="grades-heading">Each grade at a glance</h2>
+    <div class="card__head">
+      <h2 id="grades-heading">Each grade at a glance</h2>
+    </div>
     <ul class="legend" aria-label="Legend">
       {% for key, label in signal_labels.items %}
         <li><span class="swatch swatch--{{ key }}" aria-hidden="true"></span>{{ label }}</li>
@@ -40,6 +91,8 @@
         </div>
         <span class="bar-row__total">{{ bar.total }}</span>
       </li>
+      {% empty %}
+      <li class="empty">No children added yet.</li>
       {% endfor %}
     </ul>
   </section>
@@ -47,13 +100,13 @@
   <section class="card" aria-labelledby="next-heading">
     <div class="card__head">
       <h2 id="next-heading">Who needs a next step</h2>
-      <a class="button button--primary" href="{% url 'dashboard:referral_pdf' %}" data-testid="pdf-link">Referral list (PDF)</a>
     </div>
     {% if next_steps %}
     <ul class="next-steps">
       {% for row in next_steps %}
       <li class="next-step" data-testid="next-step">
-        <div>
+        <span class="avatar avatar--rose" aria-hidden="true">{{ row.child.name|slice:":1" }}</span>
+        <div class="next-step__text">
           <p class="next-step__name">{{ row.child.name }}</p>
           <p class="next-step__meta">{{ row.class.name }} · {{ row.age }}</p>
         </div>
@@ -63,7 +116,7 @@
     </ul>
     <a class="more" href="{% url 'dashboard:referrals' %}">See all referrals</a>
     {% else %}
-    <p>No child needs a next step right now.</p>
+    <p class="empty">No child needs a next step right now.</p>
     {% endif %}
   </section>
 </div>

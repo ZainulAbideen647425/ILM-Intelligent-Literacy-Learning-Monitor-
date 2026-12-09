@@ -2,7 +2,10 @@
 {% block title %}Children{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1 class="page-title">Children</h1>
+  <div>
+    <h1 class="page-title">Children</h1>
+    <p class="page-sub">Every child, their consent and their latest screening.</p>
+  </div>
   <a class="button button--primary" href="{% url 'dashboard:children_add' %}{% if selected %}?class={{ selected }}{% endif %}">Add children</a>
 </div>
 <div class="card">
@@ -14,6 +17,7 @@
     </select>
     <button type="submit" class="button button--small">Show</button>
   </form>
+  <div class="table-wrap">
   <table class="table">
     <caption>{{ rows|length }} {% if rows|length == 1 %}child{% else %}children{% endif %}</caption>
     <thead>
@@ -22,11 +26,11 @@
     <tbody>
       {% for row in rows %}
       <tr data-testid="child-{{ row.child.public_id }}">
-        <th scope="row">{{ row.child.display_name }}</th>
+        <th scope="row"><span class="cell-person"><span class="avatar" aria-hidden="true">{{ row.child.display_name|slice:":1" }}</span>{{ row.child.display_name }}</span></th>
         <td>{{ row.child.school_class.name }}</td>
         <td>{{ row.child.get_writing_hand_display }}</td>
         <td>{% if row.child.has_consent %}Yes{% else %}<span class="pill pill--meet_parents">Needed</span>{% endif %}</td>
-        <td>{% if row.signal == "follow_up" %}Follow up{% elif row.signal == "watch" %}Watch{% elif row.signal == "all_clear" %}All clear{% else %}Not yet{% endif %}</td>
+        <td><span class="signal signal--{{ row.signal|default:'not_yet' }}">{% if row.signal == "follow_up" %}<span class="swatch swatch--follow_up" aria-hidden="true"></span>Follow up{% elif row.signal == "watch" %}<span class="swatch swatch--watch" aria-hidden="true"></span>Watch{% elif row.signal == "all_clear" %}<span class="swatch swatch--all_clear" aria-hidden="true"></span>All clear{% else %}Not yet{% endif %}</span></td>
         <td class="actions"><a class="button button--small" href="{% url 'dashboard:child_edit' row.child.public_id %}">Edit<span class="visually-hidden"> {{ row.child.display_name }}</span></a></td>
       </tr>
       {% empty %}
@@ -34,5 +38,6 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </div>
 {% endblock %}

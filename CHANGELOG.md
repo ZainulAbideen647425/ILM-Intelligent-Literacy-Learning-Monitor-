@@ -5,6 +5,7 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 ## [1.0.0-ui] — 2-week frontend sprint (unreleased, pending supervisor sign-off)
 
 ### Added
+- **Dashboard redesign:** sidebar navigation with icons (a top bar on tablets and phones), signed-in admin and Sign out at the bottom; Overview opens with an Assalam-o-Alaikum banner (screening summary, Referral list PDF, slate-and-Jugnu illustration) and four calm white KPI cards (Screened with progress, Follow up, Watch, Getting specialist help); list pages get subtitles, initials avatars and signal tags with shapes. Same pages, links and data; WCAG 2.2 AA checks still pass.
 - **New sign-in page (dashboard):** full-screen blurred classroom scene (slate with ا ب پ / A B C, book, pencil, glowing fireflies) under an aubergine overlay; Jugnu emblem; pill inputs with icons; show/hide password; marigold Sign in button; clear help for forgotten passwords. Keyboard and screen-reader friendly, reduced-motion respected, axe-clean.
 - **Built-in school server:** the APK carries the server address (`ILM_SERVER_URL` at build time, default the Render service), so teachers just sign in. Server settings can still point a phone elsewhere or to practice mode.
 - **Record voices (Urdu TTS fix):** Tools → Record voices lists every word the phone says to children (dictation, sound games, repeat after me; Urdu and English). A teacher who speaks clearly records each one once; sessions then play that recording instead of the phone's text-to-speech (order: phone recording → shipped clip → TTS).
