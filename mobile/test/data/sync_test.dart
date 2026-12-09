@@ -10,6 +10,7 @@ import 'package:ilm_mobile/core/models/session_capture.dart';
 import 'package:ilm_mobile/core/models/teacher_checklist.dart';
 import 'package:ilm_mobile/core/security/pin_service.dart';
 import 'package:ilm_mobile/core/session/app_session.dart';
+import 'package:ilm_mobile/core/session/teacher_profile.dart';
 import 'package:ilm_mobile/core/storage/local_files.dart';
 import 'package:ilm_mobile/data/auth_repository.dart';
 import 'package:ilm_mobile/data/roster.dart';
@@ -434,4 +435,69 @@ void main() {
       session.dispose();
     },
   );
+
+  group('REMEMBER', () {
+    // One phone: the stores outlive the app (a new AppSession = app restart).
+    late InMemoryPinStore secure, pinStore, profileStore;
+    late FakeServer server;
+
+    setUp(() {
+      secure = InMemoryPinStore();
+      pinStore = InMemoryPinStore();
+      profileStore = InMemoryPinStore();
+      server = FakeServer();
+    });
+
+    AppSession phone() => AppSession(
+      auth: const MockAuthRepository(),
+      pins: PinService(pinStore),
+      profiles: TeacherProfiles(profileStore),
+      screening: InMemoryScreeningRepository(const []),
+      secureStore: secure,
+      httpClient: server.client,
+      roster: Roster(InMemoryPinStore()),
+    );
+
+    Future<void> firstSignIn({bool remember = true}) async {
+      final session = phone();
+      await session.setServer('192.168.1.5:8000');
+      await session.signIn('saima@school.pk', 'classroom1', remember: remember);
+      await session.createPin('1234');
+      session.dispose();
+    }
+
+    test('REMEMBER-01 next start opens at the PIN, signed in, offline too', () async {
+      await firstSignIn();
+      server.down = true; // no internet at the next start
+      final session = phone();
+      await session.restore();
+      expect(session.stage, SessionStage.locked);
+      expect(session.teacher!.email, 'saima@school.pk');
+      expect(session.connected, isTrue);
+      expect(session.classId, 'cls_a');
+      expect(session.roster.classes.single.name, 'Class 2-A');
+      session.dispose();
+    });
+
+    test('REMEMBER-02 unticked: next start asks for email and password', () async {
+      await firstSignIn(remember: false);
+      final session = phone();
+      await session.restore();
+      expect(session.stage, SessionStage.signedOut);
+      session.dispose();
+    });
+
+    test('REMEMBER-03 signing out forgets the phone', () async {
+      await firstSignIn();
+      final first = phone();
+      await first.restore();
+      first.signOut();
+      await Future<void>.delayed(Duration.zero);
+      first.dispose();
+      final next = phone();
+      await next.restore();
+      expect(next.stage, SessionStage.signedOut);
+      next.dispose();
+    });
+  });
 }

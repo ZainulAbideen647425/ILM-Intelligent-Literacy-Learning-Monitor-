@@ -365,6 +365,20 @@ class ServerRoster extends Roster {
   /// The last problem talking to the server (null when fine).
   ApiException? lastError;
 
+  /// This phone's last copy of the classes, without asking the server.
+  /// False when there is none.
+  Future<bool> loadCached() async {
+    final cached = await _store.read(_cacheKey);
+    if (cached == null) return false;
+    _classes = [
+      for (final c in jsonDecode(cached) as List<Object?>)
+        RosterClass.fromJson((c! as Map).cast<String, Object?>()),
+    ];
+    _loaded = true;
+    notifyListeners();
+    return true;
+  }
+
   @override
   Future<void> load() async {
     try {

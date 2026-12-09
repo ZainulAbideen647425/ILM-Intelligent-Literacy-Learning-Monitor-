@@ -107,6 +107,17 @@ class _PinScreenState extends State<PinScreen> {
                       ? _onCreate(pin)
                       : _onUnlock(pin),
                 ),
+                // Remembered phones open here: another teacher can leave.
+                if (widget.mode == PinMode.unlock && teacher != null)
+                  TextButton(
+                    key: const Key('pin-not-you'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: IlmColors.aubergine,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: SessionScope.read(context).signOut,
+                    child: Text(s.notYouSignOut(teacher.firstName)),
+                  ),
               ],
             ),
           ),

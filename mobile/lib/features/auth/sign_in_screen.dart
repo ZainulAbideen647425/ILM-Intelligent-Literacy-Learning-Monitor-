@@ -25,6 +25,9 @@ class _SignInScreenState extends State<SignInScreen> {
   String? _errorKey;
   bool _busy = false;
 
+  /// "Remember me on this phone": next time, only the PIN.
+  bool _remember = true;
+
   /// Sign-in is taking a while: the free server is probably waking up.
   bool _slow = false;
   Timer? _slowTimer;
@@ -91,7 +94,7 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     final error = await SessionScope.read(
       context,
-    ).signIn(_email.text, _password.text);
+    ).signIn(_email.text, _password.text, remember: _remember);
     _slowTimer?.cancel();
     if (!mounted) return;
     setState(() => _slow = false);
@@ -249,6 +252,33 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                   ),
                 ],
+                MergeSemantics(
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        key: const Key('remember-me'),
+                        value: _remember,
+                        activeColor: IlmColors.aubergine,
+                        onChanged: (v) => setState(() => _remember = v ?? true),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _remember = !_remember),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: IlmSpace.sm,
+                            ),
+                            child: Text(
+                              s.rememberMe,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(

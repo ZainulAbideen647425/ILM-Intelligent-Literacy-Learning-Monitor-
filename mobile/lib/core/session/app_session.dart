@@ -165,7 +165,63 @@ class AppSession extends ChangeNotifier {
   /// Returns null on success or an AppStrings error key. With a school
   /// server set, the server checks the password (or, without Wi-Fi, the
   /// last sign-in of the same teacher on this phone is used).
-  Future<String?> signIn(String email, String password) async {
+  ///
+  /// With [remember] (the default, "Remember me" on the log-in screen) the
+  /// next app start opens at the PIN screen for this teacher, with no email
+  /// or password. Signing out forgets it.
+  Future<String?> signIn(
+    String email,
+    String password, {
+    bool remember = true,
+  }) async {
+    final error = await _signIn(email, password);
+    if (error == null) {
+      if (remember) {
+        await _secure.write(_rememberKey, '1');
+      } else {
+        await _secure.delete(_rememberKey);
+      }
+    }
+    return error;
+  }
+
+  static const _rememberKey = 'ilm_remember_me';
+
+  bool _restoring = false;
+
+  /// True while a remembered teacher is being brought back at start.
+  bool get restoring => _restoring;
+
+  /// At app start: if the last teacher chose "Remember me", go straight to
+  /// the PIN screen for them (classes from this phone's copy first, then
+  /// refreshed from the server). Does nothing otherwise.
+  Future<void> restore() async {
+    if (_stage != SessionStage.signedOut || _teacher != null) return;
+    if (await _secure.read(_rememberKey) != '1') return;
+    final profile = await profiles.read();
+    if (profile == null || !await pins.hasPin()) return;
+    _restoring = true;
+    notifyListeners();
+    try {
+      final url = await server.url();
+      if (url != null) {
+        final token = await server.token();
+        final email = await server.tokenEmail();
+        if (token == null ||
+            email?.toLowerCase() != profile.email.toLowerCase()) {
+          return;
+        }
+        await _connect(url, token, cachedFirst: true);
+      }
+      _teacher = profile;
+      _stage = SessionStage.locked;
+    } finally {
+      _restoring = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> _signIn(String email, String password) async {
     final url = await server.url();
     if (url == null) return _enter(email, () => auth.signIn(email, password));
     String? serverName;
@@ -213,15 +269,31 @@ class AppSession extends ChangeNotifier {
     }
   }
 
-  Future<void> _connect(String url, String token) async {
+  /// [cachedFirst]: open with this phone's copy of the classes and refresh
+  /// from the server in the background (the server may be asleep).
+  Future<void> _connect(
+    String url,
+    String token, {
+    bool cachedFirst = false,
+  }) async {
     final api = ApiClient(url, token: token, client: _httpClient);
     _api = api;
     _apiScreening = ApiScreeningRepository(api, _secure);
     final roster = ServerRoster(api, _secure);
     _serverRoster = roster;
-    await roster.load();
-    if (roster.classes.isNotEmpty && roster.classById(_classId) == null) {
-      _classId = roster.classes.first.id;
+    void pickClass() {
+      if (roster.classes.isNotEmpty && roster.classById(_classId) == null) {
+        _classId = roster.classes.first.id;
+        notifyListeners();
+      }
+    }
+
+    if (cachedFirst && await roster.loadCached()) {
+      pickClass();
+      unawaited(roster.load().then((_) => pickClass()));
+    } else {
+      await roster.load();
+      pickClass();
     }
     unawaited(sync.syncNow());
   }
@@ -286,6 +358,8 @@ class AppSession extends ChangeNotifier {
 
   void signOut() {
     _teacher = null;
+    // Signing out means "not me next time" too.
+    unawaited(_secure.delete(_rememberKey));
     // Saved sessions stay on the phone; they upload after the next sign-in.
     _api = null;
     _apiScreening = null;
