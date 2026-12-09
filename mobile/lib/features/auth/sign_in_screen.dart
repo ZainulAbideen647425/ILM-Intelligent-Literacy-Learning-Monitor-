@@ -6,7 +6,6 @@ import '../../core/session/teacher_profile.dart';
 import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/jugnu.dart';
 import 'auth_widgets.dart';
-import 'sign_up_screen.dart';
 
 /// Teacher log-in: lavender arch with Jugnu waving, then email + password.
 /// Opened from [AuthWelcomeScreen]; on success the session moves to PIN
@@ -263,15 +262,13 @@ class _SignInScreenState extends State<SignInScreen> {
                   onPressed: _busy ? null : _submit,
                 ),
                 const SizedBox(height: IlmSpace.sm),
-                AuthSwitchLine(
-                  key: const Key('to-sign-up'),
-                  prompt: s.newHere,
-                  action: s.signUp,
-                  onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SignUpScreen(),
-                    ),
-                  ),
+                Text(
+                  s.loginFromAdmin,
+                  key: const Key('login-from-admin'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium!.copyWith(color: IlmColors.inkMuted),
                 ),
                 const SizedBox(height: IlmSpace.sm),
                 Center(

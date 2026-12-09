@@ -5,7 +5,6 @@ import '../../core/theme/tokens.g.dart';
 import '../../shared/widgets/jugnu.dart';
 import 'auth_widgets.dart';
 import 'sign_in_screen.dart';
-import 'sign_up_screen.dart';
 
 /// First screen for a signed-out teacher: Sign up or Log in, with Jugnu
 /// peeking up from the bottom edge.
@@ -82,23 +81,21 @@ class AuthWelcomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: IlmSpace.xl),
                       AuthButton(
-                        key: const Key('go-sign-up'),
-                        label: s.signUp,
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SignUpScreen(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: IlmSpace.md),
-                      AuthButton(
                         key: const Key('go-log-in'),
                         label: s.logIn,
-                        outlined: true,
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => const SignInScreen(),
                           ),
+                        ),
+                      ),
+                      const SizedBox(height: IlmSpace.md),
+                      Text(
+                        s.loginFromAdmin,
+                        key: const Key('login-from-admin'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium!.copyWith(
+                          color: IlmColors.inkMuted,
                         ),
                       ),
                     ],
