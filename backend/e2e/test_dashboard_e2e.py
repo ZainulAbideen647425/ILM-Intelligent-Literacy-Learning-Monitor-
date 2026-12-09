@@ -117,3 +117,19 @@ def test_setup_e2e_02_add_children_by_pasting_a_list(signed_in_real, live_server
     assert page.get_by_text("Added 2 children to Class 3-B.").is_visible()
     assert page.get_by_role("row", name="Taha Javed").is_visible()
     assert_no_axe_violations(page)
+
+
+def test_f5_e2e_login_show_password_and_error(page, live_server, transactional_db):
+    page.goto(f"{live_server.url}/login/")
+    password = page.get_by_label("Password")
+    password.fill("not-the-password")
+    toggle = page.get_by_role("button", name="Show")
+    toggle.click()
+    assert password.get_attribute("type") == "text"
+    assert page.get_by_role("button", name="Hide").get_attribute("aria-pressed") == "true"
+    page.get_by_label("School email").fill("nobody@school.pk")
+    page.get_by_role("button", name="Sign in").click()
+    assert page.get_by_role("alert").is_visible()
+    # The email is kept so the teacher only retypes the password.
+    assert page.get_by_label("School email").input_value() == "nobody@school.pk"
+    assert_no_axe_violations(page)
