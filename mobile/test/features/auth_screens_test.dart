@@ -40,28 +40,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('AUTH-01 welcome: Jugnu peeks, Log in only (admin gives accounts)', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await pumpApp(tester);
-    expect(find.byType(AuthWelcomeScreen), findsOneWidget);
-    expect(find.text("Let's light up some reading!"), findsOneWidget);
-    expect(
-      find.bySemanticsLabel('Jugnu peeking up to say hello'),
-      findsOneWidget,
-    );
-    expect(find.text('Sign up'), findsNothing);
-    expect(find.text('Log in'), findsOneWidget);
-    expect(
-      find.text('Your school admin gives you your email and password.'),
-      findsOneWidget,
-    );
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-    handle.dispose();
-  });
+  testWidgets(
+    'AUTH-01 welcome: Jugnu peeks, Log in only (admin gives accounts)',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpApp(tester);
+      expect(find.byType(AuthWelcomeScreen), findsOneWidget);
+      expect(find.text("Let's light up some reading!"), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Jugnu peeking up to say hello'),
+        findsOneWidget,
+      );
+      expect(find.text('Sign up'), findsNothing);
+      expect(find.text('Log in'), findsOneWidget);
+      expect(
+        find.text('Your school admin gives you your email and password.'),
+        findsOneWidget,
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    },
+  );
 
   testWidgets('AUTH-02 Log in opens, Back returns to welcome', (tester) async {
     await pumpApp(tester);
@@ -126,7 +127,10 @@ void main() {
   ) async {
     await pumpApp(tester, locale: const Locale('ur'));
     expect(find.text('آئیے پڑھائی کو روشن کریں!'), findsOneWidget);
-    expect(find.text('ای میل اور پاس ورڈ آپ کو اسکول ایڈمن دیں گے۔'), findsOneWidget);
+    expect(
+      find.text('ای میل اور پاس ورڈ آپ کو اسکول ایڈمن دیں گے۔'),
+      findsOneWidget,
+    );
     await tapKey(tester, 'go-log-in');
     final context = tester.element(find.byType(SignInScreen));
     expect(Directionality.of(context), TextDirection.rtl);
