@@ -9,6 +9,10 @@ services:
     name: ilm-dashboard
     runtime: python
     plan: free
+    # Same region as the Neon database (AWS Singapore): every database query
+    # crosses between them, so far apart makes every page slow. Region is
+    # fixed when a service is created; see backend/DEPLOY.md to move one.
+    region: singapore
     rootDir: backend
     buildCommand: ./build.sh
     startCommand: gunicorn ilm_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120

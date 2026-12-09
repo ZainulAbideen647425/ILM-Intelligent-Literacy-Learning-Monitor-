@@ -168,6 +168,21 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     ).push(MaterialPageRoute<void>(builder: (_) => const TourScreen()));
   }
 
+  /// After a failed load: fetch the teacher's classes again (the admin may
+  /// have just assigned one), then open it.
+  Future<void> _retry() async {
+    final session = SessionScope.read(context);
+    final controller = _controller!;
+    unawaited(controller.retry());
+    if (!session.connected) return;
+    await session.roster.load();
+    final classes = session.roster.classes;
+    if (classes.isNotEmpty &&
+        session.roster.classById(session.classId) == null) {
+      session.selectClass(classes.first.id);
+    }
+  }
+
   Future<void> _openResult(Child child) async {
     final session = SessionScope.read(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -198,8 +213,31 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
       builder: (context, _) {
         final room = controller.classRoom;
         if (room == null) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          if (controller.error != null) {
+            final session = SessionScope.read(context);
+            return _LoadProblem(
+              noClass: session.connected && session.roster.classes.isEmpty,
+              onRetry: _retry,
+              onSignOut: session.signOut,
+            );
+          }
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(IlmSpace.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: IlmSpace.lg),
+                    Text(
+                      AppStrings.of(context).registerOpening,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           );
         }
         return Scaffold(
@@ -772,6 +810,69 @@ class _EmptyClass extends StatelessWidget {
             onPressed: () => openManageStudents(context, classId),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The class could not be opened: no class assigned yet, or no connection.
+class _LoadProblem extends StatelessWidget {
+  const _LoadProblem({
+    required this.noClass,
+    required this.onRetry,
+    required this.onSignOut,
+  });
+
+  final bool noClass;
+  final VoidCallback onRetry;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    return Scaffold(
+      key: const Key('register-load-problem'),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(IlmSpace.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  noClass ? Icons.class_outlined : Icons.wifi_off_rounded,
+                  size: 56,
+                  color: IlmColors.aubergine,
+                ),
+                const SizedBox(height: IlmSpace.lg),
+                Text(
+                  noClass ? s.registerNoClassTitle : s.registerLoadFailedTitle,
+                  style: theme.textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: IlmSpace.sm),
+                Text(
+                  noClass ? s.registerNoClassBody : s.registerLoadFailedBody,
+                  style: theme.textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: IlmSpace.xl),
+                FilledButton(
+                  key: const Key('register-retry'),
+                  onPressed: onRetry,
+                  child: Text(s.tryAgain),
+                ),
+                const SizedBox(height: IlmSpace.sm),
+                TextButton(
+                  key: const Key('register-sign-out'),
+                  onPressed: onSignOut,
+                  child: Text(s.signOut),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -82,6 +82,8 @@ DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{os.environ.get('ILM_DB_PATH', str(BASE_DIR / 'db.sqlite3'))}",
         conn_max_age=60,
+        # Neon closes idle connections; check before reuse instead of failing.
+        conn_health_checks=True,
     )
 }
 

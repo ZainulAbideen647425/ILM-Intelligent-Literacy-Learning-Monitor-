@@ -429,6 +429,15 @@ class AppStrings {
       'removeStudent': 'Remove student',
       'removeClass': 'Remove this class',
       'remove': 'Remove',
+      'registerOpening':
+          'Opening the class… The first sign-in of the day can take up to a minute.',
+      'registerNoClassTitle': 'No class yet',
+      'registerNoClassBody':
+          'Your school admin has not added you to a class yet. Ask them to choose you as the teacher of your class on the dashboard (Classes → Edit), then tap Try again.',
+      'registerLoadFailedTitle': 'Could not open the class',
+      'registerLoadFailedBody':
+          'Check the internet and try again. If the server was asleep, the second try usually works.',
+      'tryAgain': 'Try again',
       'emptyClassTitle': 'No students yet',
       'emptyClassBody': 'Add your class list to start screening.',
       'privacyNote':
@@ -830,6 +839,15 @@ class AppStrings {
       'removeStudent': 'طالب علم نکالیں',
       'removeClass': 'یہ کلاس ختم کریں',
       'remove': 'ہٹائیں',
+      'registerOpening':
+          'کلاس کھل رہی ہے… دن کی پہلی سائن اِن میں ایک منٹ تک لگ سکتا ہے۔',
+      'registerNoClassTitle': 'ابھی کوئی کلاس نہیں',
+      'registerNoClassBody':
+          'اسکول ایڈمن نے ابھی آپ کو کسی کلاس میں شامل نہیں کیا۔ ان سے کہیں کہ ڈیش بورڈ پر (Classes → Edit) آپ کو کلاس کی استاد چنیں، پھر دوبارہ کوشش کریں دبائیں۔',
+      'registerLoadFailedTitle': 'کلاس نہیں کھل سکی',
+      'registerLoadFailedBody':
+          'انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔ اگر سرور سویا ہوا تھا تو دوسری کوشش میں عموماً کھل جاتی ہے۔',
+      'tryAgain': 'دوبارہ کوشش کریں',
       'emptyClassTitle': 'ابھی کوئی طالب علم نہیں',
       'emptyClassBody': 'جانچ شروع کرنے کے لیے کلاس کی فہرست شامل کریں۔',
       'privacyNote':
@@ -1212,6 +1230,12 @@ class AppStrings {
   String get removeStudent => text('removeStudent');
   String get removeClass => text('removeClass');
   String get remove => text('remove');
+  String get registerOpening => text('registerOpening');
+  String get registerNoClassTitle => text('registerNoClassTitle');
+  String get registerNoClassBody => text('registerNoClassBody');
+  String get registerLoadFailedTitle => text('registerLoadFailedTitle');
+  String get registerLoadFailedBody => text('registerLoadFailedBody');
+  String get tryAgain => text('tryAgain');
   String get emptyClassTitle => text('emptyClassTitle');
   String get emptyClassBody => text('emptyClassBody');
   String get privacyNote => text('privacyNote');

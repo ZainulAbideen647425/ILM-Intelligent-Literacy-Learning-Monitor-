@@ -50,6 +50,18 @@ sign-in screen's server settings.
    `DATABASE_URL` set to the Neon string, then add the school, staff and
    classes at `/school-setup/`.
 
+## Keep the server next to the database
+
+Every page and app request makes several database queries, and each one
+travels between Render and Neon. `render.yaml` puts the service in
+**Singapore**, the same place as the Neon database (AWS Asia Pacific,
+Singapore) and close to Pakistan. A service first created in another region
+(Oregon) is slow: Render cannot move a service, so delete `ilm-dashboard`
+(Render → ilm-dashboard → Settings → Delete Web Service) and press
+**Manual sync** on the blueprint. It is created again in Singapore; enter the
+same `DATABASE_URL` and `ILM_DEMO_PASSWORD`. Data is in Neon, so nothing is
+lost, and the address stays `https://ilm-dashboard.onrender.com`.
+
 ## Free plan limits (fine for the FYP demo, not for a real pilot)
 
 - The service sleeps after 15 minutes without visits; the next visit takes

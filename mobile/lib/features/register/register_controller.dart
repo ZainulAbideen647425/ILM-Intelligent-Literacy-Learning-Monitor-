@@ -138,6 +138,13 @@ class RegisterController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows the spinner again and reloads (after a failed load).
+  Future<void> retry() async {
+    _error = null;
+    notifyListeners();
+    await load();
+  }
+
   void setFilter(RegisterFilter value) {
     if (value == _filter) return;
     _filter = value;

@@ -365,3 +365,27 @@ def test_api15_seed_demo_creates_a_working_class():
     data = api_for(teacher).get("/api/v1/classes").json()
     assert data[0]["name"] == "Class 3-B"
     assert data[0]["children_count"] == 8
+
+
+def test_api_class_register_queries_do_not_grow_with_children(room, teacher, django_assert_max_num_queries):
+    """Each query is a round trip to the database server (far away on the
+    free hosting), so the register must not cost one query per child."""
+    for i in range(12):
+        child = Child.objects.create(
+            school_class=room, display_name=f"Child {i}", parent_consent=True, child_assent=True
+        )
+        session = ScreeningSession.objects.create(
+            child=child, uploaded_by=teacher, client_id=f"c{i}", started_at="2026-12-01T09:00:00Z"
+        )
+        if i % 2:
+            Result.objects.create(session=session, signal="watch", writing_level="some", reading_level="few")
+            session.status = ScreeningSession.Status.SCORED
+            session.save()
+    client = api_for(teacher)
+    with django_assert_max_num_queries(8):
+        response = client.get(f"/api/v1/classes/{room.public_id}")
+    children = response.json()["children"]
+    assert len(children) == 12
+    assert {c["signal"] for c in children} == {"watch", "not_yet"}
+    assert all(c["sessions_count"] == 1 for c in children)
+    assert sum(c["has_pending_session"] for c in children) == 6
