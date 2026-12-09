@@ -112,7 +112,7 @@ jobs:
       # Variables -> ILM_SERVER_URL.
       # Only release builds: a debug APK is about 90 MB, runs slowly (JIT)
       # and makes animations such as the splash stutter. Split per ABI so a
-      # phone downloads only its own code (~10 MB instead of ~26 MB).
+      # phone downloads only its own code (about 18 MB instead of the ~50 MB universal APK).
       # Signed with the debug key until the project has its own key.
       - run: >-
           flutter build apk --release --split-per-abi
