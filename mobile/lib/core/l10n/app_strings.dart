@@ -429,7 +429,8 @@ class AppStrings {
       'removeStudent': 'Remove student',
       'removeClass': 'Remove this class',
       'remove': 'Remove',
-      'registerOpening': 'Opening the class… The first sign-in of the day can take up to a minute.',
+      'registerOpening':
+          'Opening the class… The first sign-in of the day can take up to a minute.',
       'registerNoClassTitle': 'No class yet',
       'registerNoClassBody':
           'Your school admin has not added you to a class yet. Ask them to choose you as the teacher of your class on the dashboard (Classes → Edit), then tap Try again.',
@@ -838,7 +839,8 @@ class AppStrings {
       'removeStudent': 'طالب علم نکالیں',
       'removeClass': 'یہ کلاس ختم کریں',
       'remove': 'ہٹائیں',
-      'registerOpening': 'کلاس کھل رہی ہے… دن کی پہلی سائن اِن میں ایک منٹ تک لگ سکتا ہے۔',
+      'registerOpening':
+          'کلاس کھل رہی ہے… دن کی پہلی سائن اِن میں ایک منٹ تک لگ سکتا ہے۔',
       'registerNoClassTitle': 'ابھی کوئی کلاس نہیں',
       'registerNoClassBody':
           'اسکول ایڈمن نے ابھی آپ کو کسی کلاس میں شامل نہیں کیا۔ ان سے کہیں کہ ڈیش بورڈ پر (Classes → Edit) آپ کو کلاس کی استاد چنیں، پھر دوبارہ کوشش کریں دبائیں۔',

@@ -177,7 +177,8 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     if (!session.connected) return;
     await session.roster.load();
     final classes = session.roster.classes;
-    if (classes.isNotEmpty && session.roster.classById(session.classId) == null) {
+    if (classes.isNotEmpty &&
+        session.roster.classById(session.classId) == null) {
       session.selectClass(classes.first.id);
     }
   }
