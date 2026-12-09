@@ -55,6 +55,9 @@ class FakeServer {
 
   /// A new teacher the admin has not given a class yet.
   bool noClasses = false;
+
+  /// A sleeping free server answers its first request late.
+  Duration loginDelay = Duration.zero;
   final uploads = <http.Request>[];
   final children = <Map<String, Object?>>[
     {
@@ -81,6 +84,7 @@ class FakeServer {
       headers: {'content-type': 'application/json; charset=utf-8'},
     );
     if (path == 'auth/login') {
+      if (loginDelay > Duration.zero) await Future<void>.delayed(loginDelay);
       final body = jsonDecode(request.body) as Map;
       return body['password'] == 'classroom1'
           ? json({'token': 'tok123', 'name': 'Saima Rehman', 'role': 'teacher'})
@@ -396,6 +400,37 @@ void main() {
       expect(find.byKey(const Key('register-load-problem')), findsNothing);
       expect(session.classId, 'cls_a');
       expect(find.text('Noor Fatima'), findsOneWidget);
+      session.dispose();
+    },
+  );
+
+  testWidgets(
+    'SYNC-11 a sleeping server: sign-in waits and says it is waking up',
+    (tester) async {
+      final server = FakeServer()..loginDelay = const Duration(seconds: 45);
+      final session = sessionFor(server);
+      await session.setServer('192.168.1.5:8000');
+      await tester.pumpWidget(IlmApp(session: session));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('go-log-in')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('email-field')),
+        'saima@school.pk',
+      );
+      await tester.enterText(
+        find.byKey(const Key('password-field')),
+        'classroom1',
+      );
+      await tester.ensureVisible(find.byKey(const Key('sign-in-button')));
+      await tester.tap(find.byKey(const Key('sign-in-button')));
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.byKey(const Key('server-waking')), findsOneWidget);
+      // Longer than the normal 20 s limit, still signs in.
+      await tester.pump(const Duration(seconds: 41));
+      await tester.pumpAndSettle();
+      expect(session.connected, isTrue);
+      expect(find.byKey(const Key('server-waking')), findsNothing);
       session.dispose();
     },
   );

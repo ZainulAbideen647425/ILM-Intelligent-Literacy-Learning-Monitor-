@@ -184,7 +184,9 @@ class AppStrings {
       'serverProblem':
           'The school server had a problem. Try again in a minute.',
       'serverOffline':
-          'Can\'t reach the school server. Check the Wi-Fi and the address.',
+          'Can\'t reach the school server. Check the internet and try again.',
+      'serverWaking':
+          'Waking up the school server… The first sign-in of the day can take up to a minute.',
       'serverBadAddress':
           'Enter an address like 192.168.1.5:8000, or one starting with https://',
       'serverNotSet': 'No school server (demo)',
@@ -601,7 +603,9 @@ class AppStrings {
       'serverWrongLogin': 'ای میل یا پاس ورڈ درست نہیں۔',
       'serverProblem': 'اسکول سرور میں مسئلہ ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔',
       'serverOffline':
-          'اسکول سرور تک رسائی نہیں ہو رہی۔ وائی فائی اور پتا چیک کریں۔',
+          'اسکول سرور تک رسائی نہیں ہو رہی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
+      'serverWaking':
+          'اسکول سرور جاگ رہا ہے… دن کی پہلی سائن اِن میں ایک منٹ تک لگ سکتا ہے۔',
       'serverBadAddress':
           '192.168.1.5:8000 جیسا پتا لکھیں، یا https:// سے شروع ہونے والا۔',
       'serverNotSet': 'اسکول سرور نہیں (ڈیمو)',
@@ -1008,6 +1012,7 @@ class AppStrings {
   String get serverWrongLogin => text('serverWrongLogin');
   String get serverProblem => text('serverProblem');
   String get serverOffline => text('serverOffline');
+  String get serverWaking => text('serverWaking');
   String get serverBadAddress => text('serverBadAddress');
   String get serverNotSet => text('serverNotSet');
   String serverConnectedTo(String url) =>

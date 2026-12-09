@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
@@ -22,6 +24,10 @@ class _SignInScreenState extends State<SignInScreen> {
   final _password = TextEditingController();
   String? _errorKey;
   bool _busy = false;
+
+  /// Sign-in is taking a while: the free server is probably waking up.
+  bool _slow = false;
+  Timer? _slowTimer;
 
   /// Last teacher on this phone, for "Welcome back, Saima!".
   TeacherProfile? _remembered;
@@ -69,6 +75,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
+    _slowTimer?.cancel();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -79,10 +86,15 @@ class _SignInScreenState extends State<SignInScreen> {
       _busy = true;
       _errorKey = null;
     });
+    _slowTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _slow = true);
+    });
     final error = await SessionScope.read(
       context,
     ).signIn(_email.text, _password.text);
+    _slowTimer?.cancel();
     if (!mounted) return;
+    setState(() => _slow = false);
     if (error == null) {
       closeAuthScreens(context);
       return;
@@ -261,6 +273,27 @@ class _SignInScreenState extends State<SignInScreen> {
                   shadow: IlmColors.lavenderDeep,
                   onPressed: _busy ? null : _submit,
                 ),
+                if (_busy && _slow)
+                  Padding(
+                    key: const Key('server-waking'),
+                    padding: const EdgeInsets.only(top: IlmSpace.md),
+                    child: Row(
+                      children: [
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        ),
+                        const SizedBox(width: IlmSpace.md),
+                        Expanded(
+                          child: Text(
+                            s.serverWaking,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: IlmSpace.sm),
                 Text(
                   s.loginFromAdmin,
