@@ -48,11 +48,18 @@ def current_school(request) -> services.School:
 
 def _base_context(request, active: str) -> dict:
     staff = admin_staff(request)
+    name = (staff.display_name if staff else "") or request.user.get_full_name() or request.user.get_username()
+    name = name.split("@")[0]
+    initials = "".join(part[0] for part in name.replace(".", " ").split()[:2]).upper() or "?"
     return {
         "school": current_school(request),
         "active": active,
         "sample_data": staff is None,
         "can_manage": staff is not None,
+        "me_name": name,
+        "me_first": name.split()[0] if name.split() else name,
+        "me_initials": initials,
+        "me_role": "School admin" if staff else "Administrator",
     }
 
 
@@ -63,6 +70,7 @@ def overview(request):
     school = ctx["school"]
     ctx.update(
         follow_up=school.count("follow_up"),
+        watch=school.count("watch"),
         screened=school.screened,
         total=school.total,
         getting_help=school.getting_help,

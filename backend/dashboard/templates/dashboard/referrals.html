@@ -2,10 +2,14 @@
 {% block title %}Referrals{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1 class="page-title">Referrals</h1>
+  <div>
+    <h1 class="page-title">Referrals</h1>
+    <p class="page-sub">Children on the referral list and what happens next.</p>
+  </div>
   <a class="button button--primary" href="{% url 'dashboard:referral_pdf' %}">Referral list (PDF)</a>
 </div>
 <div class="card">
+  <div class="table-wrap">
   <table class="table">
     <caption>Children on the referral list, longest waiting first</caption>
     <thead>
@@ -14,7 +18,7 @@
     <tbody>
       {% for row in rows %}
       <tr data-testid="referral-{{ row.child.id }}">
-        <th scope="row">{{ row.child.name }}</th>
+        <th scope="row"><span class="cell-person"><span class="avatar avatar--rose" aria-hidden="true">{{ row.child.name|slice:":1" }}</span>{{ row.child.name }}</span></th>
         <td>{{ row.class.name }}</td>
         <td>{{ row.age }}</td>
         <td>
@@ -39,5 +43,6 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </div>
 {% endblock %}

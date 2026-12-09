@@ -2,10 +2,14 @@
 {% block title %}Classes{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1 class="page-title">Classes</h1>
+  <div>
+    <h1 class="page-title">Classes</h1>
+    <p class="page-sub">Screening progress in each class.</p>
+  </div>
   {% if can_manage %}<a class="button button--primary" href="{% url 'dashboard:class_add' %}">Add a class</a>{% endif %}
 </div>
 <div class="card">
+  <div class="table-wrap">
   <table class="table">
     <caption>Screening progress by class</caption>
     <thead>
@@ -34,5 +38,6 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </div>
 {% endblock %}
