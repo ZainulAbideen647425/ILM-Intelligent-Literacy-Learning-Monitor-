@@ -369,15 +369,19 @@ class ServerRoster extends Roster {
   Future<void> load() async {
     try {
       final list = (await api.get('classes'))! as List<Object?>;
+      // All classes at once: each request is a trip to a far-away server.
+      final details = await Future.wait([
+        for (final summary in list.cast<Map<String, Object?>>())
+          api
+              .get('classes/${summary['id']! as String}')
+              .then((json) => (json! as Map).cast<String, Object?>()),
+      ]);
       final classes = <RosterClass>[];
-      for (final summary in list.cast<Map<String, Object?>>()) {
-        final id = summary['id']! as String;
-        final detail = ((await api.get('classes/$id'))! as Map)
-            .cast<String, Object?>();
+      for (final detail in details) {
         classes.add(_fromServer(detail));
         // The register opens from this copy when there is no Wi-Fi.
         await _store.write(
-          ApiScreeningRepository.cacheKey(id),
+          ApiScreeningRepository.cacheKey(detail['id']! as String),
           jsonEncode(detail),
         );
       }

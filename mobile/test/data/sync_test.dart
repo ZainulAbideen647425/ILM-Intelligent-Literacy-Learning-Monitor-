@@ -2,8 +2,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ilm_mobile/app.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ilm_mobile/core/models/session_capture.dart';
 import 'package:ilm_mobile/core/models/teacher_checklist.dart';
 import 'package:ilm_mobile/core/security/pin_service.dart';
@@ -50,6 +52,9 @@ class FakeServer {
 
   int sessionStatus;
   bool down = false;
+
+  /// A new teacher the admin has not given a class yet.
+  bool noClasses = false;
   final uploads = <http.Request>[];
   final children = <Map<String, Object?>>[
     {
@@ -85,6 +90,7 @@ class FakeServer {
       return json({'detail': 'Not signed in'}, 401);
     }
     if (path == 'classes') {
+      if (noClasses) return json(<Object>[]);
       return json([
         {'id': 'cls_a', 'name': 'Class 2-A', 'grade': 2, 'children_count': 1},
       ]);
@@ -367,4 +373,30 @@ void main() {
     ]);
     session.dispose();
   });
+
+  testWidgets(
+    'SYNC-10 a new teacher without a class sees why, and Try again opens it',
+    (tester) async {
+      final server = FakeServer()..noClasses = true;
+      final session = sessionFor(server);
+      await session.setServer('192.168.1.5:8000');
+      await session.signIn('saima@school.pk', 'classroom1');
+      await session.createPin('1234');
+      await tester.pumpWidget(IlmApp(session: session));
+      await tester.pumpAndSettle();
+
+      // No endless spinner: the teacher is told what to ask the admin.
+      expect(find.byKey(const Key('register-load-problem')), findsOneWidget);
+      expect(find.text('No class yet'), findsOneWidget);
+
+      // The admin assigns the class on the dashboard; Try again opens it.
+      server.noClasses = false;
+      await tester.tap(find.byKey(const Key('register-retry')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('register-load-problem')), findsNothing);
+      expect(session.classId, 'cls_a');
+      expect(find.text('Noor Fatima'), findsOneWidget);
+      session.dispose();
+    },
+  );
 }

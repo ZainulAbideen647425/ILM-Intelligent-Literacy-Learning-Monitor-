@@ -4,6 +4,7 @@ import json
 
 from django.contrib.auth import authenticate
 from django.db import IntegrityError, transaction
+from django.db.models import Prefetch, prefetch_related_objects
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -25,6 +26,7 @@ from .serializers import (
     ReferralSerializer,
     ResultSerializer,
     SessionUploadSerializer,
+    with_sessions,
 )
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
@@ -101,6 +103,7 @@ class ClassDetailView(APIView):
 
     def get(self, request, class_id):
         school_class = class_for(staff_of(request), class_id)
+        prefetch_related_objects([school_class], Prefetch("children", queryset=with_sessions(Child.objects.all())))
         return Response(ClassRoomSerializer(school_class).data)
 
     def patch(self, request, class_id):

@@ -4,6 +4,10 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [1.0.0-ui] — 2-week frontend sprint (unreleased, pending supervisor sign-off)
 
+### Fixed
+- **New teacher stuck on loading:** a teacher with no class (or no connection) saw an endless spinner. The register now says what is wrong ("No class yet: ask your school admin…" or "Could not open the class"), with Try again (fetches the classes again, so a just-assigned class opens) and Sign out. The spinner explains that the first sign-in of the day can take a minute.
+- **Slow app and dashboard:** the class register API made one database query per child (29 for 8 children); now 6 whatever the class size. The app loads all classes at once. Database connections are health-checked (Neon closes idle ones). `render.yaml` puts the service in Singapore, next to the Neon database.
+
 ### Added
 - **Built-in school server:** the APK carries the server address (`ILM_SERVER_URL` at build time, default the Render service), so teachers just sign in. Server settings can still point a phone elsewhere or to practice mode.
 - **Record voices (Urdu TTS fix):** Tools → Record voices lists every word the phone says to children (dictation, sound games, repeat after me; Urdu and English). A teacher who speaks clearly records each one once; sessions then play that recording instead of the phone's text-to-speech (order: phone recording → shipped clip → TTS).

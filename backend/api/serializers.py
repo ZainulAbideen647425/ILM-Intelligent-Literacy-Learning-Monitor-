@@ -2,6 +2,7 @@
 
 import re
 
+from django.db.models import Prefetch
 from rest_framework import serializers
 
 from .models import Child, Level, Referral, Result, SchoolClass, ScreeningSession, Signal
@@ -24,6 +25,22 @@ MAX_WRITING = 6
 MAX_READINGS = 31
 MAX_STROKES = 60
 MAX_POINTS = 4000
+
+
+def with_sessions(children):
+    """Children with their sessions and results loaded in two queries, so a
+    class register costs a handful of queries whatever its size (each query
+    is a round trip to the database server)."""
+    return children.prefetch_related(
+        Prefetch(
+            "sessions",
+            queryset=ScreeningSession.objects.select_related("result").defer("writing", "features"),
+        )
+    )
+
+
+def _prefetched_sessions(child: Child):
+    return getattr(child, "_prefetched_objects_cache", {}).get("sessions")
 
 
 def latest_result(child: Child) -> Result | None:
@@ -56,15 +73,29 @@ class ChildSerializer(serializers.ModelSerializer):
             "consent_record",
         ]
 
+    # With `with_sessions` prefetched (class register), these use no queries;
+    # otherwise one query each, as before.
+
     def get_signal(self, child: Child) -> str:
-        result = latest_result(child)
+        sessions = _prefetched_sessions(child)
+        if sessions is None:
+            result = latest_result(child)
+        else:
+            scored = [s for s in sessions if hasattr(s, "result")]
+            result = max(scored, key=lambda s: s.started_at).result if scored else None
         return result.signal if result else Signal.NOT_YET
 
     def get_has_pending_session(self, child: Child) -> bool:
-        return child.sessions.filter(status=ScreeningSession.Status.RECEIVED).exists()
+        sessions = _prefetched_sessions(child)
+        if sessions is None:
+            return child.sessions.filter(status=ScreeningSession.Status.RECEIVED).exists()
+        return any(s.status == ScreeningSession.Status.RECEIVED for s in sessions)
 
     def get_sessions_count(self, child: Child) -> int:
-        return child.sessions.exclude(status=ScreeningSession.Status.REJECTED).count()
+        sessions = _prefetched_sessions(child)
+        if sessions is None:
+            return child.sessions.exclude(status=ScreeningSession.Status.REJECTED).count()
+        return sum(s.status != ScreeningSession.Status.REJECTED for s in sessions)
 
     def validate_display_name(self, value: str) -> str:
         value = " ".join(value.split())
