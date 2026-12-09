@@ -24,20 +24,44 @@ class ApiException implements Exception {
 /// The school server address and this phone's sign-in token, kept in the
 /// same encrypted store as the PIN.
 class ServerSettings {
-  ServerSettings(this._store);
+  ServerSettings(this._store, {String? builtIn})
+    : builtIn = builtIn ?? (_buildUrl.isEmpty ? null : _buildUrl);
 
   final PinStore _store;
   static const _urlKey = 'ilm_server_url';
   static const _tokenKey = 'ilm_api_token';
   static const _emailKey = 'ilm_api_email';
 
-  Future<String?> url() => _store.read(_urlKey);
+  /// School server baked into the APK at build time
+  /// (`flutter build apk --dart-define=ILM_SERVER_URL=https://...`), so
+  /// teachers only sign in and never type an address. Empty in tests and
+  /// local builds: the app starts offline as before.
+  static const _buildUrl = String.fromEnvironment('ILM_SERVER_URL');
+
+  /// The built-in server, or null.
+  final String? builtIn;
+
+  /// Stored value meaning "the teacher chose to work without a server",
+  /// so clearing the address does not fall back to [builtIn].
+  static const _offline = 'offline';
+
+  /// The server to use: the one set on this phone, else the built-in one.
+  Future<String?> url() async {
+    final saved = await _store.read(_urlKey);
+    if (saved == _offline) return null;
+    return saved ?? builtIn;
+  }
+
   Future<String?> token() => _store.read(_tokenKey);
   Future<String?> tokenEmail() => _store.read(_emailKey);
 
   Future<void> setUrl(String? url) async {
     if (url == null) {
-      await _store.delete(_urlKey);
+      if (builtIn == null) {
+        await _store.delete(_urlKey);
+      } else {
+        await _store.write(_urlKey, _offline);
+      }
       await forgetToken();
     } else {
       await _store.write(_urlKey, url);
