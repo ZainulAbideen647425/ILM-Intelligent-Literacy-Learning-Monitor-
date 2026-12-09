@@ -408,6 +408,9 @@ void main() {
   testWidgets(
     'SYNC-11 a sleeping server: sign-in waits and says it is waking up',
     (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
       final server = FakeServer()..loginDelay = const Duration(seconds: 45);
       final session = sessionFor(server);
       await session.setServer('192.168.1.5:8000');
@@ -424,6 +427,7 @@ void main() {
         'classroom1',
       );
       await tester.ensureVisible(find.byKey(const Key('sign-in-button')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sign-in-button')));
       await tester.pump(const Duration(seconds: 5));
       expect(find.byKey(const Key('server-waking')), findsOneWidget);
