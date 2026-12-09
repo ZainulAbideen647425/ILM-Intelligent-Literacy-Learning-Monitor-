@@ -466,26 +466,32 @@ void main() {
       session.dispose();
     }
 
-    test('REMEMBER-01 next start opens at the PIN, signed in, offline too', () async {
-      await firstSignIn();
-      server.down = true; // no internet at the next start
-      final session = phone();
-      await session.restore();
-      expect(session.stage, SessionStage.locked);
-      expect(session.teacher!.email, 'saima@school.pk');
-      expect(session.connected, isTrue);
-      expect(session.classId, 'cls_a');
-      expect(session.roster.classes.single.name, 'Class 2-A');
-      session.dispose();
-    });
+    test(
+      'REMEMBER-01 next start opens at the PIN, signed in, offline too',
+      () async {
+        await firstSignIn();
+        server.down = true; // no internet at the next start
+        final session = phone();
+        await session.restore();
+        expect(session.stage, SessionStage.locked);
+        expect(session.teacher!.email, 'saima@school.pk');
+        expect(session.connected, isTrue);
+        expect(session.classId, 'cls_a');
+        expect(session.roster.classes.single.name, 'Class 2-A');
+        session.dispose();
+      },
+    );
 
-    test('REMEMBER-02 unticked: next start asks for email and password', () async {
-      await firstSignIn(remember: false);
-      final session = phone();
-      await session.restore();
-      expect(session.stage, SessionStage.signedOut);
-      session.dispose();
-    });
+    test(
+      'REMEMBER-02 unticked: next start asks for email and password',
+      () async {
+        await firstSignIn(remember: false);
+        final session = phone();
+        await session.restore();
+        expect(session.stage, SessionStage.signedOut);
+        session.dispose();
+      },
+    );
 
     test('REMEMBER-03 signing out forgets the phone', () async {
       await firstSignIn();
