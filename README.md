@@ -172,7 +172,7 @@ flutter test          # 115 tests
 flutter run           # on an Android phone/emulator (Android 6.0+)
 ```
 
-Demo sign-in: any school email (e.g. `teacher@school.pk`) and a password of 8+ characters (e.g. `classroom1`), then create a 4-digit PIN. A ready-made **debug APK** is attached to every CI run (Actions → latest run → `ilm-debug-apk`).
+Demo sign-in: any school email (e.g. `teacher@school.pk`) and a password of 8+ characters (e.g. `classroom1`), then create a 4-digit PIN. A ready-made **release APK** is attached to every CI run (Actions → latest run → `ilm-apk`, about 18 MB; `ilm-apk-old-phones` for 32-bit phones). Accounts come from the school admin (dashboard → Teachers); there is no sign-up in the app.
 
 ### Web dashboard (school administrator)
 

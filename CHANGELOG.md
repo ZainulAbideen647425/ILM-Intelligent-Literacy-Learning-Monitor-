@@ -5,6 +5,9 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 ## [1.0.0-ui] — 2-week frontend sprint (unreleased, pending supervisor sign-off)
 
 ### Fixed
+- **Sign-up removed from the app:** accounts come from the school admin (dashboard → Teachers). The welcome and log-in screens show only Log in, with "Your school admin gives you your email and password."
+- **Splash:** in dark mode, Android 12+ showed its own dark launch screen with the icon (the night launch theme overrode the cream one), then a black window. The dark-mode override is gone and Android 12+'s launch screen is plain cream, flowing into the Jugnu splash.
+- **APK size:** CI now builds only release APKs, split per phone type and obfuscated: `ilm-apk` (64-bit phones, about 18 MB) and `ilm-apk-old-phones` (32-bit). The 90 MB debug APK, which was also slow, is no longer built.
 - **New teacher stuck on loading:** a teacher with no class (or no connection) saw an endless spinner. The register now says what is wrong ("No class yet: ask your school admin…" or "Could not open the class"), with Try again (fetches the classes again, so a just-assigned class opens) and Sign out. The spinner explains that the first sign-in of the day can take a minute.
 - **Slow app and dashboard:** the class register API made one database query per child (29 for 8 children); now 6 whatever the class size. The app loads all classes at once. Database connections are health-checked (Neon closes idle ones). `render.yaml` puts the service in Singapore, next to the Neon database.
 

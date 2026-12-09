@@ -126,6 +126,7 @@ class AppStrings {
       'authWelcomeBody': "Hi, I'm Jugnu. Welcome to ILM.",
       'signUp': 'Sign up',
       'logIn': 'Log in',
+      'loginFromAdmin': 'Your school admin gives you your email and password.',
       'welcomeBack': 'Welcome back!',
       'welcomeBackBody': 'Jugnu kept your classes safe.',
       'forgotPassword': 'Forgot password?',
@@ -542,6 +543,7 @@ class AppStrings {
       'authWelcomeBody': 'میں جگنو ہوں۔ علم میں خوش آمدید!',
       'signUp': 'سائن اپ',
       'logIn': 'لاگ ان',
+      'loginFromAdmin': 'ای میل اور پاس ورڈ آپ کو اسکول ایڈمن دیں گے۔',
       'welcomeBack': 'دوبارہ خوش آمدید!',
       'welcomeBackBody': 'جگنو نے آپ کی کلاسیں محفوظ رکھیں۔',
       'forgotPassword': 'پاس ورڈ بھول گئے؟',
@@ -958,6 +960,7 @@ class AppStrings {
   String get authWelcomeBody => text('authWelcomeBody');
   String get signUp => text('signUp');
   String get logIn => text('logIn');
+  String get loginFromAdmin => text('loginFromAdmin');
   String get welcomeBack => text('welcomeBack');
   String get welcomeBackBody => text('welcomeBackBody');
   String get forgotPassword => text('forgotPassword');

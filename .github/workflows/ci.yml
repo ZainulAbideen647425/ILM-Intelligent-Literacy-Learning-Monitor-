@@ -110,20 +110,27 @@ jobs:
       # The school server is built into the APK, so teachers only sign in.
       # Change it in GitHub: Settings -> Secrets and variables -> Actions ->
       # Variables -> ILM_SERVER_URL.
-      - run: flutter build apk --debug --dart-define=ILM_SERVER_URL=${{ vars.ILM_SERVER_URL || 'https://ilm-dashboard.onrender.com' }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ilm-debug-apk
-          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 14
-      # Release build: much smoother animations (AOT) and a smaller file.
+      # Only release builds: a debug APK is about 90 MB, runs slowly (JIT)
+      # and makes animations such as the splash stutter. Split per ABI so a
+      # phone downloads only its own code (about 18 MB instead of the ~50 MB universal APK).
       # Signed with the debug key until the project has its own key.
-      - run: flutter build apk --release --dart-define=ILM_SERVER_URL=${{ vars.ILM_SERVER_URL || 'https://ilm-dashboard.onrender.com' }}
+      - run: >-
+          flutter build apk --release --split-per-abi
+          --obfuscate --split-debug-info=build/symbols
+          --dart-define=ILM_SERVER_URL=${{ vars.ILM_SERVER_URL || 'https://ilm-dashboard.onrender.com' }}
+      - run: ls -lh build/app/outputs/flutter-apk/
+      # Almost every Android phone from 2017 on (64-bit): install this one.
       - uses: actions/upload-artifact@v4
         with:
-          name: ilm-release-apk
-          path: mobile/build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 14
+          name: ilm-apk
+          path: mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          retention-days: 30
+      # Older 32-bit phones only, if ilm-apk will not install.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ilm-apk-old-phones
+          path: mobile/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          retention-days: 30
 
   web:
     name: Web dashboard · lint, test, E2E + axe

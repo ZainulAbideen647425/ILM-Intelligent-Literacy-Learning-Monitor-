@@ -102,46 +102,6 @@ class AuthBackButton extends StatelessWidget {
   }
 }
 
-/// "New here? Sign up" style line with a tappable link.
-class AuthSwitchLine extends StatelessWidget {
-  const AuthSwitchLine({
-    super.key,
-    required this.prompt,
-    required this.action,
-    required this.onPressed,
-  });
-
-  final String prompt;
-  final String action;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium!;
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(prompt, style: style),
-        TextButton(
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            foregroundColor: IlmColors.aubergine,
-            minimumSize: const Size(48, 48),
-          ),
-          child: Text(
-            action,
-            style: style.copyWith(
-              fontWeight: FontWeight.w700,
-              decoration: TextDecoration.underline,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// After a successful sign-in or sign-up the session moves on (PIN set-up);
 /// drop the pushed auth screens so the app root shows it.
 void closeAuthScreens(BuildContext context) =>
