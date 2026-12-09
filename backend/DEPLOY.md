@@ -2,8 +2,13 @@
 
 The school dashboard and the app's API are one Django service (`backend/`),
 so they are deployed together. The Flutter app is not deployed: it is
-installed on phones as an APK and connects to this server
-(Sign in → server settings → `https://<your-service>.onrender.com`).
+installed on phones as an APK. The server address is built into the APK
+(`--dart-define=ILM_SERVER_URL=...`, set in `.github/workflows/ci.yml`,
+default `https://ilm-dashboard.onrender.com`), so teachers only sign in.
+If the service URL changes, set the GitHub Actions variable
+`ILM_SERVER_URL` (Settings → Secrets and variables → Actions → Variables)
+and rebuild. A phone can still use another server, or none, from the
+sign-in screen's server settings.
 
 ## Why Render (and not Vercel, Netlify or InfinityFree)
 

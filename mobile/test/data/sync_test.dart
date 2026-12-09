@@ -133,6 +133,24 @@ AppSession sessionFor(FakeServer server, {InMemoryPinStore? secure}) =>
     );
 
 void main() {
+  test(
+    'SYNC-00 built-in school server: used until the teacher changes it',
+    () async {
+      final settings = ServerSettings(
+        InMemoryPinStore(),
+        builtIn: 'https://ilm-dashboard.onrender.com',
+      );
+      expect(await settings.url(), 'https://ilm-dashboard.onrender.com');
+      await settings.setUrl('http://192.168.1.5:8000');
+      expect(await settings.url(), 'http://192.168.1.5:8000');
+      // Clearing means "no server" (practice mode), not the built-in one.
+      await settings.setUrl(null);
+      expect(await settings.url(), isNull);
+      // Tests and local builds have no built-in server.
+      expect(await ServerSettings(InMemoryPinStore()).url(), isNull);
+    },
+  );
+
   test('SYNC-01 server addresses: LAN http, internet https only', () {
     expect(
       ServerSettings.normalise('192.168.1.5:8000'),

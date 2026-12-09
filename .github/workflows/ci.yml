@@ -107,7 +107,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --debug
+      # The school server is built into the APK, so teachers only sign in.
+      # Change it in GitHub: Settings -> Secrets and variables -> Actions ->
+      # Variables -> ILM_SERVER_URL.
+      - run: flutter build apk --debug --dart-define=ILM_SERVER_URL=${{ vars.ILM_SERVER_URL || 'https://ilm-dashboard.onrender.com' }}
       - uses: actions/upload-artifact@v4
         with:
           name: ilm-debug-apk
@@ -115,7 +118,7 @@ jobs:
           retention-days: 14
       # Release build: much smoother animations (AOT) and a smaller file.
       # Signed with the debug key until the project has its own key.
-      - run: flutter build apk --release
+      - run: flutter build apk --release --dart-define=ILM_SERVER_URL=${{ vars.ILM_SERVER_URL || 'https://ilm-dashboard.onrender.com' }}
       - uses: actions/upload-artifact@v4
         with:
           name: ilm-release-apk
