@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'core/l10n/app_strings.dart';
 import 'core/security/pin_service.dart';
 import 'core/session/app_session.dart';
+import 'core/theme/tokens.g.dart';
 import 'core/parents/parent_notice.dart';
 import 'core/session/teacher_profile.dart';
 import 'core/theme/app_theme.dart';
@@ -66,6 +67,8 @@ class _IlmAppState extends State<IlmApp> {
     // at start.
     if (!_session.roster.isLoaded) _session.roster.load();
     _session.store.load();
+    // "Remember me": open at the PIN screen for the last teacher.
+    _session.restore();
   }
 
   @override
@@ -112,6 +115,13 @@ class _Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = SessionScope.of(context);
+    if (session.restoring) {
+      return const Scaffold(
+        key: Key('restoring'),
+        backgroundColor: IlmColors.cream,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     return switch (session.stage) {
       SessionStage.signedOut => AuthWelcomeScreen(
         onToggleLanguage: onToggleLanguage,

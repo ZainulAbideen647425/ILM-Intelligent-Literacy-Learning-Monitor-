@@ -126,6 +126,8 @@ class AppStrings {
       'authWelcomeBody': "Hi, I'm Jugnu. Welcome to ILM.",
       'signUp': 'Sign up',
       'logIn': 'Log in',
+      'rememberMe': 'Remember me on this phone (next time, only your PIN)',
+      'notYouSignOut': 'Not {name}? Sign out',
       'loginFromAdmin': 'Your school admin gives you your email and password.',
       'welcomeBack': 'Welcome back!',
       'welcomeBackBody': 'Jugnu kept your classes safe.',
@@ -545,6 +547,8 @@ class AppStrings {
       'authWelcomeBody': 'میں جگنو ہوں۔ علم میں خوش آمدید!',
       'signUp': 'سائن اپ',
       'logIn': 'لاگ ان',
+      'rememberMe': 'اس فون پر یاد رکھیں (اگلی بار صرف پن)',
+      'notYouSignOut': '{name} نہیں؟ سائن آؤٹ کریں',
       'loginFromAdmin': 'ای میل اور پاس ورڈ آپ کو اسکول ایڈمن دیں گے۔',
       'welcomeBack': 'دوبارہ خوش آمدید!',
       'welcomeBackBody': 'جگنو نے آپ کی کلاسیں محفوظ رکھیں۔',
@@ -964,6 +968,8 @@ class AppStrings {
   String get authWelcomeBody => text('authWelcomeBody');
   String get signUp => text('signUp');
   String get logIn => text('logIn');
+  String get rememberMe => text('rememberMe');
+  String notYouSignOut(String name) => text('notYouSignOut', {'name': name});
   String get loginFromAdmin => text('loginFromAdmin');
   String get welcomeBack => text('welcomeBack');
   String get welcomeBackBody => text('welcomeBackBody');
