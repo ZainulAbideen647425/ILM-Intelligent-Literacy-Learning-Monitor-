@@ -1,4 +1,7 @@
-# Render Blueprint: Django API + school dashboard + PostgreSQL.
+# Render Blueprint: Django API + school dashboard.
+# Database: free PostgreSQL on Neon (neon.tech); paste its connection
+# string as DATABASE_URL when Render asks. (Render allows one free database
+# per account, and it expires after 30 days.)
 # Render dashboard -> New -> Blueprint -> pick this repository.
 # See backend/DEPLOY.md for the free-plan limits and the steps.
 services:
@@ -19,17 +22,12 @@ services:
         generateValue: true
       - key: ILM_COMPRESS_STATIC
         value: "1"
+      # Neon connection string (Neon project -> Connect). Contains the
+      # database password: paste it in Render only.
       - key: DATABASE_URL
-        fromDatabase:
-          name: ilm-db
-          property: connectionString
+        sync: false
       # Set in the Render dashboard to create the demo school with
       # made-up scored screenings; leave empty for a real school.
       - key: ILM_DEMO_PASSWORD
         sync: false
 
-databases:
-  - name: ilm-db
-    plan: free
-    databaseName: ilm
-    user: ilm
