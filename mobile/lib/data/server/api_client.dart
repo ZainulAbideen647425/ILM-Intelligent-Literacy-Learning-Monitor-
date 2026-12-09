@@ -119,6 +119,14 @@ class ApiClient {
   final http.Client _http;
   static const timeout = Duration(seconds: 20);
 
+  /// The free school server sleeps when nobody uses it and takes up to about
+  /// a minute to wake. Sign-in waits this long, so the first sign-in of the
+  /// day works instead of saying the server cannot be reached.
+  static const wakeTimeout = Duration(seconds: 90);
+
+  /// Uploads carry several recordings over school or mobile internet.
+  static const uploadTimeout = Duration(seconds: 120);
+
   Uri _uri(String path) => Uri.parse('$baseUrl/api/v1/$path');
 
   Map<String, String> get _headers => {
@@ -129,12 +137,13 @@ class ApiClient {
   Future<Object?> get(String path) =>
       _send(() => _http.get(_uri(path), headers: _headers));
 
-  Future<Object?> post(String path, [Object? body]) => _send(
+  Future<Object?> post(String path, [Object? body, Duration? wait]) => _send(
     () => _http.post(
       _uri(path),
       headers: {..._headers, 'Content-Type': 'application/json'},
       body: jsonEncode(body ?? const {}),
     ),
+    wait,
   );
 
   Future<Object?> patch(String path, Object body) => _send(
@@ -161,15 +170,18 @@ class ApiClient {
       request.files.add(await http.MultipartFile.fromPath(name, file));
     }
     return http.Response.fromStream(await _http.send(request));
-  });
+  }, uploadTimeout);
 
   /// The status of the last response (for 200 vs 202 vs 204).
   int? lastStatus;
 
-  Future<Object?> _send(Future<http.Response> Function() call) async {
+  Future<Object?> _send(
+    Future<http.Response> Function() call, [
+    Duration? wait,
+  ]) async {
     final http.Response response;
     try {
-      response = await call().timeout(timeout);
+      response = await call().timeout(wait ?? timeout);
     } on TimeoutException {
       throw const ApiException(null, 'timeout');
     } on SocketException catch (e) {
