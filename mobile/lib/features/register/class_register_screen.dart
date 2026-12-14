@@ -333,7 +333,11 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
             bottom: false,
             child: Column(
               children: [
-                _Header(room: room, withMenu: true, newTour: _tourSeen == false),
+                _Header(
+                  room: room,
+                  withMenu: true,
+                  newTour: _tourSeen == false,
+                ),
                 Expanded(child: body),
               ],
             ),

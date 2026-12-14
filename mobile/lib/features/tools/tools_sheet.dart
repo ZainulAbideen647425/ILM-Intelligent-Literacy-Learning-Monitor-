@@ -93,11 +93,7 @@ Future<void> showToolsSheet(
   RegisterController controller, {
   VoidCallback? onTour,
 }) {
-  final tools = toolEntries(
-    AppStrings.of(context),
-    controller,
-    onTour: onTour,
-  );
+  final tools = toolEntries(AppStrings.of(context), controller, onTour: onTour);
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: IlmColors.cream,

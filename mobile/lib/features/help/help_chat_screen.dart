@@ -61,9 +61,7 @@ Future<void> showHelpPopup(BuildContext context) {
       borderRadius: BorderRadius.vertical(top: Radius.circular(IlmRadius.lg)),
     ),
     builder: (sheet) => Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(sheet).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
       child: SizedBox(
         key: const Key('help-popup'),
         height: MediaQuery.sizeOf(sheet).height * 0.85,

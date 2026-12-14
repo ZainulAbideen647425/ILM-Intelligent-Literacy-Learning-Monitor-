@@ -676,7 +676,8 @@ class AppStrings {
       'toolTourSub': '1 منٹ کا تعارف',
       'askJugnu': 'جگنو سے پوچھیں',
       'menu': 'مینو',
-      'pickChildResult': 'نتیجہ یہاں دیکھنے کے لیے کسی اسکرین شدہ بچے کو دبائیں۔',
+      'pickChildResult':
+          'نتیجہ یہاں دیکھنے کے لیے کسی اسکرین شدہ بچے کو دبائیں۔',
       'helpButton': 'مدد',
       'toolHelpSub': 'ILM کی گائیڈ سے جواب، انٹرنیٹ کے بغیر بھی',
       'helpHello':

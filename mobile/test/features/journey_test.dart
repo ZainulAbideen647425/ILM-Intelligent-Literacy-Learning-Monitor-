@@ -267,9 +267,7 @@ void main() {
     expect(find.byType(ClassRegisterScreen), findsOneWidget);
   }
 
-  testWidgets('LAYOUT-01 phone: tools live in the side drawer', (
-    tester,
-  ) async {
+  testWidgets('LAYOUT-01 phone: tools live in the side drawer', (tester) async {
     await toRegister(tester);
     expect(find.byKey(const Key('register-drawer')), findsNothing);
     await tester.tap(find.byKey(const Key('menu')));
@@ -310,7 +308,10 @@ void main() {
     await tester.tap(find.byKey(const Key('ask-jugnu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('help-popup')), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('help-input')), 'how do I pause');
+    await tester.enterText(
+      find.byKey(const Key('help-input')),
+      'how do I pause',
+    );
     await tester.tap(find.byKey(const Key('help-send')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('help-answer-pause')), findsOneWidget);
