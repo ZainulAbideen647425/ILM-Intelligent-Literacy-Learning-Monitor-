@@ -63,8 +63,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   void _ask(String question) {
     final text = question.trim();
     if (text.isEmpty) return;
-    final urdu =
-        _urduScript.hasMatch(text) || AppStrings.of(context).isUrdu;
+    final urdu = _urduScript.hasMatch(text) || AppStrings.of(context).isUrdu;
     final found = _bot.ask(text);
     setState(() {
       _messages
@@ -151,10 +150,7 @@ class _AskedBubble extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerEnd,
       child: Container(
-        margin: const EdgeInsets.only(
-          bottom: IlmSpace.md,
-          left: IlmSpace.xxl,
-        ),
+        margin: const EdgeInsets.only(bottom: IlmSpace.md, left: IlmSpace.xxl),
         padding: const EdgeInsets.symmetric(
           horizontal: IlmSpace.lg,
           vertical: IlmSpace.md,
