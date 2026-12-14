@@ -246,18 +246,21 @@ void main() {
   );
 
   for (final status in [503, 200]) {
-    test('SYNC-12 hosting page ($status, not JSON): class opens from the copy', () async {
-      final server = FakeServer();
-      final session = sessionFor(server);
-      await session.setServer('192.168.1.5:8000');
-      await session.signIn('saima@school.pk', 'classroom1');
-      server.hostingStatus = status;
-      final room = await session.screening.getClass('cls_a');
-      expect(room.children, isNotEmpty, reason: 'cached register');
-      // Like no connection: uploads wait, nobody is signed out.
-      expect(await session.sync.syncNow(), isNot(SyncOutcome.signInNeeded));
-      session.dispose();
-    });
+    test(
+      'SYNC-12 hosting page ($status, not JSON): class opens from the copy',
+      () async {
+        final server = FakeServer();
+        final session = sessionFor(server);
+        await session.setServer('192.168.1.5:8000');
+        await session.signIn('saima@school.pk', 'classroom1');
+        server.hostingStatus = status;
+        final room = await session.screening.getClass('cls_a');
+        expect(room.children, isNotEmpty, reason: 'cached register');
+        // Like no connection: uploads wait, nobody is signed out.
+        expect(await session.sync.syncNow(), isNot(SyncOutcome.signInNeeded));
+        session.dispose();
+      },
+    );
   }
 
   test('SYNC-04 saved and paused sessions survive closing the app', () async {
