@@ -26,7 +26,11 @@ class ResultScreen extends StatelessWidget {
     required this.classRoom,
     required this.result,
     required this.controller,
+    this.embedded = false,
   });
+
+  /// Shown in the tablet register's right-hand pane: no back button.
+  final bool embedded;
 
   final Child student;
   final ClassRoom classRoom;
@@ -46,10 +50,10 @@ class ResultScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.teacherOnly),
-        leading: const BackButton(
-          key: Key('result-back'),
-          color: IlmColors.white,
-        ),
+        automaticallyImplyLeading: !embedded,
+        leading: embedded
+            ? null
+            : const BackButton(key: Key('result-back'), color: IlmColors.white),
       ),
       body: ListenableBuilder(
         listenable: controller,

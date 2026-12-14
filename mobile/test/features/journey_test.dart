@@ -267,6 +267,60 @@ void main() {
     expect(find.byType(ClassRegisterScreen), findsOneWidget);
   }
 
+  testWidgets('LAYOUT-01 phone: tools live in the side drawer', (tester) async {
+    await toRegister(tester);
+    expect(find.byKey(const Key('register-drawer')), findsNothing);
+    await tester.tap(find.byKey(const Key('menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('register-drawer')), findsOneWidget);
+    expect(find.byKey(const Key('drawer-teacher')), findsOneWidget);
+    expect(find.byKey(const Key('tool-phone-check')), findsOneWidget);
+    expect(find.byKey(const Key('sign-out')), findsOneWidget);
+  });
+
+  testWidgets('LAYOUT-02 tablet: side rail, and results open beside the list', (
+    tester,
+  ) async {
+    await session.signIn('teacher@school.pk', 'classroom1');
+    await session.createPin('1234');
+    tester.view.physicalSize = const Size(2560, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(IlmApp(session: session));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('register-tablet')), findsOneWidget);
+    expect(find.byKey(const Key('register-rail')), findsOneWidget);
+    expect(find.byKey(const Key('menu')), findsNothing);
+    expect(find.byKey(const Key('pick-child-pane')), findsOneWidget);
+
+    await tester.tap(find.text('Areeba Khan'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pick-child-pane')), findsNothing);
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(find.byKey(const Key('result-back')), findsNothing);
+    expect(find.byKey(const Key('register-rail')), findsOneWidget);
+  });
+
+  testWidgets('HELP-07 Ask Jugnu pops up over the register and closes', (
+    tester,
+  ) async {
+    await toRegister(tester);
+    await tester.tap(find.byKey(const Key('ask-jugnu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('help-popup')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('help-input')),
+      'how do I pause',
+    );
+    await tester.tap(find.byKey(const Key('help-send')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('help-answer-pause')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('help-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('help-popup')), findsNothing);
+    expect(find.byType(ClassRegisterScreen), findsOneWidget);
+  });
+
   testWidgets('F2-TC-16 filters show the right tiles', (tester) async {
     await toRegister(tester);
     await tester.tap(find.text('Follow up · 2'));
@@ -364,6 +418,8 @@ void main() {
     'F2-TC-20 sign out, then sign in again asks for the PIN (lockout after 5)',
     (tester) async {
       await toRegister(tester);
+      await tester.tap(find.byKey(const Key('menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sign-out')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('go-log-in')), findsOneWidget);
@@ -402,6 +458,8 @@ void main() {
 
   testWidgets('register works in Urdu (RTL)', (tester) async {
     await toRegister(tester);
+    await tester.tap(find.byKey(const Key('menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('toggle-language')));
     await tester.pumpAndSettle();
     expect(find.text('شروع کریں: Noor'), findsOneWidget);
@@ -733,7 +791,7 @@ void main() {
     ) async {
       await toRegister(tester);
       Future<void> openTool(String key) async {
-        await tester.tap(find.byKey(const Key('tools')));
+        await tester.tap(find.byKey(const Key('menu')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(Key(key)));
         await tester.pumpAndSettle();
@@ -769,12 +827,12 @@ void main() {
       expect(find.byType(ClassRegisterScreen), findsOneWidget);
     });
 
-    testWidgets('TOUR-01 a dot on Tools until the tour is opened', (
+    testWidgets('TOUR-01 a dot on the menu until the tour is opened', (
       tester,
     ) async {
       await toRegister(tester);
       expect(find.byKey(const Key('tools-badge')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('tools')));
+      await tester.tap(find.byKey(const Key('menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('tool-tour')));
       await tester.pumpAndSettle();
@@ -799,7 +857,7 @@ void main() {
         voices: voices,
       );
       await toRegister(tester);
-      await tester.tap(find.byKey(const Key('tools')));
+      await tester.tap(find.byKey(const Key('menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('tool-voices')));
       await tester.pumpAndSettle();
@@ -835,7 +893,7 @@ void main() {
       await toRegister(tester);
       await startNext(tester);
       await completeSession(tester);
-      await tester.tap(find.byKey(const Key('tools')));
+      await tester.tap(find.byKey(const Key('menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('tool-sync')));
       await tester.pumpAndSettle();

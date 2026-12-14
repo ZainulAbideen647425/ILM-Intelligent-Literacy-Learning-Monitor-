@@ -243,6 +243,8 @@ class AppStrings {
       'toolTour': 'How ILM works',
       'toolTourSub': 'A 1-minute tour',
       'askJugnu': 'Ask Jugnu',
+      'menu': 'Menu',
+      'pickChildResult': 'Tap a screened child to see their result here.',
       'helpButton': 'Help',
       'toolHelpSub': 'Answers from the ILM manual, even offline',
       'helpHello':
@@ -673,6 +675,9 @@ class AppStrings {
       'toolTour': 'علم کیسے کام کرتا ہے',
       'toolTourSub': '1 منٹ کا تعارف',
       'askJugnu': 'جگنو سے پوچھیں',
+      'menu': 'مینو',
+      'pickChildResult':
+          'نتیجہ یہاں دیکھنے کے لیے کسی اسکرین شدہ بچے کو دبائیں۔',
       'helpButton': 'مدد',
       'toolHelpSub': 'ILM کی گائیڈ سے جواب، انٹرنیٹ کے بغیر بھی',
       'helpHello':
@@ -1086,6 +1091,8 @@ class AppStrings {
   String get toolTour => text('toolTour');
   String get toolTourSub => text('toolTourSub');
   String get askJugnu => text('askJugnu');
+  String get menu => text('menu');
+  String get pickChildResult => text('pickChildResult');
   String get helpButton => text('helpButton');
   String get toolHelpSub => text('toolHelpSub');
   String get helpHello => text('helpHello');

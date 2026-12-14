@@ -194,6 +194,8 @@ void main() {
       await tapKey(tester, 'students-back');
       expect(find.byKey(const Key('empty-class')), findsNothing);
       expect(find.text('Start with Ali'), findsOneWidget);
+      // Students sits in the side drawer for a class the teacher added.
+      await tapKey(tester, 'menu');
       expect(find.byKey(const Key('manage-students')), findsOneWidget);
     });
 
