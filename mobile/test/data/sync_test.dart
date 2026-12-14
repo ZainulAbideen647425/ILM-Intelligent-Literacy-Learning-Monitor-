@@ -57,6 +57,10 @@ class FakeServer {
   /// A new teacher the admin has not given a class yet.
   bool noClasses = false;
 
+  /// The hosting answers for the server while it starts: this status
+  /// (e.g. 503) with a web page, not JSON. Null: the server answers.
+  int? hostingStatus;
+
   /// A sleeping free server answers its first request late.
   Duration loginDelay = Duration.zero;
   final uploads = <http.Request>[];
@@ -78,6 +82,9 @@ class FakeServer {
 
   late final client = MockClient((request) async {
     if (down) throw http.ClientException('no route to host');
+    if (hostingStatus case final status?) {
+      return http.Response('<html>Service waking up</html>', status);
+    }
     final path = request.url.path.replaceFirst('/api/v1/', '');
     http.Response json(Object body, [int status = 200]) => http.Response(
       jsonEncode(body),
@@ -237,6 +244,24 @@ void main() {
       later.dispose();
     },
   );
+
+  for (final status in [503, 200]) {
+    test(
+      'SYNC-12 hosting page ($status, not JSON): class opens from the copy',
+      () async {
+        final server = FakeServer();
+        final session = sessionFor(server);
+        await session.setServer('192.168.1.5:8000');
+        await session.signIn('saima@school.pk', 'classroom1');
+        server.hostingStatus = status;
+        final room = await session.screening.getClass('cls_a');
+        expect(room.children, isNotEmpty, reason: 'cached register');
+        // Like no connection: uploads wait, nobody is signed out.
+        expect(await session.sync.syncNow(), isNot(SyncOutcome.signInNeeded));
+        session.dispose();
+      },
+    );
+  }
 
   test('SYNC-04 saved and paused sessions survive closing the app', () async {
     final files = MemoryFiles();

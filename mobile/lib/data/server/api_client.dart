@@ -134,8 +134,8 @@ class ApiClient {
     if (token != null) 'Authorization': 'Token $token',
   };
 
-  Future<Object?> get(String path) =>
-      _send(() => _http.get(_uri(path), headers: _headers));
+  Future<Object?> get(String path, [Duration? wait]) =>
+      _send(() => _http.get(_uri(path), headers: _headers), wait);
 
   Future<Object?> post(String path, [Object? body, Duration? wait]) => _send(
     () => _http.post(
@@ -190,20 +190,33 @@ class ApiClient {
       throw ApiException(null, e.message);
     }
     lastStatus = response.statusCode;
+    // The hosting answers for a server that is starting or down (502-504),
+    // sometimes with a web page instead of JSON. Treat both like no
+    // connection: the app keeps working from this phone's copy and retries.
+    if (_unavailable.contains(response.statusCode)) {
+      throw ApiException(null, 'server unavailable (${response.statusCode})');
+    }
+    var notJson = false;
     final body = response.body.isEmpty
         ? null
         : (() {
             try {
               return jsonDecode(utf8.decode(response.bodyBytes));
             } on FormatException {
+              notJson = true;
               return null;
             }
           })();
+    if (notJson && response.statusCode < 400) {
+      throw const ApiException(null, 'server not ready');
+    }
     if (response.statusCode >= 400) {
       throw ApiException(response.statusCode, _message(body));
     }
     return body;
   }
+
+  static const _unavailable = {502, 503, 504};
 
   static String _message(Object? body) {
     if (body is Map) {
