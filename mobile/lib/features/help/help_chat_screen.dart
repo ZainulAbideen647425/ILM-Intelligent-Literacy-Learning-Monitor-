@@ -6,12 +6,82 @@ import 'help_bot.dart';
 import 'help_topics.dart';
 
 /// Ask Jugnu: questions about using ILM, answered from the manual on the
-/// phone (works offline). See [HelpBot].
-class HelpChatScreen extends StatefulWidget {
+/// phone (works offline). See [HelpBot]. A full screen; the register opens
+/// the same chat as a pop-up with [showHelpPopup].
+class HelpChatScreen extends StatelessWidget {
   const HelpChatScreen({super.key});
 
   @override
-  State<HelpChatScreen> createState() => _HelpChatScreenState();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const Key('help-chat'),
+      appBar: AppBar(
+        title: Text(AppStrings.of(context).askJugnu),
+        leading: const BackButton(key: Key('help-back')),
+      ),
+      body: const SafeArea(child: HelpChatPanel()),
+    );
+  }
+}
+
+/// Opens Ask Jugnu over the current screen: a tall sheet on a phone, a
+/// chat window in the corner on a tablet.
+Future<void> showHelpPopup(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  if (size.width >= 840 && size.shortestSide >= 600) {
+    return showDialog<void>(
+      context: context,
+      barrierColor: const Color(0x332B1838),
+      builder: (dialog) => Align(
+        alignment: AlignmentDirectional.bottomEnd,
+        child: Padding(
+          padding: const EdgeInsets.all(IlmSpace.xl),
+          child: Material(
+            key: const Key('help-popup'),
+            color: IlmColors.cream,
+            elevation: 12,
+            borderRadius: BorderRadius.circular(IlmRadius.lg),
+            clipBehavior: Clip.antiAlias,
+            child: SizedBox(
+              width: 420,
+              height: (size.height - 2 * IlmSpace.xl).clamp(360, 640),
+              child: HelpChatPanel(onClose: () => Navigator.of(dialog).pop()),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: IlmColors.cream,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(IlmRadius.lg)),
+    ),
+    builder: (sheet) => Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(sheet).bottom,
+      ),
+      child: SizedBox(
+        key: const Key('help-popup'),
+        height: MediaQuery.sizeOf(sheet).height * 0.85,
+        child: HelpChatPanel(onClose: () => Navigator.of(sheet).pop()),
+      ),
+    ),
+  );
+}
+
+/// The chat itself: messages, suggested questions and the input. With
+/// [onClose], a title bar with a close button (pop-up).
+class HelpChatPanel extends StatefulWidget {
+  const HelpChatPanel({super.key, this.onClose});
+
+  final VoidCallback? onClose;
+
+  @override
+  State<HelpChatPanel> createState() => _HelpChatPanelState();
 }
 
 sealed class _Message {}
@@ -30,7 +100,7 @@ class _Answer extends _Message {
   final bool urdu;
 }
 
-class _HelpChatScreenState extends State<HelpChatScreen> {
+class _HelpChatPanelState extends State<HelpChatPanel> {
   static final _bot = HelpBot();
   static final _urduScript = RegExp(r'[؀-ۿ]');
 
@@ -108,35 +178,58 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    return Scaffold(
-      key: const Key('help-chat'),
-      appBar: AppBar(
-        title: Text(s.askJugnu),
-        leading: const BackButton(key: Key('help-back')),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView.builder(
-                key: const Key('help-messages'),
-                controller: _scroll,
-                padding: const EdgeInsets.all(IlmSpace.lg),
-                itemCount: _messages.length,
-                itemBuilder: (context, i) => switch (_messages[i]) {
-                  _Asked(:final text) => _AskedBubble(text: text),
-                  final _Answer a => _AnswerBubble(
-                    answer: a,
-                    first: i == 0,
-                    onTopic: (t) => _open(t, urdu: a.urdu),
-                  ),
-                },
-              ),
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        if (widget.onClose != null)
+          Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              IlmSpace.lg,
+              IlmSpace.sm,
+              IlmSpace.xs,
+              IlmSpace.sm,
             ),
-            _InputBar(controller: _input, onSend: _ask),
-          ],
+            color: IlmColors.aubergine,
+            child: Row(
+              children: [
+                const Icon(Icons.forum_rounded, color: IlmColors.marigold),
+                const SizedBox(width: IlmSpace.md),
+                Expanded(
+                  child: Text(
+                    s.askJugnu,
+                    style: theme.textTheme.titleLarge!.copyWith(
+                      color: IlmColors.white,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('help-close'),
+                  tooltip: s.cancel,
+                  color: IlmColors.white,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: widget.onClose,
+                ),
+              ],
+            ),
+          ),
+        Expanded(
+          child: ListView.builder(
+            key: const Key('help-messages'),
+            controller: _scroll,
+            padding: const EdgeInsets.all(IlmSpace.lg),
+            itemCount: _messages.length,
+            itemBuilder: (context, i) => switch (_messages[i]) {
+              _Asked(:final text) => _AskedBubble(text: text),
+              final _Answer a => _AnswerBubble(
+                answer: a,
+                first: i == 0,
+                onTopic: (t) => _open(t, urdu: a.urdu),
+              ),
+            },
+          ),
         ),
-      ),
+        _InputBar(controller: _input, onSend: _ask),
+      ],
     );
   }
 }

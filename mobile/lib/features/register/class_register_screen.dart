@@ -184,6 +184,14 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     }
   }
 
+  /// Tablet layout: the child whose result fills the right-hand pane.
+  (Child, ScreeningResult)? _selected;
+
+  static bool isTablet(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return size.width >= 840 && size.shortestSide >= 600;
+  }
+
   Future<void> _openResult(Child child) async {
     final session = SessionScope.read(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -192,6 +200,10 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
     if (!mounted) return;
     if (result == null) {
       messenger.showSnackBar(SnackBar(content: Text(waiting)));
+      return;
+    }
+    if (isTablet(context)) {
+      setState(() => _selected = (child, result));
       return;
     }
     await Navigator.of(context).push<void>(
@@ -241,62 +253,114 @@ class _ClassRegisterScreenState extends State<ClassRegisterScreen> {
             ),
           );
         }
-        return Scaffold(
-          body: SafeArea(
-            bottom: false,
-            child: Column(
+        final ownClass = _roster?.classById(room.id) != null;
+        final tools = toolEntries(
+          AppStrings.of(context),
+          controller,
+          onTour: _openTour,
+        );
+        final body = room.total == 0
+            ? _EmptyClass(classId: room.id)
+            : _Body(
+                controller: controller,
+                onStart: _start,
+                onOpenResult: _openResult,
+              );
+        final startBar = room.total == 0
+            ? null
+            : _StartBar(
+                room: room,
+                onStart: _start,
+                paused: controller.paused.keys.toSet(),
+              );
+        const askJugnu = _AskJugnuButton();
+        if (isTablet(context)) {
+          final selected = _selected;
+          return Scaffold(
+            key: const Key('register-tablet'),
+            floatingActionButton: askJugnu,
+            body: Row(
               children: [
-                _Header(
-                  room: room,
-                  onToggleLanguage: widget.onToggleLanguage,
-                  ownClass: _roster?.classById(room.id) != null,
+                _Rail(
+                  ownClass: ownClass,
+                  roomId: room.id,
+                  newTour: _tourSeen == false,
                   onTools: () =>
                       showToolsSheet(context, controller, onTour: _openTour),
-                  newTour: _tourSeen == false,
+                  onToggleLanguage: widget.onToggleLanguage,
                 ),
+                SizedBox(
+                  width: 420,
+                  child: SafeArea(
+                    left: false,
+                    right: false,
+                    child: Column(
+                      children: [
+                        _Header(room: room),
+                        Expanded(child: body),
+                        ?startBar,
+                      ],
+                    ),
+                  ),
+                ),
+                const VerticalDivider(width: 1, color: IlmColors.lavender),
                 Expanded(
-                  child: room.total == 0
-                      ? _EmptyClass(classId: room.id)
-                      : _Body(
+                  child: selected == null
+                      ? const _PickChildPane()
+                      : ResultScreen(
+                          key: ValueKey('pane-${selected.$1.id}'),
+                          student: selected.$1,
+                          classRoom: room,
+                          result: selected.$2,
                           controller: controller,
-                          onStart: _start,
-                          onOpenResult: _openResult,
+                          embedded: true,
                         ),
                 ),
               ],
             ),
+          );
+        }
+        return Scaffold(
+          drawer: _RegisterDrawer(
+            room: room,
+            ownClass: ownClass,
+            tools: tools,
+            hostContext: context,
+            onToggleLanguage: widget.onToggleLanguage,
           ),
-          bottomNavigationBar: room.total == 0
-              ? null
-              : _StartBar(
-                  room: room,
-                  onStart: _start,
-                  paused: controller.paused.keys.toSet(),
-                ),
+          floatingActionButton: askJugnu,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _Header(room: room, withMenu: true, newTour: _tourSeen == false),
+                Expanded(child: body),
+              ],
+            ),
+          ),
+          bottomNavigationBar: startBar,
         );
       },
     );
   }
 }
 
+/// The register's top: menu (phone), saved-offline count, greeting, the
+/// class (tap to change it), Jugnu and the progress ring.
 class _Header extends StatelessWidget {
   const _Header({
     required this.room,
-    this.onToggleLanguage,
-    this.ownClass = false,
-    this.onTools,
+    this.withMenu = false,
     this.newTour = false,
   });
 
-  /// The tour was not taken yet: a dot on Tools.
-  final bool newTour;
-
   final ClassRoom room;
-  final VoidCallback? onToggleLanguage;
-  final VoidCallback? onTools;
 
-  /// A class the teacher added (students can be managed).
-  final bool ownClass;
+  /// Phone layout: a menu button that opens the side drawer.
+  final bool withMenu;
+
+  /// The tour was not taken yet: a dot on the menu button.
+  final bool newTour;
 
   @override
   Widget build(BuildContext context) {
@@ -307,16 +371,33 @@ class _Header extends StatelessWidget {
       children: [
         Container(
           color: IlmColors.aubergine,
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            IlmSpace.lg,
-            IlmSpace.sm,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            withMenu ? IlmSpace.xs : IlmSpace.lg,
+            IlmSpace.xs,
             IlmSpace.sm,
             IlmSpace.lg,
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
+                  if (withMenu)
+                    Builder(
+                      builder: (context) => IconButton(
+                        key: const Key('menu'),
+                        tooltip: s.menu,
+                        color: IlmColors.white,
+                        icon: Badge(
+                          key: newTour ? const Key('tools-badge') : null,
+                          isLabelVisible: newTour,
+                          smallSize: 10,
+                          backgroundColor: IlmColors.marigold,
+                          child: const Icon(Icons.menu_rounded),
+                        ),
+                        onPressed: () => Scaffold.of(context).openDrawer(),
+                      ),
+                    ),
                   Text(
                     s.appName,
                     style: theme.textTheme.titleLarge!.copyWith(
@@ -345,104 +426,448 @@ class _Header extends StatelessWidget {
                       ),
                     ),
                   ),
-                  LanguageButton(onPressed: onToggleLanguage),
-                  IconButton(
-                    key: const Key('sign-out'),
-                    tooltip: s.signOut,
-                    color: IlmColors.white,
-                    icon: const Icon(Icons.logout),
-                    onPressed: () => SessionScope.read(context).signOut(),
-                  ),
                 ],
               ),
-              const SizedBox(height: IlmSpace.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (SessionScope.of(context).teacher
-                            case final teacher?)
-                          Text(
-                            s.greetTeacher(teacher.firstName),
-                            key: const Key('register-greeting'),
-                            style: theme.textTheme.titleMedium!.copyWith(
-                              color: IlmColors.marigold,
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: withMenu ? IlmSpace.md : 0,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (SessionScope.of(context).teacher
+                              case final teacher?)
+                            Text(
+                              s.greetTeacher(teacher.firstName),
+                              key: const Key('register-greeting'),
+                              style: theme.textTheme.titleMedium!.copyWith(
+                                color: IlmColors.marigold,
+                              ),
                             ),
-                          ),
-                        Text(
-                          room.name,
-                          textDirection: TextDirection.ltr,
-                          style: theme.textTheme.headlineMedium!.copyWith(
-                            color: IlmColors.white,
-                          ),
-                        ),
-                        Text(
-                          room.nameUr,
-                          textDirection: TextDirection.rtl,
-                          style: const TextStyle(
-                            fontFamily: IlmFonts.urdu,
-                            fontSize: 16,
-                            height: 1.8,
-                            color: IlmColors.white,
-                          ),
-                        ),
-                        Wrap(
-                          spacing: IlmSpace.xs,
-                          children: [
-                            _HeaderAction(
-                              key: const Key('switch-class'),
-                              icon: Icons.swap_horiz_rounded,
-                              label: s.switchClass,
-                              onPressed: () => showClassPicker(context),
-                            ),
-                            _HeaderAction(
-                              key: const Key('tools'),
-                              icon: Icons.handyman_rounded,
-                              label: s.tools,
-                              badge: newTour,
-                              onPressed: onTools ?? () {},
-                            ),
-                            _HeaderAction(
-                              key: const Key('ask-jugnu'),
-                              icon: Icons.help_outline_rounded,
-                              label: s.helpButton,
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const HelpChatScreen(),
+                          InkWell(
+                            key: const Key('switch-class'),
+                            borderRadius: BorderRadius.circular(IlmRadius.sm),
+                            onTap: () => showClassPicker(context),
+                            child: Semantics(
+                              button: true,
+                              hint: s.switchClass,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        room.name,
+                                        textDirection: TextDirection.ltr,
+                                        style: theme.textTheme.headlineMedium!
+                                            .copyWith(color: IlmColors.white),
+                                      ),
+                                    ),
+                                    const SizedBox(width: IlmSpace.xs),
+                                    const Icon(
+                                      Icons.expand_more_rounded,
+                                      color: IlmColors.white,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                            if (ownClass)
-                              _HeaderAction(
-                                key: const Key('manage-students'),
-                                icon: Icons.group_add_rounded,
-                                label: s.manageStudents,
-                                onPressed: () =>
-                                    openManageStudents(context, room.id),
-                              ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          Text(
+                            room.nameUr,
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(
+                              fontFamily: IlmFonts.urdu,
+                              fontSize: 16,
+                              height: 1.8,
+                              color: IlmColors.white,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  BouncyJugnu(
-                    key: const Key('register-jugnu'),
-                    size: 64,
-                    glow: room.total == 0 ? 0 : room.screenedCount / room.total,
-                    accessory: JugnuAccessory.forDate(DateTime.now()),
-                    semanticLabel: s.mascotGlow,
-                  ),
-                  const SizedBox(width: IlmSpace.sm),
-                  ProgressRing(done: room.screenedCount, total: room.total),
-                ],
+                    BouncyJugnu(
+                      key: const Key('register-jugnu'),
+                      size: 56,
+                      glow: room.total == 0
+                          ? 0
+                          : room.screenedCount / room.total,
+                      accessory: JugnuAccessory.forDate(DateTime.now()),
+                      semanticLabel: s.mascotGlow,
+                    ),
+                    const SizedBox(width: IlmSpace.sm),
+                    ProgressRing(done: room.screenedCount, total: room.total),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         const TruckArtBand(),
       ],
+    );
+  }
+}
+
+/// Floating Jugnu button: Ask Jugnu pops up over the register.
+class _AskJugnuButton extends StatelessWidget {
+  const _AskJugnuButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return FloatingActionButton(
+      key: const Key('ask-jugnu'),
+      tooltip: s.askJugnu,
+      backgroundColor: IlmColors.aubergine,
+      foregroundColor: IlmColors.marigold,
+      onPressed: () => showHelpPopup(context),
+      child: const Icon(Icons.forum_rounded),
+    );
+  }
+}
+
+/// Phone layout: everything that used to crowd the header, in a side
+/// drawer (design option E).
+class _RegisterDrawer extends StatelessWidget {
+  const _RegisterDrawer({
+    required this.room,
+    required this.ownClass,
+    required this.tools,
+    required this.hostContext,
+    this.onToggleLanguage,
+  });
+
+  final ClassRoom room;
+  final bool ownClass;
+  final List<ToolEntry> tools;
+
+  /// The register's context: tools open from it after the drawer closes.
+  final BuildContext hostContext;
+  final VoidCallback? onToggleLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    final session = SessionScope.of(context);
+    final teacher = session.teacher;
+    final others = [
+      for (final c in session.roster.classes)
+        if (c.id != room.id) c,
+    ];
+    void run(void Function() action) {
+      Navigator.of(context).pop();
+      action();
+    }
+
+    Widget section(String text) => Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        IlmSpace.lg,
+        IlmSpace.lg,
+        IlmSpace.lg,
+        IlmSpace.xs,
+      ),
+      child: Text(
+        text.toUpperCase(),
+        style: theme.textTheme.labelMedium!.copyWith(
+          color: IlmColors.lavender,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+
+    Widget item({
+      required String key,
+      required IconData icon,
+      required String title,
+      String? trailing,
+      bool selected = false,
+      required VoidCallback onTap,
+    }) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: IlmSpace.sm),
+      child: ListTile(
+        key: Key(key),
+        minTileHeight: 52,
+        selected: selected,
+        selectedTileColor: IlmColors.marigold,
+        selectedColor: IlmColors.aubergine,
+        iconColor: IlmColors.marigold,
+        textColor: IlmColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(IlmRadius.md),
+        ),
+        leading: Icon(icon),
+        title: Text(title),
+        trailing: trailing == null ? null : Text(trailing),
+        onTap: onTap,
+      ),
+    );
+
+    return Drawer(
+      key: const Key('register-drawer'),
+      backgroundColor: IlmColors.aubergine,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(top: IlmSpace.lg),
+                children: [
+                  if (teacher != null)
+                    ListTile(
+                      key: const Key('drawer-teacher'),
+                      leading: CircleAvatar(
+                        backgroundColor: IlmColors.lavender,
+                        foregroundColor: IlmColors.aubergine,
+                        child: Text(
+                          teacher.firstName.isEmpty
+                              ? '?'
+                              : teacher.firstName.substring(0, 1),
+                        ),
+                      ),
+                      title: Text(
+                        teacher.name,
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          color: IlmColors.white,
+                        ),
+                      ),
+                      subtitle: Text(
+                        teacher.email,
+                        style: const TextStyle(color: IlmColors.lavender),
+                      ),
+                    ),
+                  section(s.myClasses),
+                  item(
+                    key: 'drawer-class-${room.id}',
+                    icon: Icons.class_rounded,
+                    title: room.name,
+                    trailing: '${room.screenedCount}/${room.total}',
+                    selected: true,
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                  for (final c in others)
+                    item(
+                      key: 'drawer-class-${c.id}',
+                      icon: Icons.class_outlined,
+                      title: c.name,
+                      onTap: () => run(() => session.selectClass(c.id)),
+                    ),
+                  item(
+                    key: 'drawer-change-class',
+                    icon: Icons.swap_horiz_rounded,
+                    title: s.switchClass,
+                    onTap: () => run(() => showClassPicker(hostContext)),
+                  ),
+                  section(s.tools),
+                  if (ownClass)
+                    item(
+                      key: 'manage-students',
+                      icon: Icons.group_add_rounded,
+                      title: s.manageStudents,
+                      onTap: () =>
+                          run(() => openManageStudents(hostContext, room.id)),
+                    ),
+                  for (final t in tools)
+                    item(
+                      key: t.key,
+                      icon: t.icon,
+                      title: t.title,
+                      onTap: () => run(() => t.open(hostContext)),
+                    ),
+                ],
+              ),
+            ),
+            const Divider(color: Color(0x33FFFFFF), height: 1),
+            Padding(
+              padding: const EdgeInsets.all(IlmSpace.md),
+              child: Row(
+                children: [
+                  LanguageButton(onPressed: onToggleLanguage),
+                  const Spacer(),
+                  TextButton.icon(
+                    key: const Key('sign-out'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: IlmColors.white,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: const Icon(Icons.logout_rounded),
+                    label: Text(s.signOut),
+                    onPressed: () => run(session.signOut),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tablet layout: a rail on the side (design option F).
+class _Rail extends StatelessWidget {
+  const _Rail({
+    required this.ownClass,
+    required this.roomId,
+    required this.onTools,
+    this.newTour = false,
+    this.onToggleLanguage,
+  });
+
+  final bool ownClass;
+  final String roomId;
+  final VoidCallback onTools;
+  final bool newTour;
+  final VoidCallback? onToggleLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    Widget destination(
+      String key,
+      IconData icon,
+      String label,
+      VoidCallback? onTap, {
+      bool selected = false,
+      bool badge = false,
+    }) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: IlmSpace.xs),
+      child: Material(
+        color: selected ? IlmColors.marigold : Colors.transparent,
+        borderRadius: BorderRadius.circular(IlmRadius.md),
+        child: InkWell(
+          key: Key(key),
+          borderRadius: BorderRadius.circular(IlmRadius.md),
+          onTap: onTap,
+          child: SizedBox(
+            width: 76,
+            height: 64,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Badge(
+                  key: badge ? const Key('tools-badge') : null,
+                  isLabelVisible: badge,
+                  smallSize: 10,
+                  backgroundColor: IlmColors.marigold,
+                  child: Icon(
+                    icon,
+                    color: selected ? IlmColors.aubergine : IlmColors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? IlmColors.aubergine : IlmColors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Container(
+      key: const Key('register-rail'),
+      width: 92,
+      color: IlmColors.aubergine,
+      child: SafeArea(
+        right: false,
+        child: Column(
+          children: [
+            const SizedBox(height: IlmSpace.lg),
+            Text(
+              s.appName,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge!.copyWith(color: IlmColors.marigold),
+            ),
+            const SizedBox(height: IlmSpace.lg),
+            destination(
+              'rail-class',
+              Icons.class_rounded,
+              s.myClasses,
+              () => showClassPicker(context),
+              selected: true,
+            ),
+            if (ownClass)
+              destination(
+                'manage-students',
+                Icons.group_add_rounded,
+                s.manageStudents,
+                () => openManageStudents(context, roomId),
+              ),
+            destination(
+              'tools',
+              Icons.handyman_rounded,
+              s.tools,
+              onTools,
+              badge: newTour,
+            ),
+            destination(
+              'rail-help',
+              Icons.forum_rounded,
+              s.helpButton,
+              () => showHelpPopup(context),
+            ),
+            const Spacer(),
+            LanguageButton(onPressed: onToggleLanguage),
+            IconButton(
+              key: const Key('sign-out'),
+              tooltip: s.signOut,
+              color: IlmColors.white,
+              icon: const Icon(Icons.logout_rounded),
+              onPressed: () => SessionScope.read(context).signOut(),
+            ),
+            const SizedBox(height: IlmSpace.md),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tablet layout, right-hand pane before a child is picked.
+class _PickChildPane extends StatelessWidget {
+  const _PickChildPane();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Center(
+      key: const Key('pick-child-pane'),
+      child: Padding(
+        padding: const EdgeInsets.all(IlmSpace.xxl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.touch_app_rounded,
+              size: 56,
+              color: IlmColors.lavenderDeep,
+            ),
+            const SizedBox(height: IlmSpace.lg),
+            Text(
+              s.pickChildResult,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -740,52 +1165,6 @@ void openManageStudents(BuildContext context, String classId) {
 }
 
 /// Small white text button in the register header.
-class _HeaderAction extends StatelessWidget {
-  const _HeaderAction({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.badge = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  /// A small marigold dot: something new to look at.
-  final bool badge;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton.icon(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        foregroundColor: IlmColors.white,
-        minimumSize: const Size(48, 48),
-        tapTargetSize: MaterialTapTargetSize.padded,
-        padding: const EdgeInsets.symmetric(horizontal: IlmSpace.sm),
-      ),
-      icon: Badge(
-        key: badge ? const Key('tools-badge') : null,
-        isLabelVisible: badge,
-        smallSize: 10,
-        backgroundColor: IlmColors.marigold,
-        child: Icon(icon, size: 20),
-      ),
-      label: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge!.copyWith(
-          color: IlmColors.white,
-          decoration: TextDecoration.underline,
-          decorationColor: IlmColors.white,
-        ),
-      ),
-    );
-  }
-}
-
-/// A new class with no students yet.
 class _EmptyClass extends StatelessWidget {
   const _EmptyClass({required this.classId});
 
