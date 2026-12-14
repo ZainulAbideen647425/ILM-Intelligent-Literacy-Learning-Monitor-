@@ -5,6 +5,7 @@ All notable changes to ILM. Format: [Keep a Changelog](https://keepachangelog.co
 ## [1.0.0-ui] — 2-week frontend sprint (unreleased, pending supervisor sign-off)
 
 ### Fixed
+- **"Could not open the class" when the server was waking up:** opening a class waited only 20 seconds, and the hosting's own answers while the server starts (502/503/504, or a web page instead of JSON) were treated as errors, not as "no connection", so the phone's copy of the class was not used. Now those count as no connection (class opens from the copy, uploads wait), and opening a class waits up to 90 seconds like sign-in.
 - **"Can't reach the school server" on the first sign-in of the day:** the free server sleeps and takes up to a minute to wake, longer than the app's 20-second wait. Sign-in now waits up to 90 seconds and, after 4 seconds, says the server is waking up; uploads wait up to 2 minutes. The offline message no longer asks teachers to check "the address".
 - **Sign-up removed from the app:** accounts come from the school admin (dashboard → Teachers). The welcome and log-in screens show only Log in, with "Your school admin gives you your email and password."
 - **Splash:** in dark mode, Android 12+ showed its own dark launch screen with the icon (the night launch theme overrode the cream one), then a black window. The dark-mode override is gone and Android 12+'s launch screen is plain cream, flowing into the Jugnu splash.

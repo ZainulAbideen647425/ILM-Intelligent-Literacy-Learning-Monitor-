@@ -19,7 +19,9 @@ class ApiScreeningRepository implements ScreeningRepository {
   @override
   Future<ClassRoom> getClass(String classId) async {
     try {
-      final json = await api.get('classes/$classId');
+      // Usually the first request after the app opens: the free server may
+      // still be waking up, so wait as long as sign-in does.
+      final json = await api.get('classes/$classId', ApiClient.wakeTimeout);
       await _cache.write(cacheKey(classId), jsonEncode(json));
       return ClassRoom.fromJson((json! as Map).cast<String, Object?>());
     } on ApiException catch (e) {
