@@ -7,6 +7,7 @@ import 'class_overview_screen.dart';
 import 'phone_check_screen.dart';
 import 'sync_status_screen.dart';
 import 'tour_screen.dart';
+import '../help/help_chat_screen.dart';
 import 'voice_recording_screen.dart';
 
 /// Teacher tools from the register: phone check, recorded voices, class
@@ -67,6 +68,13 @@ Future<void> showToolsSheet(
                 s.toolVoices,
                 s.toolVoicesSub,
                 const VoiceRecordingScreen(),
+              ),
+              (
+                'tool-help',
+                Icons.help_outline_rounded,
+                s.askJugnu,
+                s.toolHelpSub,
+                const HelpChatScreen(),
               ),
             ])
               ListTile(

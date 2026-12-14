@@ -18,6 +18,7 @@ import '../../shared/widgets/progress_ring.dart';
 import '../../shared/widgets/truck_art.dart';
 import '../auth/sign_in_screen.dart';
 import '../checklist/teacher_checklist_screen.dart';
+import '../help/help_chat_screen.dart';
 import '../child_session/child_session_screen.dart';
 import '../child_session/prompts.dart';
 import '../result/result_screen.dart';
@@ -402,6 +403,16 @@ class _Header extends StatelessWidget {
                               label: s.tools,
                               badge: newTour,
                               onPressed: onTools ?? () {},
+                            ),
+                            _HeaderAction(
+                              key: const Key('ask-jugnu'),
+                              icon: Icons.help_outline_rounded,
+                              label: s.helpButton,
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const HelpChatScreen(),
+                                ),
+                              ),
                             ),
                             if (ownClass)
                               _HeaderAction(
