@@ -689,12 +689,17 @@ class _RegisterDrawer extends StatelessWidget {
               ),
             ),
             const Divider(color: Color(0x33FFFFFF), height: 1),
-            Padding(
+            Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(IlmSpace.md),
-              child: Row(
+              // Wraps when the words are long (Urdu) instead of overflowing.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: IlmSpace.sm,
+                runSpacing: IlmSpace.xs,
                 children: [
                   LanguageButton(onPressed: onToggleLanguage),
-                  const Spacer(),
                   TextButton.icon(
                     key: const Key('sign-out'),
                     style: TextButton.styleFrom(
