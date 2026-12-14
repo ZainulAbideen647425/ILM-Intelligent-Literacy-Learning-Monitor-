@@ -242,6 +242,16 @@ class AppStrings {
       'toolSyncSub': 'What is kept on this phone',
       'toolTour': 'How ILM works',
       'toolTourSub': 'A 1-minute tour',
+      'askJugnu': 'Ask Jugnu',
+      'helpButton': 'Help',
+      'toolHelpSub': 'Answers from the ILM manual, even offline',
+      'helpHello':
+          'Salaam! I am Jugnu. Ask me how to use ILM, in English or Urdu. Or tap a question:',
+      'helpNoAnswer':
+          'I could not find that in the ILM manual. Try other words, or ask your school admin. These may help:',
+      'helpHint': 'Type your question',
+      'helpSend': 'Send',
+      'helpAlsoSee': 'Also see',
       'toolVoices': 'Record voices',
       'toolVoicesSub': 'A real voice for the words children hear',
       'voicesTitle': 'Record voices',
@@ -662,6 +672,16 @@ class AppStrings {
       'toolSyncSub': 'اس فون پر کیا محفوظ ہے',
       'toolTour': 'علم کیسے کام کرتا ہے',
       'toolTourSub': '1 منٹ کا تعارف',
+      'askJugnu': 'جگنو سے پوچھیں',
+      'helpButton': 'مدد',
+      'toolHelpSub': 'ILM کی گائیڈ سے جواب، انٹرنیٹ کے بغیر بھی',
+      'helpHello':
+          'السلام علیکم! میں جگنو ہوں۔ ILM چلانے کے بارے میں اردو یا انگریزی میں پوچھیں، یا کوئی سوال دبائیں:',
+      'helpNoAnswer':
+          'یہ مجھے ILM کی گائیڈ میں نہیں ملا۔ دوسرے الفاظ آزمائیں یا اسکول ایڈمن سے پوچھیں۔ یہ مدد کر سکتے ہیں:',
+      'helpHint': 'اپنا سوال لکھیں',
+      'helpSend': 'بھیجیں',
+      'helpAlsoSee': 'یہ بھی دیکھیں',
       'toolVoices': 'آوازیں ریکارڈ کریں',
       'toolVoicesSub': 'بچوں کے لیے الفاظ اصل آواز میں',
       'voicesTitle': 'آوازیں ریکارڈ کریں',
@@ -1065,6 +1085,14 @@ class AppStrings {
   String get toolSyncSub => text('toolSyncSub');
   String get toolTour => text('toolTour');
   String get toolTourSub => text('toolTourSub');
+  String get askJugnu => text('askJugnu');
+  String get helpButton => text('helpButton');
+  String get toolHelpSub => text('toolHelpSub');
+  String get helpHello => text('helpHello');
+  String get helpNoAnswer => text('helpNoAnswer');
+  String get helpHint => text('helpHint');
+  String get helpSend => text('helpSend');
+  String get helpAlsoSee => text('helpAlsoSee');
   String get toolVoices => text('toolVoices');
   String get toolVoicesSub => text('toolVoicesSub');
   String get voicesTitle => text('voicesTitle');
